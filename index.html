@@ -4,191 +4,217 @@
 
 <head>
 
-  <meta charset="UTF-8">
+<meta charset="UTF-8">
 
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <title>Bella Pizza</title>
+<title>Bella Pizza Baldham</title>
 
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Inter:wght@300;400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
 
-  <style>
+<style>
 
-    * {
+body {
 
-      margin: 0;
+  margin: 0;
 
-      padding: 0;
+  font-family: 'Poppins', sans-serif;
 
-      box-sizing: border-box;
+  background: #0f0f10;
 
-    }
+  color: #fff;
 
-    body {
+}
 
-      font-family: 'Inter', sans-serif;
+/* HERO */
 
-      background: #111;
+.hero {
 
-      color: #f5f5f5;
+  background: url('https://images.unsplash.com/photo-1601924928376-8c9a17d8c79d') center/cover;
 
-    }
+  height: 80vh;
 
-    header {
+  display: flex;
 
-      height: 100vh;
+  align-items: center;
 
-      background: url('https://images.unsplash.com/photo-1601924928376-8c9a17d8c79d') center/cover no-repeat;
+  justify-content: center;
 
-      display: flex;
+  text-align: center;
 
-      align-items: center;
+}
 
-      justify-content: center;
+.hero h1 {
 
-      text-align: center;
+  font-size: 3.5rem;
 
-    }
+  background: rgba(0,0,0,0.6);
 
-    header h1 {
+  padding: 20px 40px;
 
-      font-family: 'Playfair Display', serif;
+  border-radius: 10px;
 
-      font-size: 4rem;
+}
 
-      background: rgba(0,0,0,0.6);
+/* SECTION */
 
-      padding: 20px 40px;
+.section {
 
-      border-radius: 10px;
+  padding: 50px 20px;
 
-    }
+}
 
-    section {
+h2 {
 
-      padding: 60px 20px;
+  text-align: center;
 
-      text-align: center;
+  margin-bottom: 30px;
 
-    }
+}
 
-    h2 {
+/* MENU */
 
-      font-family: 'Playfair Display', serif;
+.menu-item {
 
-      margin-bottom: 20px;
+  border-bottom: 1px solid #333;
 
-    }
+  padding: 15px 0;
 
-    .menu {
+}
 
-      display: flex;
+.menu-item h3 {
 
-      justify-content: center;
+  margin: 0;
 
-      gap: 30px;
+}
 
-      flex-wrap: wrap;
+.price {
 
-    }
+  color: #f5a623;
 
-    .card {
+}
 
-      background: #1c1c1c;
+/* BUTTON */
 
-      padding: 20px;
+.btn {
 
-      border-radius: 10px;
+  display: inline-block;
 
-      width: 250px;
+  margin-top: 20px;
 
-    }
+  padding: 12px 25px;
 
-    .card h3 {
+  background: #f5a623;
 
-      margin-bottom: 10px;
+  color: #000;
 
-    }
+  text-decoration: none;
 
-    footer {
+  border-radius: 5px;
 
-      padding: 30px;
+}
 
-      text-align: center;
+/* FOOTER */
 
-      background: #000;
+footer {
 
-    }
+  text-align: center;
 
-  </style>
+  padding: 30px;
+
+  background: #000;
+
+}
+
+</style>
 
 </head>
 
 <body>
 
-  <header>
+<div class="hero">
 
-    <h1>Bella Pizza 🍕</h1>
+  <h1>Bella Pizza 🍕</h1>
 
-  </header>
+</div>
 
-  <section>
+<div class="section">
 
-    <h2>Über uns</h2>
+  <h2>Über uns</h2>
 
-    <p>Willkommen bei Bella Pizza – wir servieren frische Pizza, Pasta und italienische Spezialitäten mit Leidenschaft.</p>
+  <p style="text-align:center; max-width:600px; margin:auto;">
 
-  </section>
+    Bella Pizza in Baldham bietet Pizza, Pasta und internationale Spezialitäten –
 
-  <section>
+    frisch zubereitet und direkt zu dir geliefert.
 
-    <h2>Unsere Spezialitäten</h2>
+  </p>
 
-    <div class="menu">
+</div>
 
-      <div class="card">
+<div class="section">
 
-        <h3>Pizza</h3>
+  <h2>Beliebte Gerichte</h2>
 
-        <p>Frisch aus dem Ofen mit besten Zutaten.</p>
+  <div class="menu-item">
 
-      </div>
+    <h3>Pizza Margherita</h3>
 
-      <div class="card">
+    <p class="price">ab 9,00 €</p>
 
-        <h3>Pasta</h3>
+  </div>
 
-        <p>Traditionelle italienische Rezepte.</p>
+  <div class="menu-item">
 
-      </div>
+    <h3>Pizza Salami</h3>
 
-      <div class="card">
+    <p class="price">ab 9,90 €</p>
 
-        <h3>Getränke</h3>
+  </div>
 
-        <p>Erfrischende Drinks & italienischer Wein.</p>
+  <div class="menu-item">
 
-      </div>
+    <h3>Rigatoni Carbonara</h3>
 
-    </div>
+    <p class="price">11,50 €</p>
 
-  </section>
+  </div>
 
-  <section>
+  <div class="menu-item">
 
-    <h2>Kontakt</h2>
+    <h3>Tortellini Napoli</h3>
 
-    <p>Adresse: Musterstraße 1</p>
+    <p class="price">11,90 €</p>
 
-    <p>Telefon: 01234 567890</p>
+  </div>
 
-  </section>
+</div>
 
-  <footer>
+<div class="section">
 
-    <p>© 2026 Bella Pizza</p>
+  <h2>Kontakt</h2>
 
-  </footer>
+  <p style="text-align:center;">
+
+    Rossinistraße 15, 85598 Vaterstetten<br>
+
+    Telefon: 08106 9956022
+
+  </p>
+
+  <div style="text-align:center;">
+
+    <a href="#" class="btn">Jetzt bestellen</a>
+
+  </div>
+
+</div>
+
+<footer>
+
+  <p>© Bella Pizza Baldham</p>
+
+</footer>
 
 </body>
 
