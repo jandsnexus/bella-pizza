@@ -1,30 +1,27 @@
-<!DOCTYPE html>
+
+!DOCTYPE html>
 
 <html lang="de">
 
 <head>
 
-  <meta charset="UTF-8">
+  <meta charset="UTF-8" />
 
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-  <title>Bella Pizza Baldham</title>
-
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <title>Bella Pizza</title>
 
   <style>
 
     * {
 
-      box-sizing: border-box;
-
       margin: 0;
 
       padding: 0;
+
+      box-sizing: border-box;
+
+      font-family: Arial, Helvetica, sans-serif;
 
     }
 
@@ -36,61 +33,141 @@
 
     body {
 
-      font-family: 'Poppins', sans-serif;
+      background: #111;
 
-      background: #111214;
+      color: #fff;
 
-      color: #f4f4f4;
-
-      line-height: 1.5;
+      line-height: 1.4;
 
     }
 
     a {
 
+      color: inherit;
+
       text-decoration: none;
 
-      color: inherit;
+    }
+
+    .container {
+
+      max-width: 900px;
+
+      margin: 0 auto;
+
+      background: #171717;
+
+      min-height: 100vh;
+
+      position: relative;
+
+    }
+
+    .topbar {
+
+      position: sticky;
+
+      top: 0;
+
+      z-index: 1000;
+
+      background: rgba(23, 23, 23, 0.96);
+
+      backdrop-filter: blur(10px);
+
+      border-bottom: 1px solid #2c2c2c;
+
+      padding: 14px 16px;
+
+    }
+
+    .topbar-row {
+
+      display: flex;
+
+      align-items: center;
+
+      gap: 12px;
+
+    }
+
+    .circle-btn {
+
+      width: 52px;
+
+      height: 52px;
+
+      border-radius: 50%;
+
+      border: 1px solid #3d3d3d;
+
+      background: #191919;
+
+      color: #fff;
+
+      display: flex;
+
+      align-items: center;
+
+      justify-content: center;
+
+      font-size: 24px;
+
+      flex-shrink: 0;
+
+    }
+
+    .searchbar {
+
+      flex: 1;
+
+      height: 52px;
+
+      border-radius: 999px;
+
+      background: #37342f;
+
+      color: #c7c7c7;
+
+      display: flex;
+
+      align-items: center;
+
+      padding: 0 18px;
+
+      gap: 12px;
+
+      overflow: hidden;
+
+    }
+
+    .search-icon {
+
+      color: #ff8a00;
+
+      font-size: 24px;
+
+      font-weight: bold;
+
+    }
+
+    .searchbar span:last-child {
+
+      white-space: nowrap;
+
+      overflow: hidden;
+
+      text-overflow: ellipsis;
 
     }
 
     .hero {
 
-      min-height: 72vh;
+      padding: 22px 18px 20px;
 
-      background:
+      border-bottom: 1px solid #2c2c2c;
 
-        linear-gradient(rgba(0,0,0,0.55), rgba(0,0,0,0.7)),
-
-        url('https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=1600&q=80') center/cover no-repeat;
-
-      display: flex;
-
-      align-items: end;
-
-      padding: 40px 20px;
-
-    }
-
-    .hero-card {
-
-      width: 100%;
-
-      max-width: 1100px;
-
-      margin: 0 auto;
-
-      background: rgba(18, 18, 20, 0.82);
-
-      backdrop-filter: blur(8px);
-
-      border: 1px solid rgba(255,255,255,0.08);
-
-      border-radius: 24px;
-
-      padding: 28px;
-
-      box-shadow: 0 20px 50px rgba(0,0,0,0.35);
+      background: linear-gradient(180deg, #1a1a1a 0%, #141414 100%);
 
     }
 
@@ -100,189 +177,253 @@
 
       justify-content: space-between;
 
-      gap: 20px;
+      gap: 16px;
 
-      align-items: center;
-
-      flex-wrap: wrap;
+      align-items: flex-start;
 
     }
 
-    .hero h1 {
+    .hero-info {
 
-      font-size: clamp(2.2rem, 5vw, 4rem);
+      flex: 1;
+
+      min-width: 0;
+
+    }
+
+    .restaurant-name {
+
+      font-size: clamp(2rem, 4vw, 3rem);
+
+      font-weight: 800;
 
       margin-bottom: 10px;
 
+      letter-spacing: -0.5px;
+
     }
 
-    .subline {
+    .restaurant-meta {
 
-      color: #cfcfcf;
+      color: #c9c9c9;
 
       font-size: 1rem;
 
-      margin-bottom: 16px;
-
-    }
-
-    .meta {
-
       display: flex;
-
-      gap: 12px;
 
       flex-wrap: wrap;
 
-      color: #d8d8d8;
-
-      font-size: 0.95rem;
-
-    }
-
-    .badge {
-
-      background: #1d1f22;
-
-      border: 1px solid rgba(255,255,255,0.08);
-
-      border-radius: 999px;
-
-      padding: 8px 14px;
-
-    }
-
-    .cta-group {
-
-      display: flex;
-
-      gap: 12px;
-
-      flex-wrap: wrap;
-
-      margin-top: 18px;
-
-    }
-
-    .btn {
-
-      display: inline-block;
-
-      padding: 13px 20px;
-
-      border-radius: 12px;
-
-      font-weight: 600;
-
-      transition: 0.2s ease;
-
-    }
-
-    .btn-primary {
-
-      background: #f59e0b;
-
-      color: #111;
-
-    }
-
-    .btn-primary:hover {
-
-      transform: translateY(-2px);
-
-    }
-
-    .btn-secondary {
-
-      background: #1d1f22;
-
-      border: 1px solid rgba(255,255,255,0.08);
-
-      color: #fff;
-
-    }
-
-    .btn-secondary:hover {
-
-      background: #25282d;
-
-    }
-
-    .section {
-
-      width: min(1100px, 92%);
-
-      margin: 0 auto;
-
-      padding: 32px 0;
-
-    }
-
-    .info-grid {
-
-      display: grid;
-
-      grid-template-columns: repeat(3, 1fr);
-
-      gap: 18px;
-
-      margin-top: 10px;
-
-    }
-
-    .info-card {
-
-      background: #1a1c1f;
-
-      border: 1px solid rgba(255,255,255,0.06);
-
-      border-radius: 18px;
-
-      padding: 18px;
-
-    }
-
-    .info-card h3 {
-
-      font-size: 1rem;
+      gap: 8px;
 
       margin-bottom: 8px;
 
-      color: #fff;
+    }
+
+    .restaurant-status {
+
+      color: #efaaaa;
+
+      font-size: 1.1rem;
+
+      font-weight: 700;
 
     }
 
-    .info-card p {
+    .restaurant-image {
 
-      color: #d2d2d2;
+      width: 130px;
+
+      height: 100px;
+
+      border-radius: 18px;
+
+      background: linear-gradient(135deg, #3f3f3f, #252525);
+
+      display: flex;
+
+      align-items: center;
+
+      justify-content: center;
+
+      color: #ddd;
+
+      text-align: center;
+
+      padding: 10px;
+
+      flex-shrink: 0;
+
+    }
+
+    .quick-actions {
+
+      display: grid;
+
+      grid-template-columns: repeat(4, 1fr);
+
+      gap: 14px;
+
+      margin-top: 22px;
+
+    }
+
+    .quick-action {
+
+      display: flex;
+
+      flex-direction: column;
+
+      align-items: center;
+
+      gap: 10px;
+
+      text-align: center;
+
+    }
+
+    .quick-action .icon {
+
+      width: 62px;
+
+      height: 62px;
+
+      border-radius: 50%;
+
+      border: 2px solid #9bb2ff;
+
+      display: flex;
+
+      align-items: center;
+
+      justify-content: center;
+
+      color: #b7c8ff;
+
+      font-size: 24px;
+
+    }
+
+    .quick-action span {
+
+      color: #dce2ff;
 
       font-size: 0.95rem;
 
     }
 
-    .menu-nav-wrap {
+    .cta-buttons {
 
-      position: sticky;
+      display: grid;
 
-      top: 0;
+      grid-template-columns: 1fr 1fr;
 
-      z-index: 50;
+      gap: 14px;
 
-      background: rgba(17,18,20,0.95);
-
-      backdrop-filter: blur(8px);
-
-      border-top: 1px solid rgba(255,255,255,0.04);
-
-      border-bottom: 1px solid rgba(255,255,255,0.06);
+      margin-top: 22px;
 
     }
 
-    .menu-nav {
+    .cta {
 
-      width: min(1100px, 92%);
+      min-height: 66px;
 
-      margin: 0 auto;
+      border-radius: 999px;
+
+      background: #a7c2f4;
+
+      color: #111;
+
+      display: flex;
+
+      align-items: center;
+
+      justify-content: center;
+
+      font-weight: 800;
+
+      font-size: 1rem;
+
+      text-align: center;
+
+      padding: 12px 18px;
+
+    }
+
+    .info-boxes {
+
+      margin-top: 24px;
+
+      border-top: 1px solid #2d2d2d;
+
+    }
+
+    .info-item {
+
+      display: flex;
+
+      gap: 14px;
+
+      padding: 18px 0;
+
+      border-bottom: 1px solid #2d2d2d;
+
+    }
+
+    .info-icon {
+
+      width: 54px;
+
+      height: 54px;
+
+      border-radius: 18px;
+
+      background: #25273a;
+
+      color: #c0cbff;
+
+      display: flex;
+
+      align-items: center;
+
+      justify-content: center;
+
+      font-size: 24px;
+
+      flex-shrink: 0;
+
+    }
+
+    .info-text h3 {
+
+      font-size: 1.15rem;
+
+      margin-bottom: 5px;
+
+    }
+
+    .info-text p {
+
+      color: #bcbcbc;
+
+    }
+
+    .tabs-wrapper {
+
+      position: sticky;
+
+      top: 81px;
+
+      z-index: 900;
+
+      background: rgba(23, 23, 23, 0.96);
+
+      border-bottom: 1px solid #2c2c2c;
+
+      backdrop-filter: blur(10px);
+
+    }
+
+    .tabs {
 
       display: flex;
 
@@ -290,237 +431,449 @@
 
       overflow-x: auto;
 
-      padding: 14px 0;
+      padding: 14px 16px;
 
       scrollbar-width: none;
 
     }
 
-    .menu-nav::-webkit-scrollbar {
+    .tabs::-webkit-scrollbar {
 
       display: none;
 
     }
 
-    .menu-chip {
+    .tab {
 
-      white-space: nowrap;
+      flex: 0 0 auto;
 
-      background: #24262b;
-
-      color: #fff;
+      padding: 13px 22px;
 
       border-radius: 999px;
 
-      padding: 11px 18px;
+      background: transparent;
 
-      font-weight: 600;
+      color: #dfdfdf;
 
-      border: 1px solid rgba(255,255,255,0.06);
+      font-weight: 800;
 
-    }
+      border: 1px solid transparent;
 
-    .menu-chip:hover {
-
-      background: #f3f3f3;
-
-      color: #111;
+      white-space: nowrap;
 
     }
 
-    .menu-section {
+    .tab.active {
 
-      width: min(1100px, 92%);
+      background: #f2f2f2;
 
-      margin: 0 auto;
-
-      padding: 36px 0 12px;
+      color: #333;
 
     }
 
-    .menu-section h2 {
+    .section-title-block {
 
-      font-size: 2rem;
+      background: #121212;
 
-      margin-bottom: 8px;
+      padding: 24px 16px 18px;
+
+      border-top: 1px solid #2c2c2c;
+
+      border-bottom: 1px solid #2c2c2c;
 
     }
 
-    .menu-section .desc {
+    .section-title {
 
-      color: #d0d0d0;
+      font-size: clamp(1.8rem, 3vw, 2.4rem);
 
-      margin-bottom: 18px;
+      font-weight: 800;
+
+      margin-bottom: 10px;
+
+    }
+
+    .section-desc {
+
+      color: #bdbdbd;
+
+      font-size: 1rem;
 
     }
 
     .menu-list {
 
-      display: grid;
-
-      gap: 14px;
+      background: linear-gradient(180deg, #272727 0%, #1f1f1f 100%);
 
     }
 
     .menu-item {
 
-      background: #1a1c1f;
+      display: flex;
 
-      border: 1px solid rgba(255,255,255,0.06);
+      justify-content: space-between;
 
-      border-radius: 18px;
+      gap: 14px;
 
-      padding: 18px;
+      padding: 22px 16px;
+
+      border-bottom: 1px solid #333;
+
+    }
+
+    .menu-content {
+
+      flex: 1;
+
+      min-width: 0;
+
+    }
+
+    .menu-title {
+
+      font-size: 1.15rem;
+
+      font-weight: 800;
+
+      margin-bottom: 8px;
+
+    }
+
+    .menu-price {
+
+      font-size: 1rem;
+
+      font-weight: 800;
+
+      margin-bottom: 8px;
+
+    }
+
+    .menu-desc {
+
+      color: #d4d4d4;
+
+      font-size: 0.98rem;
+
+    }
+
+    .menu-badges {
+
+      margin-top: 10px;
+
+      display: flex;
+
+      flex-wrap: wrap;
+
+      gap: 8px;
+
+    }
+
+    .badge {
+
+      display: inline-flex;
+
+      align-items: center;
+
+      min-height: 30px;
+
+      padding: 4px 10px;
+
+      border-radius: 999px;
+
+      font-size: 0.84rem;
+
+      font-weight: 700;
+
+    }
+
+    .badge.spicy {
+
+      background: #970d0d;
+
+      color: #fff;
+
+    }
+
+    .badge.vegan {
+
+      background: #1f522e;
+
+      color: #d9ffe1;
+
+    }
+
+    .badge.veg {
+
+      background: #314c2c;
+
+      color: #e4ffe0;
+
+    }
+
+    .badge.adult {
+
+      background: #f0f0f0;
+
+      color: #111;
+
+    }
+
+    .menu-side {
+
+      display: flex;
+
+      align-items: flex-start;
+
+      gap: 12px;
+
+      flex-shrink: 0;
+
+    }
+
+    .menu-image {
+
+      width: 92px;
+
+      height: 92px;
+
+      border-radius: 16px;
+
+      background: #efefef;
+
+      color: #555;
+
+      display: flex;
+
+      align-items: center;
+
+      justify-content: center;
+
+      text-align: center;
+
+      font-size: 0.85rem;
+
+    }
+
+    .plus-btn {
+
+      width: 58px;
+
+      height: 58px;
+
+      border-radius: 50%;
+
+      border: 1px solid #5b5b5b;
+
+      background: #202020;
+
+      color: #ff8a00;
+
+      font-size: 2rem;
+
+      display: flex;
+
+      align-items: center;
+
+      justify-content: center;
+
+      flex-shrink: 0;
+
+    }
+
+    .footer {
+
+      background: #3a3a3a;
+
+      padding: 32px 16px 120px;
+
+    }
+
+    .footer h2 {
+
+      font-size: 2rem;
+
+      margin-bottom: 18px;
+
+    }
+
+    .footer p {
+
+      color: #f0f0f0;
+
+      margin-bottom: 10px;
+
+      font-size: 1rem;
+
+      line-height: 1.6;
+
+    }
+
+    .cart-bar {
+
+      position: fixed;
+
+      left: 50%;
+
+      transform: translateX(-50%);
+
+      bottom: 12px;
+
+      width: min(calc(100% - 20px), 860px);
+
+      background: linear-gradient(90deg, #ff8a00, #ff9d2f);
+
+      color: #111;
+
+      padding: 16px 18px;
+
+      border-radius: 22px;
 
       display: flex;
 
       justify-content: space-between;
 
-      gap: 18px;
+      gap: 16px;
 
-      align-items: flex-start;
+      align-items: center;
 
-    }
+      font-weight: 800;
 
-    .menu-item h3 {
-
-      font-size: 1.15rem;
-
-      margin-bottom: 8px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
 
     }
 
-    .price {
+    .cart-bar small {
+
+      display: block;
 
       font-weight: 700;
 
-      color: #f59e0b;
-
-      margin-bottom: 8px;
+      opacity: 0.85;
 
     }
 
-    .item-desc {
+    @media (max-width: 700px) {
 
-      color: #d6d6d6;
+      .quick-actions {
 
-      font-size: 0.96rem;
+        gap: 10px;
 
-      max-width: 760px;
+      }
 
-    }
+      .quick-action .icon {
 
-    .plus {
+        width: 56px;
 
-      min-width: 46px;
+        height: 56px;
 
-      height: 46px;
+      }
 
-      border-radius: 50%;
-
-      border: 1px solid rgba(245,158,11,0.35);
-
-      display: grid;
-
-      place-items: center;
-
-      color: #f59e0b;
-
-      font-size: 1.7rem;
-
-      line-height: 1;
-
-      margin-top: 2px;
-
-      background: transparent;
-
-    }
-
-    .contact-box {
-
-      background: #17191c;
-
-      border: 1px solid rgba(255,255,255,0.06);
-
-      border-radius: 22px;
-
-      padding: 24px;
-
-      margin: 28px auto 60px;
-
-      width: min(1100px, 92%);
-
-    }
-
-    .contact-box h2 {
-
-      margin-bottom: 14px;
-
-      font-size: 2rem;
-
-    }
-
-    .contact-box p {
-
-      color: #d3d3d3;
-
-      margin-bottom: 8px;
-
-    }
-
-    footer {
-
-      text-align: center;
-
-      color: #bdbdbd;
-
-      padding: 26px 18px 40px;
-
-    }
-
-    @media (max-width: 900px) {
-
-      .info-grid {
+      .cta-buttons {
 
         grid-template-columns: 1fr;
 
       }
 
-      .menu-item {
+      .restaurant-image {
 
-        padding: 16px;
+        width: 100px;
 
-      }
-
-      .hero-card {
-
-        padding: 22px;
+        height: 90px;
 
       }
 
     }
 
-    @media (max-width: 600px) {
+    @media (max-width: 560px) {
 
-      .hero {
+      .topbar {
 
-        min-height: 62vh;
-
-      }
-
-      .menu-item {
-
-        gap: 12px;
+        padding: 12px 14px;
 
       }
 
-      .plus {
+      .hero,
 
-        min-width: 42px;
+      .section-title-block,
 
-        height: 42px;
+      .menu-item,
 
-        font-size: 1.5rem;
+      .footer {
+
+        padding-left: 14px;
+
+        padding-right: 14px;
+
+      }
+
+      .tabs {
+
+        padding-left: 14px;
+
+        padding-right: 14px;
+
+      }
+
+      .circle-btn {
+
+        width: 50px;
+
+        height: 50px;
+
+      }
+
+      .searchbar {
+
+        height: 50px;
+
+      }
+
+      .hero-top {
+
+        align-items: center;
+
+      }
+
+      .restaurant-image {
+
+        width: 94px;
+
+        height: 84px;
+
+        font-size: 0.8rem;
+
+      }
+
+      .menu-image {
+
+        width: 84px;
+
+        height: 84px;
+
+      }
+
+      .plus-btn {
+
+        width: 54px;
+
+        height: 54px;
+
+      }
+
+      .tabs-wrapper {
+
+        top: 75px;
+
+      }
+
+      .cart-bar {
+
+        width: calc(100% - 16px);
+
+        bottom: 8px;
+
+        padding: 14px 16px;
 
       }
 
@@ -532,33 +885,159 @@
 
 <body>
 
-  <header class="hero">
+  <div class="container">
 
-    <div class="hero-card">
+    <header class="topbar">
+
+      <div class="topbar-row">
+
+        <div class="circle-btn">‹</div>
+
+        <div class="searchbar">
+
+          <span class="search-icon">⌕</span>
+
+          <span>Nach einem Artikel suchen</span>
+
+        </div>
+
+        <div class="circle-btn">☰</div>
+
+      </div>
+
+    </header>
+
+    <section class="hero">
 
       <div class="hero-top">
 
-        <div>
+        <div class="hero-info">
 
-          <h1>Bella Pizza</h1>
+          <h1 class="restaurant-name">Bella Pizza</h1>
 
-          <p class="subline">Pizza, Pasta und internationale Spezialitäten in Baldham.</p>
+          <div class="restaurant-meta">
 
-          <div class="meta">
+            <span>4,3 ★</span>
 
-            <span class="badge">⭐ 4,3</span>
+            <span>•</span>
 
-            <span class="badge">📍 Rossinistraße 15, 85598 Vaterstetten</span>
+            <span>(6)</span>
 
-            <span class="badge">📞 08106 9956022</span>
+            <span>•</span>
+
+            <span>10–20 €</span>
+
+            <span>•</span>
+
+            <span>Pizza-Lieferservice</span>
 
           </div>
 
-          <div class="cta-group">
+          <div class="restaurant-status">Geschlossen</div>
 
-            <a class="btn btn-primary" href="#menu">Menü ansehen</a>
+        </div>
 
-            <a class="btn btn-secondary" href="#kontakt">Kontakt</a>
+        <div class="restaurant-image">Bella Pizza<br>Restaurant</div>
+
+      </div>
+
+      <div class="quick-actions">
+
+        <div class="quick-action">
+
+          <div class="icon">☎</div>
+
+          <span>Anruf</span>
+
+        </div>
+
+        <div class="quick-action">
+
+          <div class="icon">➜</div>
+
+          <span>Route</span>
+
+        </div>
+
+        <div class="quick-action">
+
+          <div class="icon">⌂</div>
+
+          <span>Website</span>
+
+        </div>
+
+        <div class="quick-action">
+
+          <div class="icon">↗</div>
+
+          <span>Teilen</span>
+
+        </div>
+
+      </div>
+
+      <div class="cta-buttons">
+
+        <div class="cta">🛍 Zum Mitnehmen</div>
+
+        <div class="cta">🛵 Liefern lassen</div>
+
+      </div>
+
+      <div class="info-boxes">
+
+        <div class="info-item">
+
+          <div class="info-icon">📍</div>
+
+          <div class="info-text">
+
+            <h3>Rossinistraße 15, 85598 Vaterstetten</h3>
+
+            <p>46 Min. • 24 Min.</p>
+
+          </div>
+
+        </div>
+
+        <div class="info-item">
+
+          <div class="info-icon">🕒</div>
+
+          <div class="info-text">
+
+            <h3>Öffnet demnächst • 17:00</h3>
+
+            <p>Heute wieder verfügbar</p>
+
+          </div>
+
+        </div>
+
+        <div class="info-item">
+
+          <div class="info-icon">💶</div>
+
+          <div class="info-text">
+
+            <h3>10–20 € pro Person</h3>
+
+            <p>Von 5 Personen gemeldet</p>
+
+          </div>
+
+        </div>
+
+        <div class="info-item">
+
+          <div class="info-icon">📞</div>
+
+          <div class="info-text">
+
+            <h3>08106 9956022</h3>
+
+            <p>Direkter Kontakt zum Restaurant</p>
 
           </div>
 
@@ -566,907 +1045,721 @@
 
       </div>
 
-    </div>
+    </section>
 
-  </header>
+    <div class="tabs-wrapper">
 
-  <section class="section">
+      <nav class="tabs">
 
-    <div class="info-grid">
+        <a href="#vorspeisen" class="tab active">Vorspeisen</a>
 
-      <div class="info-card">
+        <a href="#suppe" class="tab">Suppe</a>
 
-        <h3>Öffnungszeiten</h3>
+        <a href="#salate" class="tab">Salate</a>
 
-        <p>Geöffnet – laut deinem Screenshot bis 21:50.</p>
+        <a href="#pizza" class="tab">Pizza</a>
 
-      </div>
+        <a href="#pasta" class="tab">Pasta</a>
 
-      <div class="info-card">
+        <a href="#spezialitaeten" class="tab">Spezialitäten</a>
 
-        <h3>Preisniveau</h3>
+        <a href="#desserts" class="tab">Desserts</a>
 
-        <p>Ca. 10–20 € pro Person.</p>
+        <a href="#getraenke" class="tab">Getränke</a>
 
-      </div>
+        <a href="#impressum" class="tab">Impressum</a>
 
-      <div class="info-card">
-
-        <h3>Bestellung</h3>
-
-        <p>Zum Mitnehmen oder liefern lassen.</p>
-
-      </div>
+      </nav>
 
     </div>
 
-  </section>
+    <main>
 
-  <div class="menu-nav-wrap" id="menu">
+      <section id="vorspeisen">
 
-    <nav class="menu-nav">
+        <div class="section-title-block">
 
-      <a class="menu-chip" href="#vorspeisen">Vorspeisen</a>
+          <h2 class="section-title">Vorspeisen</h2>
 
-      <a class="menu-chip" href="#suppen">Suppen</a>
+          <p class="section-desc">Knusprige Starter und kleine Snacks für den perfekten Anfang.</p>
 
-      <a class="menu-chip" href="#salate">Salate</a>
+        </div>
 
-      <a class="menu-chip" href="#pizza">Pizza</a>
+        <div class="menu-list">
 
-      <a class="menu-chip" href="#pasta">Pasta</a>
+          <div class="menu-item">
 
-      <a class="menu-chip" href="#haus">Spezialitäten</a>
+            <div class="menu-content">
 
-      <a class="menu-chip" href="#ente">Ente</a>
+              <div class="menu-title">Vegetable Pakora</div>
 
-      <a class="menu-chip" href="#lamm">Lamm</a>
+              <div class="menu-price">6,90 €</div>
 
-      <a class="menu-chip" href="#huhn">Huhn</a>
+              <div class="menu-desc">Gemüse in Teigmantel aus Kichererbsenmehl frittiert, dazu Minzsauce, Mangosauce und Picklesauce.</div>
 
-    </nav>
+              <div class="menu-badges">
+
+                <span class="badge vegan">Vegan</span>
+
+              </div>
+
+            </div>
+
+            <div class="menu-side">
+
+              <div class="plus-btn">+</div>
+
+            </div>
+
+          </div>
+
+          <div class="menu-item">
+
+            <div class="menu-content">
+
+              <div class="menu-title">Paneer Pakora</div>
+
+              <div class="menu-price">7,90 €</div>
+
+              <div class="menu-desc">Hausgemachter Käse in knusprigem Teigmantel aus Kichererbsenmehl, dazu Minzsauce, Mangosauce und Picklesauce.</div>
+
+            </div>
+
+            <div class="menu-side">
+
+              <div class="plus-btn">+</div>
+
+            </div>
+
+          </div>
+
+          <div class="menu-item">
+
+            <div class="menu-content">
+
+              <div class="menu-title">Onions Bhaji</div>
+
+              <div class="menu-price">6,90 €</div>
+
+              <div class="menu-desc">Frittierte Zwiebellaibchen.</div>
+
+              <div class="menu-badges">
+
+                <span class="badge vegan">Vegan</span>
+
+              </div>
+
+            </div>
+
+            <div class="menu-side">
+
+              <div class="plus-btn">+</div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </section>
+
+      <section id="suppe">
+
+        <div class="section-title-block">
+
+          <h2 class="section-title">Suppe</h2>
+
+          <p class="section-desc">Wärmende Klassiker und aromatische Suppen.</p>
+
+        </div>
+
+        <div class="menu-list">
+
+          <div class="menu-item">
+
+            <div class="menu-content">
+
+              <div class="menu-title">Dal Shorba</div>
+
+              <div class="menu-price">6,00 €</div>
+
+              <div class="menu-desc">Indische Linsensuppe.</div>
+
+            </div>
+
+            <div class="menu-side">
+
+              <div class="plus-btn">+</div>
+
+            </div>
+
+          </div>
+
+          <div class="menu-item">
+
+            <div class="menu-content">
+
+              <div class="menu-title">Sabzi Shorba</div>
+
+              <div class="menu-price">6,00 €</div>
+
+              <div class="menu-desc">Indische Gemüsesuppe.</div>
+
+            </div>
+
+            <div class="menu-side">
+
+              <div class="plus-btn">+</div>
+
+            </div>
+
+          </div>
+
+          <div class="menu-item">
+
+            <div class="menu-content">
+
+              <div class="menu-title">Tomatencremesuppe</div>
+
+              <div class="menu-price">6,00 €</div>
+
+              <div class="menu-desc">Mit Sahne.</div>
+
+            </div>
+
+            <div class="menu-side">
+
+              <div class="plus-btn">+</div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </section>
+
+      <section id="salate">
+
+        <div class="section-title-block">
+
+          <h2 class="section-title">Salate</h2>
+
+          <p class="section-desc">Frische Salate mit hausgemachtem Dressing Ihrer Wahl.</p>
+
+        </div>
+
+        <div class="menu-list">
+
+          <div class="menu-item">
+
+            <div class="menu-content">
+
+              <div class="menu-title">Season Salat</div>
+
+              <div class="menu-price">6,90 €</div>
+
+              <div class="menu-desc">Gemischter Salat.</div>
+
+            </div>
+
+            <div class="menu-side">
+
+              <div class="plus-btn">+</div>
+
+            </div>
+
+          </div>
+
+          <div class="menu-item">
+
+            <div class="menu-content">
+
+              <div class="menu-title">Chef Salat</div>
+
+              <div class="menu-price">9,90 €</div>
+
+              <div class="menu-desc">Gemischter Salat mit Mais, Zwiebeln, Karotten, Champignons und gegrilltem Hühnerfleisch.</div>
+
+            </div>
+
+            <div class="menu-side">
+
+              <div class="plus-btn">+</div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </section>
+
+      <section id="pizza">
+
+        <div class="section-title-block">
+
+          <h2 class="section-title">Pizza</h2>
+
+          <p class="section-desc">Alle Pizzen werden mit Tomatensauce und Käse zubereitet.</p>
+
+        </div>
+
+        <div class="menu-list">
+
+          <div class="menu-item">
+
+            <div class="menu-content">
+
+              <div class="menu-title">Pizza Margherita</div>
+
+              <div class="menu-price">ab 9,00 €</div>
+
+              <div class="menu-desc">Der klassische Bella-Pizza-Favorit.</div>
+
+            </div>
+
+            <div class="menu-side">
+
+              <div class="plus-btn">+</div>
+
+            </div>
+
+          </div>
+
+          <div class="menu-item">
+
+            <div class="menu-content">
+
+              <div class="menu-title">Pizza Prosciutto</div>
+
+              <div class="menu-price">ab 9,90 €</div>
+
+              <div class="menu-desc">Mit Vorderschinken.</div>
+
+            </div>
+
+            <div class="menu-side">
+
+              <div class="plus-btn">+</div>
+
+            </div>
+
+          </div>
+
+          <div class="menu-item">
+
+            <div class="menu-content">
+
+              <div class="menu-title">Pizza Regina</div>
+
+              <div class="menu-price">ab 9,90 €</div>
+
+              <div class="menu-desc">Mit Vorderschinken und Champignons.</div>
+
+            </div>
+
+            <div class="menu-side">
+
+              <div class="plus-btn">+</div>
+
+            </div>
+
+          </div>
+
+          <div class="menu-item">
+
+            <div class="menu-content">
+
+              <div class="menu-title">Pizza Quattro Formaggi</div>
+
+              <div class="menu-price">ab 10,90 €</div>
+
+              <div class="menu-desc">Mit 4 Käsesorten.</div>
+
+              <div class="menu-badges">
+
+                <span class="badge veg">Vegetarisch</span>
+
+              </div>
+
+            </div>
+
+            <div class="menu-side">
+
+              <div class="plus-btn">+</div>
+
+            </div>
+
+          </div>
+
+          <div class="menu-item">
+
+            <div class="menu-content">
+
+              <div class="menu-title">Pizza Diavolo</div>
+
+              <div class="menu-price">ab 10,50 €</div>
+
+              <div class="menu-desc">Salami, Peperoni, Zwiebeln und Knoblauch – scharf.</div>
+
+              <div class="menu-badges">
+
+                <span class="badge spicy">🌶 Scharf</span>
+
+              </div>
+
+            </div>
+
+            <div class="menu-side">
+
+              <div class="plus-btn">+</div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </section>
+
+      <section id="pasta">
+
+        <div class="section-title-block">
+
+          <h2 class="section-title">Pasta</h2>
+
+          <p class="section-desc">Cremige, würzige und klassische Nudelgerichte.</p>
+
+        </div>
+
+        <div class="menu-list">
+
+          <div class="menu-item">
+
+            <div class="menu-content">
+
+              <div class="menu-title">Tortellini Napoli</div>
+
+              <div class="menu-price">11,90 €</div>
+
+              <div class="menu-desc">Mit Ricotta, Spinat und Tomatensauce.</div>
+
+            </div>
+
+            <div class="menu-side">
+
+              <div class="plus-btn">+</div>
+
+            </div>
+
+          </div>
+
+          <div class="menu-item">
+
+            <div class="menu-content">
+
+              <div class="menu-title">Rigatoni Carbonara</div>
+
+              <div class="menu-price">11,50 €</div>
+
+              <div class="menu-desc">Mit Vorderschinken, Ei und Sahnesauce.</div>
+
+            </div>
+
+            <div class="menu-side">
+
+              <div class="plus-btn">+</div>
+
+            </div>
+
+          </div>
+
+          <div class="menu-item">
+
+            <div class="menu-content">
+
+              <div class="menu-title">Spaghetti Aglio Olio</div>
+
+              <div class="menu-price">10,90 €</div>
+
+              <div class="menu-desc">Mit Knoblauch und Olivenöl.</div>
+
+            </div>
+
+            <div class="menu-side">
+
+              <div class="plus-btn">+</div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </section>
+
+      <section id="spezialitaeten">
+
+        <div class="section-title-block">
+
+          <h2 class="section-title">Spezialitäten des Hauses</h2>
+
+          <p class="section-desc">Alle Spezialitäten des Hauses werden mit Basmatireis serviert.</p>
+
+        </div>
+
+        <div class="menu-list">
+
+          <div class="menu-item">
+
+            <div class="menu-content">
+
+              <div class="menu-title">Thai Curry</div>
+
+              <div class="menu-price">13,50 €</div>
+
+              <div class="menu-desc">Gebratenes Hühnerfleisch mit rotem Curry, Kokosmilch und Gemüse.</div>
+
+              <div class="menu-badges">
+
+                <span class="badge spicy">🌶 Scharf</span>
+
+              </div>
+
+            </div>
+
+            <div class="menu-side">
+
+              <div class="plus-btn">+</div>
+
+            </div>
+
+          </div>
+
+          <div class="menu-item">
+
+            <div class="menu-content">
+
+              <div class="menu-title">Gong Bao</div>
+
+              <div class="menu-price">13,50 €</div>
+
+              <div class="menu-desc">Gebratenes Hühnerfleisch mit Gemüse, Erdnüssen und würzig pikanter Sauce.</div>
+
+              <div class="menu-badges">
+
+                <span class="badge spicy">🌶 Scharf</span>
+
+              </div>
+
+            </div>
+
+            <div class="menu-side">
+
+              <div class="plus-btn">+</div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </section>
+
+      <section id="desserts">
+
+        <div class="section-title-block">
+
+          <h2 class="section-title">Hausgemachte Desserts</h2>
+
+          <p class="section-desc">Süßer Abschluss für deine Bestellung.</p>
+
+        </div>
+
+        <div class="menu-list">
+
+          <div class="menu-item">
+
+            <div class="menu-content">
+
+              <div class="menu-title">Hausgemachte Mangocreme</div>
+
+              <div class="menu-price">5,90 €</div>
+
+              <div class="menu-desc">Mit Vanilleeis.</div>
+
+            </div>
+
+            <div class="menu-side">
+
+              <div class="plus-btn">+</div>
+
+            </div>
+
+          </div>
+
+          <div class="menu-item">
+
+            <div class="menu-content">
+
+              <div class="menu-title">Hausgemachtes Gulab Jamun</div>
+
+              <div class="menu-price">4,50 €</div>
+
+              <div class="menu-desc">Bällchen aus Milch und Quark in Honig gebacken.</div>
+
+            </div>
+
+            <div class="menu-side">
+
+              <div class="plus-btn">+</div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </section>
+
+      <section id="getraenke">
+
+        <div class="section-title-block">
+
+          <h2 class="section-title">Getränke</h2>
+
+          <p class="section-desc">Softdrinks, Säfte, Lassis und alkoholische Getränke.</p>
+
+        </div>
+
+        <div class="menu-list">
+
+          <div class="menu-item">
+
+            <div class="menu-content">
+
+              <div class="menu-title">Coca-Cola 1,0l (MEHRWEG)</div>
+
+              <div class="menu-price">3,35 €</div>
+
+              <div class="menu-desc">Coca-Cola steht für einzigartigen Geschmack, Erfrischung und Momente voller Lebensfreude.</div>
+
+            </div>
+
+            <div class="menu-side">
+
+              <div class="menu-image">Cola</div>
+
+              <div class="plus-btn">+</div>
+
+            </div>
+
+          </div>
+
+          <div class="menu-item">
+
+            <div class="menu-content">
+
+              <div class="menu-title">Fanta Orange 1,0l (MEHRWEG)</div>
+
+              <div class="menu-price">3,35 €</div>
+
+              <div class="menu-desc">Spritzig erfrischend und fruchtig.</div>
+
+            </div>
+
+            <div class="menu-side">
+
+              <div class="menu-image">Fanta</div>
+
+              <div class="plus-btn">+</div>
+
+            </div>
+
+          </div>
+
+          <div class="menu-item">
+
+            <div class="menu-content">
+
+              <div class="menu-title">Pinot Grigio 0,7l</div>
+
+              <div class="menu-price">9,90 €</div>
+
+              <div class="menu-desc">Weißwein.</div>
+
+              <div class="menu-badges">
+
+                <span class="badge adult">18+</span>
+
+              </div>
+
+            </div>
+
+            <div class="menu-side">
+
+              <div class="plus-btn">+</div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </section>
+
+      <section id="impressum">
+
+        <div class="footer">
+
+          <h2>Impressum</h2>
+
+          <p><strong>Bella Pizza</strong></p>
+
+          <p>Rossinistraße 15</p>
+
+          <p>85598 Baldham</p>
+
+          <p>Vertretungsberechtigt: Jasdeep Singh</p>
+
+          <p>E-Mail-Adresse:</p>
+
+          <p>Fax: 0800 202 07 702</p>
+
+          <p>St.-Nr: DE361502628</p>
+
+          <p style="text-decoration: underline; margin-top: 14px;">Sende uns eine E-Mail</p>
+
+          <p style="margin-top: 20px;">
+
+            Wir sind ein professioneller Anbieter. Erfahre mehr darüber, wie wir gemeinsam mit
+
+            Lieferdiensten die Verbraucherverantwortung übernehmen.
+
+          </p>
+
+        </div>
+
+      </section>
+
+    </main>
 
   </div>
 
-  <section class="menu-section" id="vorspeisen">
+  <div class="cart-bar">
 
-    <h2>Vorspeisen</h2>
+    <div>
 
-    <p class="desc">Der perfekte Start in deine Bestellung.</p>
+      Warenkorb
 
-    <div class="menu-list">
-
-      <div class="menu-item">
-
-        <div>
-
-          <h3>Vegetable Pakora (vegan)</h3>
-
-          <div class="price">6,90 €</div>
-
-          <p class="item-desc">Gemüse in Teigmantel aus Kichererbsenmehl frittiert, dazu Minzsauce, Mangosauce und Picklessauce.</p>
-
-        </div>
-
-        <div class="plus">+</div>
-
-      </div>
-
-      <div class="menu-item">
-
-        <div>
-
-          <h3>Paneer Pakora</h3>
-
-          <div class="price">7,90 €</div>
-
-          <p class="item-desc">Hausgemachter Käse in knusprigem Teigmantel aus Kichererbsenmehl mit Saucen.</p>
-
-        </div>
-
-        <div class="plus">+</div>
-
-      </div>
-
-      <div class="menu-item">
-
-        <div>
-
-          <h3>Onions Bhaji (vegan)</h3>
-
-          <div class="price">6,90 €</div>
-
-          <p class="item-desc">Frittierte Zwiebellaibchen.</p>
-
-        </div>
-
-        <div class="plus">+</div>
-
-      </div>
-
-      <div class="menu-item">
-
-        <div>
-
-          <h3>Chicken Pakora</h3>
-
-          <div class="price">7,90 €</div>
-
-          <p class="item-desc">Hühnerfleischstreifen in Teigmantel aus Kichererbsenmehl mit würzigen Saucen.</p>
-
-        </div>
-
-        <div class="plus">+</div>
-
-      </div>
+      <small>Noch ohne JavaScript-Funktion</small>
 
     </div>
 
-  </section>
+    <div>0 Artikel • 0,00 €</div>
 
-  <section class="menu-section" id="suppen">
-
-    <h2>Suppen</h2>
-
-    <p class="desc">Wärmend und klassisch.</p>
-
-    <div class="menu-list">
-
-      <div class="menu-item">
-
-        <div>
-
-          <h3>Dal Shorba</h3>
-
-          <div class="price">6,00 €</div>
-
-          <p class="item-desc">Indische Linsensuppe.</p>
-
-        </div>
-
-        <div class="plus">+</div>
-
-      </div>
-
-      <div class="menu-item">
-
-        <div>
-
-          <h3>Sabzi Shorba</h3>
-
-          <div class="price">6,00 €</div>
-
-          <p class="item-desc">Indische Gemüsesuppe.</p>
-
-        </div>
-
-        <div class="plus">+</div>
-
-      </div>
-
-      <div class="menu-item">
-
-        <div>
-
-          <h3>Tomatencremesuppe</h3>
-
-          <div class="price">6,00 €</div>
-
-          <p class="item-desc">Mit Sahne.</p>
-
-        </div>
-
-        <div class="plus">+</div>
-
-      </div>
-
-      <div class="menu-item">
-
-        <div>
-
-          <h3>Murg Shorba</h3>
-
-          <div class="price">6,50 €</div>
-
-          <p class="item-desc">Indische Hühnersuppe.</p>
-
-        </div>
-
-        <div class="plus">+</div>
-
-      </div>
-
-    </div>
-
-  </section>
-
-  <section class="menu-section" id="salate">
-
-    <h2>Salate</h2>
-
-    <p class="desc">Alle Salate werden mit einem hausgemachten Dressing Ihrer Wahl zubereitet.</p>
-
-    <div class="menu-list">
-
-      <div class="menu-item">
-
-        <div>
-
-          <h3>Season Salat</h3>
-
-          <div class="price">6,90 €</div>
-
-          <p class="item-desc">Gemischter Salat.</p>
-
-        </div>
-
-        <div class="plus">+</div>
-
-      </div>
-
-      <div class="menu-item">
-
-        <div>
-
-          <h3>Tomaten Salat</h3>
-
-          <div class="price">6,90 €</div>
-
-          <p class="item-desc">Tomaten mit Zwiebeln.</p>
-
-        </div>
-
-        <div class="plus">+</div>
-
-      </div>
-
-      <div class="menu-item">
-
-        <div>
-
-          <h3>Gurkensalat</h3>
-
-          <div class="price">6,90 €</div>
-
-          <p class="item-desc">Mit Essig und Öl.</p>
-
-        </div>
-
-        <div class="plus">+</div>
-
-      </div>
-
-      <div class="menu-item">
-
-        <div>
-
-          <h3>Chef Salat</h3>
-
-          <div class="price">9,90 €</div>
-
-          <p class="item-desc">Gemischter Salat mit Mais, Zwiebeln, Karotten, Champignons und gegrilltem Hühnerfleisch.</p>
-
-        </div>
-
-        <div class="plus">+</div>
-
-      </div>
-
-    </div>
-
-  </section>
-
-  <section class="menu-section" id="pizza">
-
-    <h2>Pizza</h2>
-
-    <p class="desc">Alle Pizzen werden mit Tomatensauce und Käse zubereitet.</p>
-
-    <div class="menu-list">
-
-      <div class="menu-item">
-
-        <div>
-
-          <h3>Pizzabrot</h3>
-
-          <div class="price">ab 6,00 €</div>
-
-          <p class="item-desc">Ohne Tomatensauce, ohne Käse.</p>
-
-        </div>
-
-        <div class="plus">+</div>
-
-      </div>
-
-      <div class="menu-item">
-
-        <div>
-
-          <h3>Pizzabrot mit Knoblauch</h3>
-
-          <div class="price">ab 6,00 €</div>
-
-          <p class="item-desc">Ohne Tomatensauce, ohne Käse.</p>
-
-        </div>
-
-        <div class="plus">+</div>
-
-      </div>
-
-      <div class="menu-item">
-
-        <div>
-
-          <h3>Pizza Margherita</h3>
-
-          <div class="price">ab 9,00 €</div>
-
-          <p class="item-desc">Klassisch und beliebt.</p>
-
-        </div>
-
-        <div class="plus">+</div>
-
-      </div>
-
-      <div class="menu-item">
-
-        <div>
-
-          <h3>Pizza Prosciutto</h3>
-
-          <div class="price">ab 9,90 €</div>
-
-          <p class="item-desc">Mit Vorderschinken.</p>
-
-        </div>
-
-        <div class="plus">+</div>
-
-      </div>
-
-      <div class="menu-item">
-
-        <div>
-
-          <h3>Pizza Salami</h3>
-
-          <div class="price">ab 9,90 €</div>
-
-          <p class="item-desc">Der Klassiker für viele Gäste.</p>
-
-        </div>
-
-        <div class="plus">+</div>
-
-      </div>
-
-      <div class="menu-item">
-
-        <div>
-
-          <h3>Pizza Regina</h3>
-
-          <div class="price">ab 9,90 €</div>
-
-          <p class="item-desc">Mit Vorderschinken und Champignons.</p>
-
-        </div>
-
-        <div class="plus">+</div>
-
-      </div>
-
-      <div class="menu-item">
-
-        <div>
-
-          <h3>Pizza Capricciosa</h3>
-
-          <div class="price">ab 10,90 €</div>
-
-          <p class="item-desc">Mit Salami, Vorderschinken, Champignons, Peperoni und Artischocken.</p>
-
-        </div>
-
-        <div class="plus">+</div>
-
-      </div>
-
-    </div>
-
-  </section>
-
-  <section class="menu-section" id="pasta">
-
-    <h2>Pasta</h2>
-
-    <p class="desc">Frisch, cremig oder klassisch mit Tomatensauce.</p>
-
-    <div class="menu-list">
-
-      <div class="menu-item">
-
-        <div>
-
-          <h3>Tortellini Napoli</h3>
-
-          <div class="price">11,90 €</div>
-
-          <p class="item-desc">Mit Ricotta, Spinat und Tomatensauce.</p>
-
-        </div>
-
-        <div class="plus">+</div>
-
-      </div>
-
-      <div class="menu-item">
-
-        <div>
-
-          <h3>Tortellini La Panna</h3>
-
-          <div class="price">11,90 €</div>
-
-          <p class="item-desc">Mit Ricotta, Spinat, Vorderschinken und Sahnesauce.</p>
-
-        </div>
-
-        <div class="plus">+</div>
-
-      </div>
-
-      <div class="menu-item">
-
-        <div>
-
-          <h3>Tortellini Quattro</h3>
-
-          <div class="price">11,90 €</div>
-
-          <p class="item-desc">Mit Ricotta, Spinat und 4 Käsesorten.</p>
-
-        </div>
-
-        <div class="plus">+</div>
-
-      </div>
-
-      <div class="menu-item">
-
-        <div>
-
-          <h3>Rigatoni Napoli</h3>
-
-          <div class="price">10,90 €</div>
-
-          <p class="item-desc">Mit Tomatensauce.</p>
-
-        </div>
-
-        <div class="plus">+</div>
-
-      </div>
-
-      <div class="menu-item">
-
-        <div>
-
-          <h3>Rigatoni Arrabbiata</h3>
-
-          <div class="price">10,90 €</div>
-
-          <p class="item-desc">Mit Knoblauch und Tomatensauce.</p>
-
-        </div>
-
-        <div class="plus">+</div>
-
-      </div>
-
-      <div class="menu-item">
-
-        <div>
-
-          <h3>Rigatoni Carbonara</h3>
-
-          <div class="price">11,50 €</div>
-
-          <p class="item-desc">Mit Vorderschinken, Ei und Sahnesauce.</p>
-
-        </div>
-
-        <div class="plus">+</div>
-
-      </div>
-
-      <div class="menu-item">
-
-        <div>
-
-          <h3>Rigatoni Quattro</h3>
-
-          <div class="price">11,50 €</div>
-
-          <p class="item-desc">Mit 4 Käsesorten.</p>
-
-        </div>
-
-        <div class="plus">+</div>
-
-      </div>
-
-    </div>
-
-  </section>
-
-  <section class="menu-section" id="haus">
-
-    <h2>Spezialitäten des Hauses</h2>
-
-    <p class="desc">Alle Spezialitäten des Hauses werden mit Basmatireis serviert.</p>
-
-    <div class="menu-list">
-
-      <div class="menu-item">
-
-        <div>
-
-          <h3>Thai Curry (scharf)</h3>
-
-          <div class="price">13,50 €</div>
-
-          <p class="item-desc">Gebratenes Hühnerfleisch mit rotem Curry, Kokosmilch und Gemüse.</p>
-
-        </div>
-
-        <div class="plus">+</div>
-
-      </div>
-
-      <div class="menu-item">
-
-        <div>
-
-          <h3>Gong Bao (scharf)</h3>
-
-          <div class="price">13,50 €</div>
-
-          <p class="item-desc">Gebratenes Hühnerfleisch mit Gemüse, Erdnüssen und würzig pikanter Sauce.</p>
-
-        </div>
-
-        <div class="plus">+</div>
-
-      </div>
-
-      <div class="menu-item">
-
-        <div>
-
-          <h3>Knusprige Ente Süß-Sauer</h3>
-
-          <div class="price">17,90 €</div>
-
-          <p class="item-desc">Mit Ananas und Gemüse.</p>
-
-        </div>
-
-        <div class="plus">+</div>
-
-      </div>
-
-      <div class="menu-item">
-
-        <div>
-
-          <h3>Thai Gemüse-Curry</h3>
-
-          <div class="price">12,90 €</div>
-
-          <p class="item-desc">Mit Gemüse, Kokosmilch und rotem Curry.</p>
-
-        </div>
-
-        <div class="plus">+</div>
-
-      </div>
-
-    </div>
-
-  </section>
-
-  <section class="menu-section" id="ente">
-
-    <h2>Entenfleisch-Spezialitäten</h2>
-
-    <p class="desc">Alle Spezialitäten werden mit gebratenem Entenfleisch und Basmatireis serviert.</p>
-
-    <div class="menu-list">
-
-      <div class="menu-item">
-
-        <div>
-
-          <h3>Ente Mango</h3>
-
-          <div class="price">17,90 €</div>
-
-          <p class="item-desc">In Mango-Mandel-Sahnesauce.</p>
-
-        </div>
-
-        <div class="plus">+</div>
-
-      </div>
-
-      <div class="menu-item">
-
-        <div>
-
-          <h3>Ente Jalfrezi (scharf)</h3>
-
-          <div class="price">17,90 €</div>
-
-          <p class="item-desc">Mit Zwiebeln und Paprika.</p>
-
-        </div>
-
-        <div class="plus">+</div>
-
-      </div>
-
-      <div class="menu-item">
-
-        <div>
-
-          <h3>Ente Curry</h3>
-
-          <div class="price">17,90 €</div>
-
-          <p class="item-desc">In Currysauce.</p>
-
-        </div>
-
-        <div class="plus">+</div>
-
-      </div>
-
-      <div class="menu-item">
-
-        <div>
-
-          <h3>Ente Kadai</h3>
-
-          <div class="price">17,90 €</div>
-
-          <p class="item-desc">Mit Zwiebeln und Paprika in Currysauce.</p>
-
-        </div>
-
-        <div class="plus">+</div>
-
-      </div>
-
-    </div>
-
-  </section>
-
-  <section class="menu-section" id="lamm">
-
-    <h2>Lamm-Spezialitäten</h2>
-
-    <p class="desc">Alle Lamm-Spezialitäten werden mit Basmatireis serviert.</p>
-
-    <div class="menu-list">
-
-      <div class="menu-item">
-
-        <div>
-
-          <h3>Lamm Curry</h3>
-
-          <div class="price">16,90 €</div>
-
-          <p class="item-desc">Lammfleisch in kräftiger Currysauce.</p>
-
-        </div>
-
-        <div class="plus">+</div>
-
-      </div>
-
-      <div class="menu-item">
-
-        <div>
-
-          <h3>Kashmiri Muglai Meat</h3>
-
-          <div class="price">16,90 €</div>
-
-          <p class="item-desc">Lammfleisch in Mandel-Safran-Sahnesauce.</p>
-
-        </div>
-
-        <div class="plus">+</div>
-
-      </div>
-
-      <div class="menu-item">
-
-        <div>
-
-          <h3>Bhunna Ghost</h3>
-
-          <div class="price">16,90 €</div>
-
-          <p class="item-desc">Gebratenes Lammfleisch mit Ingwer und Röstzwiebeln in kräftiger Sauce.</p>
-
-        </div>
-
-        <div class="plus">+</div>
-
-      </div>
-
-      <div class="menu-item">
-
-        <div>
-
-          <h3>Mutton Vindaloo (scharf)</h3>
-
-          <div class="price">16,90 €</div>
-
-          <p class="item-desc">Zartes Lammfleisch mit Kartoffeln in scharfer Vindaloosauce.</p>
-
-        </div>
-
-        <div class="plus">+</div>
-
-      </div>
-
-    </div>
-
-  </section>
-
-  <section class="menu-section" id="huhn">
-
-    <h2>Hühnerfleisch-Spezialitäten</h2>
-
-    <p class="desc">Alle Spezialitäten werden mit Hühnerfleisch und Basmatireis serviert.</p>
-
-    <div class="menu-list">
-
-      <div class="menu-item">
-
-        <div>
-
-          <h3>Chicken Curry</h3>
-
-          <div class="price">14,90 €</div>
-
-          <p class="item-desc">Hühnerfleisch in kräftiger Currysauce.</p>
-
-        </div>
-
-        <div class="plus">+</div>
-
-      </div>
-
-      <div class="menu-item">
-
-        <div>
-
-          <h3>Chicken Badam Pasanda</h3>
-
-          <div class="price">14,90 €</div>
-
-          <p class="item-desc">Hühnerfleisch in Nuss-Safransauce.</p>
-
-        </div>
-
-        <div class="plus">+</div>
-
-      </div>
-
-      <div class="menu-item">
-
-        <div>
-
-          <h3>Kashmiri Chicken Korma</h3>
-
-          <div class="price">14,90 €</div>
-
-          <p class="item-desc">Hühnerfleisch in Kokosmilch-Safransauce und Trockenfrüchten garniert.</p>
-
-        </div>
-
-        <div class="plus">+</div>
-
-      </div>
-
-      <div class="menu-item">
-
-        <div>
-
-          <h3>Kadai Chicken</h3>
-
-          <div class="price">14,90 €</div>
-
-          <p class="item-desc">Hühnerfleisch mit Zwiebeln und Paprika in Currysauce.</p>
-
-        </div>
-
-        <div class="plus">+</div>
-
-      </div>
-
-      <div class="menu-item">
-
-        <div>
-
-          <h3>Chicken Jalfrezi (scharf)</h3>
-
-          <div class="price">14,90 €</div>
-
-          <p class="item-desc">Hühnerfleisch mit Paprika und Zwiebeln.</p>
-
-        </div>
-
-        <div class="plus">+</div>
-
-      </div>
-
-      <div class="menu-item">
-
-        <div>
-
-          <h3>Chicken Vindaloo (scharf)</h3>
-
-          <div class="price">14,90 €</div>
-
-          <p class="item-desc">Hühnerfleisch mit Kartoffeln in sehr scharfer Vindaloosauce.</p>
-
-        </div>
-
-        <div class="plus">+</div>
-
-      </div>
-
-    </div>
-
-  </section>
-
-  <section class="contact-box" id="kontakt">
-
-    <h2>Kontakt & Bestellung</h2>
-
-    <p><strong>Bella Pizza</strong></p>
-
-    <p>Rossinistraße 15, 85598 Vaterstetten</p>
-
-    <p>Telefon: 08106 9956022</p>
-
-    <p>Zum Mitnehmen oder liefern lassen.</p>
-
-    <div class="cta-group">
-
-      <a class="btn btn-primary" href="tel:081069956022">Jetzt anrufen</a>
-
-      <a class="btn btn-secondary" href="#">Bestelllink einfügen</a>
-
-    </div>
-
-  </section>
-
-  <footer>
-
-    © Bella Pizza Baldham
-
-  </footer>
+  </div>
 
 </body>
 
