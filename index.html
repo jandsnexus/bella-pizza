@@ -112,11 +112,74 @@
       border-radius: 12px; box-shadow: 0 2px 12px rgba(0,0,0,0.08);
     }
     footer { text-align: center; padding: 30px; color: #777; }
+ 
+    /* Smooth scroll global */
+    html { scroll-behavior: smooth; }
+ 
+    /* Sidebar aktiver Link */
+    .sidebar a.active-cat {
+      background: #fff1eb;
+      color: #c62828;
+      border-left: 3px solid #c62828;
+    }
+ 
+    /* Mobile Kategorie-Bar oben */
+    #mobileCatBar {
+      display: none;
+      position: sticky;
+      top: 70px;
+      z-index: 9;
+      background: white;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      overflow-x: auto;
+      white-space: nowrap;
+      padding: 10px 12px;
+      gap: 8px;
+      scrollbar-width: none;
+    }
+    #mobileCatBar::-webkit-scrollbar { display: none; }
+    #mobileCatBar a {
+      display: inline-block;
+      padding: 7px 14px;
+      background: #f5f5f5;
+      border-radius: 20px;
+      text-decoration: none;
+      color: #444;
+      font-size: 13px;
+      font-weight: bold;
+      white-space: nowrap;
+    }
+    #mobileCatBar a.active-cat {
+      background: #c62828;
+      color: white;
+    }
+ 
+    /* Zurück-nach-oben Button */
+    #backToTop {
+      display: none;
+      position: fixed;
+      bottom: 90px;
+      right: 24px;
+      z-index: 998;
+      background: white;
+      border: 2px solid #c62828;
+      color: #c62828;
+      border-radius: 50%;
+      width: 44px;
+      height: 44px;
+      font-size: 20px;
+      cursor: pointer;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+      line-height: 1;
+    }
+ 
     @media (max-width: 1000px) {
       .container { grid-template-columns: 1fr; }
       .hero, .container, .info { width: 92%; }
       nav { display: none; }
-      .sidebar, .cart { position: static; }
+      .sidebar { display: none; }
+      .cart { position: static; }
+      #mobileCatBar { display: flex; }
     }
   </style>
 </head>
@@ -130,6 +193,34 @@
     <a href="#" class="login">👤 Anmeldung</a>
   </nav>
 </header>
+ 
+<!-- Mobile horizontale Kategorie-Bar -->
+<div id="mobileCatBar">
+  <a href="#beliebt">❤️ Beliebt</a>
+  <a href="#vorspeisen">🥗 Vorspeisen</a>
+  <a href="#suppe">🍲 Suppe</a>
+  <a href="#salate">🥗 Salate</a>
+  <a href="#pizza">🍕 Pizza</a>
+  <a href="#pasta">🍝 Pasta</a>
+  <a href="#spezialitaeten">⭐ Spezialitäten</a>
+  <a href="#ente">🦆 Ente</a>
+  <a href="#lamm">🐑 Lamm</a>
+  <a href="#huehnerfleisch">🍗 Hühnerfleisch</a>
+  <a href="#fisch">🐟 Fisch</a>
+  <a href="#tofu">🌿 Tofu & Soja</a>
+  <a href="#tandoori">🔥 Tandoori</a>
+  <a href="#vegetarisch">🥦 Vegetarisch</a>
+  <a href="#biryani">🍚 Biryani</a>
+  <a href="#nudeln">🍜 Nudeln</a>
+  <a href="#reis">🍚 Reis</a>
+  <a href="#brot">🫓 Brot</a>
+  <a href="#desserts">🍮 Desserts</a>
+  <a href="#getraenke">🥤 Getränke</a>
+  <a href="#alkohol">🍷 Alkohol</a>
+</div>
+ 
+<!-- Zurück nach oben -->
+<button id="backToTop" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="Nach oben">↑</button>
  
 <section class="hero">
   <h1>Bella Pizza</h1>
@@ -858,7 +949,44 @@ GESAMT: ${total.toFixed(2).replace('.', ',')} €`;
     el.style.background = open ? '#dcfce7' : '#fee2e2';
     el.style.color = open ? '#166534' : '#991b1b';
   })();
-</script>
+ 
+  // ── Scroll Spy – aktive Kategorie hervorheben ─────────────
+  const catIds = ['beliebt','vorspeisen','suppe','salate','pizza','pasta',
+    'spezialitaeten','ente','lamm','huehnerfleisch','fisch','tofu',
+    'tandoori','vegetarisch','biryani','nudeln','reis','brot','desserts',
+    'getraenke','alkohol'];
+ 
+  function onScroll() {
+    // Zurück-nach-oben Button
+    const btt = document.getElementById('backToTop');
+    if (btt) btt.style.display = window.scrollY > 400 ? 'flex' : 'none';
+ 
+    // Aktive Kategorie finden
+    let current = '';
+    for (const id of catIds) {
+      const el = document.getElementById(id);
+      if (el && el.getBoundingClientRect().top <= 140) current = id;
+    }
+    if (!current) return;
+ 
+    // Sidebar Links highlighten
+    document.querySelectorAll('.sidebar a').forEach(a => {
+      a.classList.toggle('active-cat', a.getAttribute('href') === '#' + current);
+    });
+ 
+    // Mobile Bar Links highlighten + aktiven Chip zentrieren
+    const mbar = document.getElementById('mobileCatBar');
+    if (!mbar) return;
+    mbar.querySelectorAll('a').forEach(a => {
+      const isActive = a.getAttribute('href') === '#' + current;
+      a.classList.toggle('active-cat', isActive);
+      if (isActive) a.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+    });
+  }
+ 
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+ 
  
 <!-- Floating Warenkorb Button -->
 <button id="floatCartBtn" onclick="scrollToCart()" style="
