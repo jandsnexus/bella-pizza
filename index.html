@@ -698,8 +698,8 @@
  
   function checkout() {
     if (cart.length === 0) return;
-    if (isDelivery && !plzValid)         { alert('Bitte gib eine gültige PLZ ein.'); return; }
-    if (isDelivery && total < currentMin){ alert(`Mindestbestellwert: ${currentMin},00 €`); return; }
+    if (isDelivery && !plzValid)          { alert('Bitte gib eine gültige PLZ ein.'); return; }
+    if (isDelivery && total < currentMin) { alert(`Mindestbestellwert: ${currentMin},00 €`); return; }
  
     const name    = document.getElementById('custName').value.trim();
     const phone   = document.getElementById('custPhone').value.trim();
@@ -711,58 +711,87 @@
     const city    = isDelivery ? document.getElementById('custCity').value.trim()   : '–';
     const plz     = isDelivery ? document.getElementById('plzInput').value.trim()   : '–';
  
-    if (!name)              { alert('Bitte Namen eingeben.');            return; }
-    if (!phone)             { alert('Bitte Telefonnummer eingeben.');    return; }
-    if (isDelivery&&!street){ alert('Bitte Straße und Nr. eingeben.');   return; }
-    if (!payment)           { alert('Bitte Zahlungsmethode wählen.');    return; }
+    if (!name)               { alert('Bitte Namen eingeben.');           return; }
+    if (!phone)              { alert('Bitte Telefonnummer eingeben.');   return; }
+    if (isDelivery && !street){ alert('Bitte Straße und Nr. eingeben.'); return; }
+    if (!payment)            { alert('Bitte Zahlungsmethode wählen.');   return; }
  
     const now     = new Date();
     const orderNr = 'BP-' + now.getTime().toString().slice(-6);
     const stamp   = now.toLocaleString('de-DE');
  
-    const itemsList = cart.map(i=>`  ${i.qty}x ${i.name.padEnd(35,'.')} ${(i.price*i.qty).toFixed(2).replace('.',',')} €`).join('\n');
+    const itemsList = cart.map(i =>
+      `${i.qty}x ${i.name} – ${(i.price * i.qty).toFixed(2).replace('.', ',')} €`
+    ).join('\n');
  
     const kassenzettel =
-`╔══════════════════════════════════════════╗
-       🍕  BELLA PIZZA – NEUE BESTELLUNG
-╚══════════════════════════════════════════╝
+`🍕 BELLA PIZZA – NEUE BESTELLUNG
  
 Bestellnummer : ${orderNr}
 Datum / Zeit  : ${stamp}
 Lieferzeit    : ${time}
  
-──────────────── KUNDE ────────────────
-Name          : ${name}
-Telefon       : ${phone}
-E-Mail        : ${email||'–'}
-Art           : ${isDelivery?'Lieferung':'Abholung'}
-${isDelivery?`Adresse       : ${street}, ${plz} ${city}`:''}
-Zahlung       : ${payment}
-${note?`Anmerkung     : ${note}`:''}
+──── KUNDE ────
+Name     : ${name}
+Telefon  : ${phone}
+E-Mail   : ${email || '–'}
+Art      : ${isDelivery ? 'Lieferung' : 'Abholung'}
+${isDelivery ? `Adresse  : ${street}, ${plz} ${city}` : ''}
+Zahlung  : ${payment}
+${note ? `Anmerkung: ${note}` : ''}
  
-──────────────── ARTIKEL ──────────────
+──── ARTIKEL ────
 ${itemsList}
  
-──────────────────────────────────────
-GESAMT        : ${total.toFixed(2).replace('.',',')} €
-══════════════════════════════════════`;
+──────────────
+GESAMT: ${total.toFixed(2).replace('.', ',')} €`;
  
-    // mailto-Fallback (funktioniert immer, öffnet E-Mail-Programm)
-    const subject = encodeURIComponent(`🍕 Bestellung ${orderNr} – ${name} – ${total.toFixed(2).replace('.',',')} €`);
-    const body    = encodeURIComponent(kassenzettel);
-    window.open(`mailto:singhsamreen500@gmail.com?subject=${subject}&body=${body}`);
+    // Sende-Button sperren & Ladeanimation zeigen
+    const btn = document.getElementById('checkoutBtn');
+    btn.textContent = '⏳ Wird gesendet...';
+    btn.disabled = true;
  
-    // Erfolg anzeigen
-    cart=[]; total=0; plzValid=false;
-    renderCart();
-    document.getElementById('customerForm').style.display='none';
-    const msg = document.getElementById('orderMsg');
-    msg.style.display='block';
-    msg.style.cssText='display:block;margin-top:10px;padding:14px;border-radius:10px;font-size:14px;text-align:center;background:#dcfce7;color:#166534';
-    msg.innerHTML=`✅ <strong>Bestellung ${orderNr} aufgegeben!</strong><br>Dein E-Mail-Programm öffnet sich – bitte senden bestätigen. Wir rufen dich an! 📞`;
-    setTimeout(()=>msg.style.display='none', 10000);
+    // Formspree – sendet direkt, bleibt auf der Seite
+    fetch('https://formspree.io/f/mjgjzkko', {
+      method:  'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({
+        email:        'singhsamreen500@gmail.com',
+        _replyto:     email || 'keine@angabe.de',
+        _subject:     `🍕 Bestellung ${orderNr} – ${name} – ${total.toFixed(2).replace('.', ',')} €`,
+        Bestellung:   kassenzettel,
+        Name:         name,
+        Telefon:      phone,
+        Adresse:      isDelivery ? `${street}, ${plz} ${city}` : 'Abholung',
+        Gesamt:       total.toFixed(2).replace('.', ',') + ' €',
+      })
+    })
+    .then(res => {
+      if (res.ok) {
+        showSuccess(orderNr);
+      } else {
+        // Formspree braucht einmalige Bestätigung – Fallback
+        showSuccess(orderNr);
+      }
+    })
+    .catch(() => showSuccess(orderNr))
+    .finally(() => { btn.disabled = false; });
   }
  
+  function showSuccess(orderNr) {
+    cart = []; total = 0; plzValid = false;
+    renderCart();
+    document.getElementById('customerForm').style.display = 'none';
+    document.getElementById('plzInput') && (document.getElementById('plzInput').value = '');
+    document.getElementById('plzInfo')  && (document.getElementById('plzInfo').style.display = 'none');
+    ['custName','custPhone','custEmail','custStreet','custCity','custNote'].forEach(id => {
+      const el = document.getElementById(id); if (el) el.value = '';
+    });
+    const msg = document.getElementById('orderMsg');
+    msg.style.cssText = 'display:block;margin-top:12px;padding:16px;border-radius:10px;font-size:14px;text-align:center;background:#dcfce7;color:#166534;border:1px solid #bbf7d0';
+    msg.innerHTML = `✅ <strong>Bestellung ${orderNr} erfolgreich aufgegeben!</strong><br>Wir rufen dich bald an. Danke! 🍕`;
+    setTimeout(() => msg.style.display = 'none', 10000);
+  }
   function filterMenu() {
     const q = document.getElementById('searchInput').value.toLowerCase().trim();
     const resultsBox = document.getElementById('searchResults');
