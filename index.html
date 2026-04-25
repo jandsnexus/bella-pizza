@@ -453,14 +453,22 @@
  
   <aside class="cart">
     <div class="tabs">
-      <button class="active" onclick="setTab(this)">Lieferung</button>
-      <button onclick="setTab(this)">Abholung</button>
+      <button class="active" id="tabLieferung" onclick="setTab(this,'lieferung')">Lieferung</button>
+      <button id="tabAbholung" onclick="setTab(this,'abholung')">Abholung</button>
     </div>
-    <label>Postleitzahl</label>
-    <input type="text" placeholder="Postleitzahl eingeben">
-    <label>Wähle eine Zeit</label>
-    <select>
-      <option>Wähle eine Zeit</option>
+ 
+    <!-- PLZ-Prüfung (nur bei Lieferung) -->
+    <div id="deliveryFields">
+      <label>Postleitzahl</label>
+      <div style="position:relative">
+        <input type="text" id="plzInput" placeholder="z.B. 85598" maxlength="5" oninput="checkPLZ()" style="width:100%;box-sizing:border-box;padding:15px;border-radius:10px;border:1px solid #ddd;font-size:15px;margin:8px 0 4px">
+        <div id="plzInfo" style="font-size:13px;padding:6px 10px;border-radius:8px;margin-bottom:10px;display:none"></div>
+      </div>
+    </div>
+ 
+    <label>Wähle eine Lieferzeit</label>
+    <select id="timeSelect">
+      <option value="">Wähle eine Zeit</option>
       <option>Heute 17:00</option>
       <option>Heute 17:30</option>
       <option>Heute 18:00</option>
@@ -468,10 +476,35 @@
       <option>Heute 19:00</option>
       <option>Heute 19:30</option>
       <option>Heute 20:00</option>
+      <option>Heute 20:30</option>
+      <option>Heute 21:00</option>
     </select>
-    <h3>Deine Bestellung</h3>
-    <div id="cartItems">Dein Warenkorb ist leer</div>
-    <button class="checkout" onclick="checkout()">Zur Kasse</button>
+ 
+    <h3 style="margin:14px 0 6px">Deine Bestellung</h3>
+    <div id="cartItems" style="min-height:70px;padding:12px;text-align:center;color:#aaa;border-top:1px solid #eee;border-bottom:1px solid #eee;margin-bottom:12px">Dein Warenkorb ist leer</div>
+ 
+    <!-- Kundendaten -->
+    <div id="customerForm" style="display:none">
+      <div style="font-weight:bold;margin:10px 0 8px;font-size:14px">📋 Deine Daten</div>
+      <input type="text" id="custName" placeholder="Vor- und Nachname *" style="width:100%;box-sizing:border-box;padding:12px;border-radius:8px;border:1px solid #ddd;margin-bottom:8px;font-size:14px">
+      <input type="tel" id="custPhone" placeholder="Telefonnummer *" style="width:100%;box-sizing:border-box;padding:12px;border-radius:8px;border:1px solid #ddd;margin-bottom:8px;font-size:14px">
+      <input type="email" id="custEmail" placeholder="E-Mail (optional)" style="width:100%;box-sizing:border-box;padding:12px;border-radius:8px;border:1px solid #ddd;margin-bottom:8px;font-size:14px">
+      <div id="addressFields">
+        <input type="text" id="custStreet" placeholder="Straße und Hausnummer *" style="width:100%;box-sizing:border-box;padding:12px;border-radius:8px;border:1px solid #ddd;margin-bottom:8px;font-size:14px">
+        <input type="text" id="custCity" placeholder="Ort *" style="width:100%;box-sizing:border-box;padding:12px;border-radius:8px;border:1px solid #ddd;margin-bottom:8px;font-size:14px">
+      </div>
+      <select id="custPayment" style="width:100%;box-sizing:border-box;padding:12px;border-radius:8px;border:1px solid #ddd;margin-bottom:8px;font-size:14px">
+        <option value="">Zahlungsmethode wählen</option>
+        <option>Bar bei Lieferung</option>
+        <option>EC-Karte</option>
+        <option>PayPal</option>
+        <option>Apple Pay</option>
+      </select>
+      <textarea id="custNote" placeholder="Anmerkungen zur Bestellung (optional)" rows="2" style="width:100%;box-sizing:border-box;padding:12px;border-radius:8px;border:1px solid #ddd;margin-bottom:10px;font-size:14px;resize:none"></textarea>
+    </div>
+ 
+    <button class="checkout" id="checkoutBtn" onclick="checkout()">Artikel hinzufügen</button>
+    <div id="orderMsg" style="display:none;margin-top:10px;padding:12px;border-radius:8px;font-size:13px;text-align:center"></div>
   </aside>
 </main>
  
@@ -566,54 +599,168 @@
  
   function addToCart(name, price) {
     const existing = cart.find(i => i.name === name);
-    if (existing) {
-      existing.qty++;
-    } else {
-      cart.push({ name, price, qty: 1 });
-    }
+    if (existing) existing.qty++;
+    else cart.push({ name, price, qty: 1 });
     total = cart.reduce((s, i) => s + i.price * i.qty, 0);
     renderCart();
   }
  
   function removeFromCart(name) {
     const idx = cart.findIndex(i => i.name === name);
-    if (idx > -1) {
-      cart[idx].qty--;
-      if (cart[idx].qty === 0) cart.splice(idx, 1);
-    }
+    if (idx > -1) { cart[idx].qty--; if (cart[idx].qty === 0) cart.splice(idx, 1); }
     total = cart.reduce((s, i) => s + i.price * i.qty, 0);
     renderCart();
   }
  
-  function renderCart() {
-    const box = document.getElementById("cartItems");
-    if (cart.length === 0) {
-      box.innerHTML = '<span style="color:#aaa">Dein Warenkorb ist leer</span>';
-      document.querySelector('.checkout').textContent = 'Zur Kasse';
-      return;
-    }
-    box.innerHTML = cart.map(item =>
-      `<p style="display:flex;justify-content:space-between;align-items:center;margin:6px 0">
-        <span>${item.qty}x ${item.name}</span>
-        <span style="display:flex;align-items:center;gap:8px">
-          <span style="color:#c62828;font-weight:bold">${(item.price * item.qty).toFixed(2).replace(".", ",")} €</span>
-          <button onclick="removeFromCart('${item.name}')" style="background:#eee;border:none;border-radius:50%;width:22px;height:22px;cursor:pointer;font-size:14px">−</button>
-        </span>
-      </p>`
-    ).join("") +
-    `<hr><strong>Gesamt: ${total.toFixed(2).replace(".", ",")} €</strong>`;
-    document.querySelector('.checkout').textContent = `Bestellen (${total.toFixed(2).replace(".", ",")} €)`;
-  }
+  // ── PLZ Liefergebiete ─────────────────────────────────────
+  const PLZ_ZONES = {
+    "85598": ["Baldham",     19],
+    "85591": ["Vaterstetten",21],
+    "85630": ["Grasbrunn",   25],
+    "85540": ["Haar",        25],
+    "85551": ["Kirchheim",   45],
+    "85599": ["Parsdorf",    25],
+    "85604": ["Zorneding",   25],
+    "85586": ["Poing",       50],
+    "85614": ["Kirchseeon",  45],
+    "85640": ["Putzbrunn",   40],
+    "85646": ["Anzing",      45],
+    "81827": ["Trudering",   50],
+    "85622": ["Feldkirchen", 25],
+  };
  
-  function setTab(btn) {
+  let isDelivery = true;
+  let plzValid   = false;
+  let currentMin = 19;
+ 
+  function setTab(btn, mode) {
     document.querySelectorAll('.tabs button').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
+    isDelivery = (mode === 'lieferung');
+    document.getElementById('deliveryFields').style.display  = isDelivery ? 'block' : 'none';
+    const af = document.getElementById('addressFields');
+    if (af) af.style.display = isDelivery ? 'block' : 'none';
+    plzValid = !isDelivery;
+    updateBtn();
+  }
+ 
+  function checkPLZ() {
+    const plz  = document.getElementById('plzInput').value.trim();
+    const info = document.getElementById('plzInfo');
+    if (plz.length < 5) { info.style.display='none'; plzValid=false; updateBtn(); return; }
+    const zone = PLZ_ZONES[plz];
+    info.style.display = 'block';
+    if (zone) {
+      currentMin = zone[1];
+      plzValid   = true;
+      info.style.cssText += 'background:#dcfce7;color:#166534;padding:7px 10px;border-radius:8px;font-size:13px;margin-bottom:8px';
+      info.innerHTML = `✅ <strong>${zone[0]}</strong> &nbsp;·&nbsp; Mindestbestellung: <strong>${zone[1]},00 €</strong>`;
+    } else {
+      plzValid   = false;
+      info.style.cssText += 'background:#fee2e2;color:#991b1b;padding:7px 10px;border-radius:8px;font-size:13px;margin-bottom:8px';
+      info.innerHTML = `❌ Diese PLZ liegt nicht in unserem Liefergebiet.`;
+    }
+    updateBtn();
+  }
+ 
+  function renderCart() {
+    const box = document.getElementById('cartItems');
+    if (cart.length === 0) {
+      box.innerHTML = '<span style="color:#aaa;font-size:14px">Dein Warenkorb ist leer</span>';
+      document.getElementById('customerForm').style.display = 'none';
+      updateBtn(); return;
+    }
+    box.innerHTML = cart.map(item =>
+      `<div style="display:flex;justify-content:space-between;align-items:center;margin:5px 0;font-size:13px">
+        <span style="flex:1">${item.qty}× ${item.name}</span>
+        <span style="display:flex;align-items:center;gap:5px">
+          <span style="color:#c62828;font-weight:bold;white-space:nowrap">${(item.price*item.qty).toFixed(2).replace('.',',')} €</span>
+          <button onclick="removeFromCart('${item.name.replace(/'/g,"\\'")}')"
+            style="background:#f0f0f0;border:none;border-radius:50%;width:20px;height:20px;cursor:pointer;font-size:12px;line-height:1">−</button>
+        </span>
+      </div>`
+    ).join('') +
+    `<div style="border-top:2px solid #eee;margin-top:8px;padding-top:8px;font-weight:bold;font-size:15px;display:flex;justify-content:space-between">
+      <span>Gesamt</span><span style="color:#c62828">${total.toFixed(2).replace('.',',')} €</span></div>`;
+    document.getElementById('customerForm').style.display = 'block';
+    updateBtn();
+  }
+ 
+  function updateBtn() {
+    const btn = document.getElementById('checkoutBtn');
+    if (!btn) return;
+    if (cart.length === 0)               { btn.textContent='Artikel hinzufügen'; btn.style.background='#aaa'; return; }
+    if (isDelivery && !plzValid)         { btn.textContent='PLZ eingeben ↑';    btn.style.background='#aaa'; return; }
+    if (isDelivery && total < currentMin){ btn.textContent=`Noch ${(currentMin-total).toFixed(2).replace('.',',')} € bis Mindestbestellung`; btn.style.background='#f59e0b'; return; }
+    btn.textContent = `🍕 Jetzt bestellen (${total.toFixed(2).replace('.',',')} €)`;
+    btn.style.background = '#c62828';
   }
  
   function checkout() {
-    if (cart.length === 0) { alert('Bitte füge zuerst Artikel hinzu!'); return; }
-    alert(`Bestellung über ${total.toFixed(2).replace(".", ",")} € wurde aufgegeben! Danke! 🍕`);
-    cart = []; total = 0; renderCart();
+    if (cart.length === 0) return;
+    if (isDelivery && !plzValid)         { alert('Bitte gib eine gültige PLZ ein.'); return; }
+    if (isDelivery && total < currentMin){ alert(`Mindestbestellwert: ${currentMin},00 €`); return; }
+ 
+    const name    = document.getElementById('custName').value.trim();
+    const phone   = document.getElementById('custPhone').value.trim();
+    const email   = document.getElementById('custEmail').value.trim();
+    const time    = document.getElementById('timeSelect').value || 'So schnell wie möglich';
+    const payment = document.getElementById('custPayment').value;
+    const note    = document.getElementById('custNote').value.trim();
+    const street  = isDelivery ? document.getElementById('custStreet').value.trim() : '–';
+    const city    = isDelivery ? document.getElementById('custCity').value.trim()   : '–';
+    const plz     = isDelivery ? document.getElementById('plzInput').value.trim()   : '–';
+ 
+    if (!name)              { alert('Bitte Namen eingeben.');            return; }
+    if (!phone)             { alert('Bitte Telefonnummer eingeben.');    return; }
+    if (isDelivery&&!street){ alert('Bitte Straße und Nr. eingeben.');   return; }
+    if (!payment)           { alert('Bitte Zahlungsmethode wählen.');    return; }
+ 
+    const now     = new Date();
+    const orderNr = 'BP-' + now.getTime().toString().slice(-6);
+    const stamp   = now.toLocaleString('de-DE');
+ 
+    const itemsList = cart.map(i=>`  ${i.qty}x ${i.name.padEnd(35,'.')} ${(i.price*i.qty).toFixed(2).replace('.',',')} €`).join('\n');
+ 
+    const kassenzettel =
+`╔══════════════════════════════════════════╗
+       🍕  BELLA PIZZA – NEUE BESTELLUNG
+╚══════════════════════════════════════════╝
+ 
+Bestellnummer : ${orderNr}
+Datum / Zeit  : ${stamp}
+Lieferzeit    : ${time}
+ 
+──────────────── KUNDE ────────────────
+Name          : ${name}
+Telefon       : ${phone}
+E-Mail        : ${email||'–'}
+Art           : ${isDelivery?'Lieferung':'Abholung'}
+${isDelivery?`Adresse       : ${street}, ${plz} ${city}`:''}
+Zahlung       : ${payment}
+${note?`Anmerkung     : ${note}`:''}
+ 
+──────────────── ARTIKEL ──────────────
+${itemsList}
+ 
+──────────────────────────────────────
+GESAMT        : ${total.toFixed(2).replace('.',',')} €
+══════════════════════════════════════`;
+ 
+    // mailto-Fallback (funktioniert immer, öffnet E-Mail-Programm)
+    const subject = encodeURIComponent(`🍕 Bestellung ${orderNr} – ${name} – ${total.toFixed(2).replace('.',',')} €`);
+    const body    = encodeURIComponent(kassenzettel);
+    window.open(`mailto:singhsamreen500@gmail.com?subject=${subject}&body=${body}`);
+ 
+    // Erfolg anzeigen
+    cart=[]; total=0; plzValid=false;
+    renderCart();
+    document.getElementById('customerForm').style.display='none';
+    const msg = document.getElementById('orderMsg');
+    msg.style.display='block';
+    msg.style.cssText='display:block;margin-top:10px;padding:14px;border-radius:10px;font-size:14px;text-align:center;background:#dcfce7;color:#166534';
+    msg.innerHTML=`✅ <strong>Bestellung ${orderNr} aufgegeben!</strong><br>Dein E-Mail-Programm öffnet sich – bitte senden bestätigen. Wir rufen dich an! 📞`;
+    setTimeout(()=>msg.style.display='none', 10000);
   }
  
   function filterMenu() {
@@ -685,4 +832,3 @@
 </script>
 </body>
 </html>
- 
