@@ -859,5 +859,67 @@ GESAMT: ${total.toFixed(2).replace('.', ',')} €`;
     el.style.color = open ? '#166534' : '#991b1b';
   })();
 </script>
+ 
+<!-- Floating Warenkorb Button -->
+<button id="floatCartBtn" onclick="scrollToCart()" style="
+  display:none;
+  position:fixed;
+  bottom:24px;
+  right:24px;
+  z-index:999;
+  background:#c62828;
+  color:white;
+  border:none;
+  border-radius:50px;
+  padding:14px 22px;
+  font-size:16px;
+  font-weight:bold;
+  cursor:pointer;
+  box-shadow:0 4px 20px rgba(198,40,40,0.45);
+  display:flex;
+  align-items:center;
+  gap:10px;
+  transition:transform 0.15s;
+" onmouseover="this.style.transform='scale(1.07)'" onmouseout="this.style.transform='scale(1)'">
+  🛒 <span id="floatCartLabel">Warenkorb</span>
+  <span id="floatCartBadge" style="
+    background:white;
+    color:#c62828;
+    border-radius:50px;
+    padding:2px 9px;
+    font-size:13px;
+    font-weight:bold;
+    display:none;
+  "></span>
+</button>
+ 
+<script>
+  function scrollToCart() {
+    document.querySelector('.cart').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+ 
+  // Update floating button whenever cart changes
+  const _origRenderCart = renderCart;
+  renderCart = function() {
+    _origRenderCart();
+    updateFloatBtn();
+  };
+ 
+  function updateFloatBtn() {
+    const btn    = document.getElementById('floatCartBtn');
+    const badge  = document.getElementById('floatCartBadge');
+    const label  = document.getElementById('floatCartLabel');
+    const count  = cart.reduce((s, i) => s + i.qty, 0);
+ 
+    if (count > 0) {
+      badge.textContent  = count;
+      badge.style.display = 'inline-block';
+      label.textContent  = `${total.toFixed(2).replace('.', ',')} €`;
+      btn.style.display  = 'flex';
+    } else {
+      btn.style.display  = 'none';
+    }
+  }
+</script>
 </body>
 </html>
