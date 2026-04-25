@@ -1,819 +1,688 @@
 <!DOCTYPE html>
-
 <html lang="de">
-
 <head>
-
   <meta charset="UTF-8">
-
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
   <title>Bella Pizza</title>
-
   <style>
-
     body {
-
       margin: 0;
-
       font-family: Arial, sans-serif;
-
       background: #f7f3ee;
-
       color: #333;
-
     }
-
     header {
-
       background: white;
-
       height: 70px;
-
       display: flex;
-
       justify-content: space-between;
-
       align-items: center;
-
       padding: 0 8%;
-
       box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-
       position: sticky;
-
       top: 0;
-
       z-index: 10;
-
     }
-
-    .logo {
-
-      font-size: 24px;
-
-      font-weight: bold;
-
-      color: #c62828;
-
-    }
-
-    nav a {
-
-      margin-left: 25px;
-
-      text-decoration: none;
-
-      color: #333;
-
-      font-weight: bold;
-
-    }
-
-    .login {
-
-      background: #eee;
-
-      padding: 12px 18px;
-
-      border-radius: 10px;
-
-    }
-
+    .logo { font-size: 24px; font-weight: bold; color: #c62828; }
+    nav a { margin-left: 25px; text-decoration: none; color: #333; font-weight: bold; }
+    .login { background: #eee; padding: 12px 18px; border-radius: 10px; }
     .hero {
-
-      width: 80%;
-
-      margin: 25px auto;
-
-      height: 280px;
-
-      border-radius: 12px;
-
+      width: 80%; margin: 25px auto; height: 280px; border-radius: 12px;
       overflow: hidden;
-
-      background:
-
-        linear-gradient(rgba(0,0,0,.3), rgba(0,0,0,.6)),
-
+      background: linear-gradient(rgba(0,0,0,.3), rgba(0,0,0,.6)),
         url("https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?auto=format&fit=crop&w=1600&q=80");
-
-      background-size: cover;
-
-      background-position: center;
-
-      color: white;
-
-      padding: 35px;
-
-      display: flex;
-
-      flex-direction: column;
-
-      justify-content: flex-end;
-
+      background-size: cover; background-position: center;
+      color: white; padding: 35px;
+      display: flex; flex-direction: column; justify-content: flex-end;
     }
-
-    .hero h1 {
-
-      font-size: 38px;
-
-      margin: 0;
-
-    }
-
-    .hero p {
-
-      margin: 8px 0;
-
-      font-size: 16px;
-
-    }
-
-    .hero-info {
-
-      margin-top: 20px;
-
-      display: flex;
-
-      gap: 30px;
-
-      font-weight: bold;
-
-    }
-
+    .hero h1 { font-size: 38px; margin: 0; }
+    .hero p { margin: 8px 0; font-size: 16px; }
+    .hero-info { margin-top: 20px; display: flex; gap: 30px; font-weight: bold; }
     .container {
-
-      width: 80%;
-
-      margin: auto;
-
-      display: grid;
-
-      grid-template-columns: 230px 1fr 310px;
-
-      gap: 18px;
-
-      align-items: start;
-
+      width: 80%; margin: auto;
+      display: grid; grid-template-columns: 230px 1fr 310px;
+      gap: 18px; align-items: start;
     }
-
-    .sidebar,
-
-    .menu,
-
-    .cart {
-
-      background: white;
-
-      border-radius: 12px;
-
+    .sidebar, .menu, .cart {
+      background: white; border-radius: 12px;
       box-shadow: 0 2px 12px rgba(0,0,0,0.08);
-
     }
-
-    .sidebar {
-
-      position: sticky;
-
-      top: 90px;
-
-      overflow: hidden;
-
-    }
-
+    .sidebar { position: sticky; top: 90px; overflow: hidden; }
     .sidebar a {
-
-      display: block;
-
-      padding: 15px 18px;
-
-      text-decoration: none;
-
-      color: #555;
-
-      border-bottom: 1px solid #eee;
-
-      font-weight: bold;
-
+      display: block; padding: 12px 18px; text-decoration: none;
+      color: #555; border-bottom: 1px solid #eee; font-weight: bold; font-size: 13px;
     }
-
-    .sidebar a:hover {
-
-      background: #fff1eb;
-
-      color: #c62828;
-
-    }
-
-    .menu {
-
-      padding: 20px;
-
-    }
-
-    .search {
-
-      display: flex;
-
-      gap: 10px;
-
-      margin-bottom: 25px;
-
-    }
-
+    .sidebar a:hover { background: #fff1eb; color: #c62828; }
+    .menu { padding: 20px; }
+    .search { display: flex; gap: 10px; margin-bottom: 25px; }
     .search input {
-
-      flex: 1;
-
-      padding: 16px;
-
-      border: 1px solid #ddd;
-
-      border-radius: 10px;
-
-      font-size: 15px;
-
+      width: 100%; padding: 16px; border: 1px solid #ddd;
+      border-radius: 10px; font-size: 15px; box-sizing: border-box;
     }
-
-    .search button {
-
-      width: 55px;
-
-      border: none;
-
-      border-radius: 10px;
-
-      background: #eee;
-
-      cursor: pointer;
-
+    .search button { width: 55px; border: none; border-radius: 10px; background: #eee; cursor: pointer; }
+    .search-wrapper { position: relative; flex: 1; }
+    #searchResults {
+      display: none; position: absolute; top: 100%; left: 0; right: 0; z-index: 100;
+      background: white; border: 1px solid #eee; border-radius: 10px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.12); max-height: 320px; overflow-y: auto; margin-top: 4px;
     }
-
-    h2 {
-
-      margin-top: 25px;
-
-      font-size: 24px;
-
+    .search-result-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 14px; cursor: pointer; border-bottom: 1px solid #f5f5f5;
     }
-
+    .search-result-item:hover { background: #fff6f3; }
+    .search-result-item:last-child { border-bottom: none; }
+    h2 { margin-top: 30px; font-size: 22px; border-bottom: 2px solid #f0e8e0; padding-bottom: 8px; }
+    .category-note { color: #888; font-size: 13px; margin: -10px 0 15px; font-style: italic; }
     .product {
-
-      border: 1px solid #e5e5e5;
-
-      border-radius: 10px;
-
-      padding: 20px;
-
-      margin-bottom: 12px;
-
-      display: flex;
-
-      justify-content: space-between;
-
-      gap: 15px;
-
-      background: white;
-
+      border: 1px solid #e5e5e5; border-radius: 10px; padding: 16px 20px;
+      margin-bottom: 10px; display: flex; justify-content: space-between;
+      gap: 15px; background: white;
     }
-
-    .product h3 {
-
-      margin: 0;
-
-      font-size: 20px;
-
-    }
-
-    .product p {
-
-      color: #777;
-
-      line-height: 1.5;
-
-    }
-
-    .price {
-
-      color: #c62828;
-
-      font-weight: bold;
-
-      font-size: 18px;
-
-    }
-
+    .product h3 { margin: 0 0 4px; font-size: 17px; }
+    .product p { color: #777; line-height: 1.4; margin: 0 0 6px; font-size: 14px; }
+    .price { color: #c62828; font-weight: bold; font-size: 16px; }
     .add {
-
-      width: 45px;
-
-      height: 45px;
-
-      border: none;
-
-      border-radius: 10px;
-
-      background: #c62828;
-
-      color: white;
-
-      font-size: 25px;
-
-      cursor: pointer;
-
+      width: 42px; height: 42px; border: none; border-radius: 10px;
+      background: #c62828; color: white; font-size: 22px; cursor: pointer;
+      flex-shrink: 0; align-self: center;
     }
-
-    .cart {
-
-      padding: 18px;
-
-      position: sticky;
-
-      top: 90px;
-
+    .add:hover { background: #a81f1f; }
+    .cart { padding: 18px; position: sticky; top: 90px; }
+    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 18px; }
+    .tabs button { padding: 14px; border: none; border-radius: 10px; font-weight: bold; cursor: pointer; background: #f5f5f5; }
+    .tabs .active { background: white; border: 1px solid #ddd; }
+    .cart input, .cart select {
+      width: 100%; padding: 15px; margin: 8px 0 15px;
+      border-radius: 10px; border: 1px solid #ddd; box-sizing: border-box;
     }
-
-    .tabs {
-
-      display: grid;
-
-      grid-template-columns: 1fr 1fr;
-
-      gap: 8px;
-
-      margin-bottom: 18px;
-
-    }
-
-    .tabs button {
-
-      padding: 14px;
-
-      border: none;
-
-      border-radius: 10px;
-
-      font-weight: bold;
-
-      cursor: pointer;
-
-    }
-
-    .tabs .active {
-
-      background: white;
-
-      border: 1px solid #ddd;
-
-    }
-
-    .cart input,
-
-    .cart select {
-
-      width: 100%;
-
-      padding: 15px;
-
-      margin: 8px 0 15px;
-
-      border-radius: 10px;
-
-      border: 1px solid #ddd;
-
-    }
-
-    .cart label {
-
-      color: #777;
-
-      font-size: 14px;
-
-      font-weight: bold;
-
-    }
-
+    .cart label { color: #777; font-size: 14px; font-weight: bold; }
     #cartItems {
-
-      min-height: 90px;
-
-      padding: 15px;
-
-      text-align: center;
-
-      color: #777;
-
-      border-top: 1px solid #eee;
-
-      border-bottom: 1px solid #eee;
-
-      margin: 15px 0;
-
+      min-height: 90px; padding: 15px; text-align: center; color: #777;
+      border-top: 1px solid #eee; border-bottom: 1px solid #eee; margin: 15px 0;
     }
-
+    #cartItems p { margin: 5px 0; text-align: left; font-size: 14px; }
     .checkout {
-
-      width: 100%;
-
-      padding: 16px;
-
-      background: #666;
-
-      color: white;
-
-      border: none;
-
-      border-radius: 10px;
-
-      font-weight: bold;
-
-      cursor: pointer;
-
+      width: 100%; padding: 16px; background: #c62828; color: white;
+      border: none; border-radius: 10px; font-weight: bold; cursor: pointer; font-size: 15px;
     }
-
+    .checkout:hover { background: #a81f1f; }
     .info {
-
-      width: 80%;
-
-      margin: 30px auto;
-
-      background: white;
-
-      padding: 30px;
-
-      border-radius: 12px;
-
-      box-shadow: 0 2px 12px rgba(0,0,0,0.08);
-
+      width: 80%; margin: 30px auto; background: white; padding: 30px;
+      border-radius: 12px; box-shadow: 0 2px 12px rgba(0,0,0,0.08);
     }
-
-    footer {
-
-      text-align: center;
-
-      padding: 30px;
-
-      color: #777;
-
-    }
-
+    footer { text-align: center; padding: 30px; color: #777; }
     @media (max-width: 1000px) {
-
-      .container {
-
-        grid-template-columns: 1fr;
-
-      }
-
-      .hero,
-
-      .container,
-
-      .info {
-
-        width: 92%;
-
-      }
-
-      nav {
-
-        display: none;
-
-      }
-
-      .sidebar,
-
-      .cart {
-
-        position: static;
-
-      }
-
+      .container { grid-template-columns: 1fr; }
+      .hero, .container, .info { width: 92%; }
+      nav { display: none; }
+      .sidebar, .cart { position: static; }
     }
-
   </style>
-
 </head>
-
 <body>
-
+ 
 <header>
-
   <div class="logo">🍕 Bella Pizza</div>
-
   <nav>
-
     <a href="#speisekarte">Speisekarte anzeigen</a>
-
     <a href="#info">Restaurant Info</a>
-
     <a href="#" class="login">👤 Anmeldung</a>
-
   </nav>
-
 </header>
-
+ 
 <section class="hero">
-
   <h1>Bella Pizza</h1>
-
   <p>Rossinistraße 15, 85598 Vaterstetten</p>
-
   <div class="hero-info">
-
     <span>🕔 Öffnet für Lieferung um 17:00</span>
-
     <span>🚴 Lieferzeit 40 min</span>
-
   </div>
-
 </section>
-
+ 
 <main class="container">
-
   <aside class="sidebar">
-
-    <a href="#beliebt">❤️ Die beliebtesten Produkte</a>
-
-    <a href="#mittag">Mittagsmenü</a>
-
-    <a href="#salate">Frische knackige Salate</a>
-
-    <a href="#vorspeisen">Warme Vorspeisen</a>
-
-    <a href="#pizza">Pizza Spezialitäten</a>
-
-    <a href="#pasta">Pasta Spezialitäten</a>
-
-    <a href="#vegan">Vegan Spezialitäten</a>
-
-    <a href="#haus">Spezialitäten des Hauses</a>
-
-    <a href="#getraenke">Getränke</a>
-
+    <a href="#beliebt">❤️ Beliebteste Produkte</a>
+    <a href="#vorspeisen">🥗 Vorspeisen</a>
+    <a href="#suppe">🍲 Suppe</a>
+    <a href="#salate">🥗 Salate</a>
+    <a href="#pizza">🍕 Pizza</a>
+    <a href="#pasta">🍝 Pasta</a>
+    <a href="#spezialitaeten">⭐ Spezialitäten des Hauses</a>
+    <a href="#ente">🦆 Entenfleisch</a>
+    <a href="#lamm">🐑 Lamm</a>
+    <a href="#huehnerfleisch">🍗 Hühnerfleisch</a>
+    <a href="#fisch">🐟 Fisch</a>
+    <a href="#tofu">🌿 Tofu & Soja</a>
+    <a href="#tandoori">🔥 Tandoori & Kebab</a>
+    <a href="#vegetarisch">🥦 Vegetarische Spezialitäten</a>
+    <a href="#biryani">🍚 Biryani</a>
+    <a href="#nudeln">🍜 Asiatische Nudeln</a>
+    <a href="#reis">🍚 Asiatische Reis-Gerichte</a>
+    <a href="#brot">🫓 Tandoori-Brot</a>
+    <a href="#desserts">🍮 Desserts</a>
+    <a href="#getraenke">🥤 Alkoholfreie Getränke</a>
+    <a href="#alkohol">🍷 Alkoholische Getränke</a>
   </aside>
-
+ 
   <section class="menu" id="speisekarte">
-
     <div class="search">
-
-      <input type="text" placeholder="Produkt suchen... ex. Pizza Salami">
-
-      <button>🔎</button>
-
-      <button>⚙️</button>
-
+      <div class="search-wrapper">
+        <input type="text" id="searchInput" placeholder="Produkt suchen... ex. Pizza Salami" oninput="filterMenu()">
+        <div id="searchResults"></div>
+      </div>
+      <button onclick="filterMenu()">🔎</button>
     </div>
-
+ 
+    <!-- BELIEBT -->
     <h2 id="beliebt">❤️ Die beliebtesten Produkte</h2>
-
-    <div class="product">
-
-      <div>
-
-        <h3>1. Pizza Margherita</h3>
-
-        <p>Tomatensauce, Mozzarella und frisches Basilikum.</p>
-
-        <div class="price">8,90 €</div>
-
-      </div>
-
-      <button class="add" onclick="addToCart('Pizza Margherita', 8.90)">+</button>
-
-    </div>
-
-    <div class="product">
-
-      <div>
-
-        <h3>2. Pizza Salami</h3>
-
-        <p>Tomatensauce, Mozzarella und würzige Salami.</p>
-
-        <div class="price">9,90 €</div>
-
-      </div>
-
-      <button class="add" onclick="addToCart('Pizza Salami', 9.90)">+</button>
-
-    </div>
-
-    <div class="product">
-
-      <div>
-
-        <h3>3. Pizza Vegetaria</h3>
-
-        <p>Paprika, Champignons, Zwiebeln, Oliven und Mais.</p>
-
-        <div class="price">10,50 €</div>
-
-      </div>
-
-      <button class="add" onclick="addToCart('Pizza Vegetaria', 10.50)">+</button>
-
-    </div>
-
-    <h2 id="pizza">🍕 Pizza Spezialitäten</h2>
-
-    <div class="product">
-
-      <div>
-
-        <h3>4. Pizza Bella Spezial</h3>
-
-        <p>Mozzarella, Rucola, Kirschtomaten und Parmesan.</p>
-
-        <div class="price">12,90 €</div>
-
-      </div>
-
-      <button class="add" onclick="addToCart('Pizza Bella Spezial', 12.90)">+</button>
-
-    </div>
-
-    <div class="product">
-
-      <div>
-
-        <h3>5. Pizza Tonno</h3>
-
-        <p>Tomatensauce, Mozzarella, Thunfisch und Zwiebeln.</p>
-
-        <div class="price">11,50 €</div>
-
-      </div>
-
-      <button class="add" onclick="addToCart('Pizza Tonno', 11.50)">+</button>
-
-    </div>
-
-    <h2 id="pasta">🍝 Pasta Spezialitäten</h2>
-
-    <div class="product">
-
-      <div>
-
-        <h3>6. Pasta Napoli</h3>
-
-        <p>Nudeln mit fruchtiger Tomatensauce und Kräutern.</p>
-
-        <div class="price">8,50 €</div>
-
-      </div>
-
-      <button class="add" onclick="addToCart('Pasta Napoli', 8.50)">+</button>
-
-    </div>
-
-    <div class="product">
-
-      <div>
-
-        <h3>7. Pasta Carbonara</h3>
-
-        <p>Nudeln mit Sahnesauce, Ei und Putenschinken.</p>
-
-        <div class="price">9,90 €</div>
-
-      </div>
-
-      <button class="add" onclick="addToCart('Pasta Carbonara', 9.90)">+</button>
-
-    </div>
-
+    <div class="product"><div><h3>Pizza Margherita</h3><p>Tomatensauce, Mozzarella und frisches Basilikum.</p><div class="price">8,90 €</div></div><button class="add" onclick="addToCart('Pizza Margherita', 8.90)">+</button></div>
+    <div class="product"><div><h3>Pizza Salami</h3><p>Tomatensauce, Mozzarella und würzige Salami.</p><div class="price">9,90 €</div></div><button class="add" onclick="addToCart('Pizza Salami', 9.90)">+</button></div>
+    <div class="product"><div><h3>Pizza Vegetaria</h3><p>Paprika, Champignons, Zwiebeln, Oliven und Mais.</p><div class="price">10,50 €</div></div><button class="add" onclick="addToCart('Pizza Vegetaria', 10.50)">+</button></div>
+ 
+    <!-- VORSPEISEN -->
+    <h2 id="vorspeisen">🥗 Warme Vorspeisen</h2>
+    <div class="product"><div><h3>Vegetable Pakora (vegan)</h3><p>Gemüse in Teigmantel aus Kichererbsenmehl frittiert, dazu Minzsauce, Mangosauce und Picklessauce.</p><div class="price">6,90 €</div></div><button class="add" onclick="addToCart('Vegetable Pakora', 6.90)">+</button></div>
+    <div class="product"><div><h3>Paneer Pakora</h3><p>Hausgemachter Käse in knusprigem Teigmantel aus Kichererbsenmehl, dazu Minzsauce, Mangosauce und Picklessauce.</p><div class="price">7,90 €</div></div><button class="add" onclick="addToCart('Paneer Pakora', 7.90)">+</button></div>
+    <div class="product"><div><h3>Onions Bhaji (vegan)</h3><p>Frittierte Zwiebellaibchen.</p><div class="price">6,90 €</div></div><button class="add" onclick="addToCart('Onions Bhaji', 6.90)">+</button></div>
+    <div class="product"><div><h3>Chicken Pakora</h3><p>Hühnerfleischstreifen in Teigmantel aus Kichererbsenmehl, dazu Minzsauce, Mangosauce und Picklessauce.</p><div class="price">7,90 €</div></div><button class="add" onclick="addToCart('Chicken Pakora', 7.90)">+</button></div>
+    <div class="product"><div><h3>Vegetable Samosa (vegan)</h3><p>Teigtaschen mit Gemüse gefüllt.</p><div class="price">7,90 €</div></div><button class="add" onclick="addToCart('Vegetable Samosa', 7.90)">+</button></div>
+    <div class="product"><div><h3>Chicken Wings (7 Stück)</h3><p>Knusprige Chicken Wings.</p><div class="price">8,90 €</div></div><button class="add" onclick="addToCart('Chicken Wings', 8.90)">+</button></div>
+    <div class="product"><div><h3>Gemischter Vorspeisenteller (für 2 Personen)</h3><p>Auswahl der beliebtesten Vorspeisen.</p><div class="price">12,90 €</div></div><button class="add" onclick="addToCart('Gemischter Vorspeisenteller', 12.90)">+</button></div>
+    <div class="product"><div><h3>Pommes frites</h3><p>Klassische Pommes frites.</p><div class="price">5,00 €</div></div><button class="add" onclick="addToCart('Pommes frites', 5.00)">+</button></div>
+    <div class="product"><div><h3>Chicken Nuggets (7 Stück)</h3><p>Mit Pommes frites.</p><div class="price">8,90 €</div></div><button class="add" onclick="addToCart('Chicken Nuggets', 8.90)">+</button></div>
+    <div class="product"><div><h3>Spring Roll (10 Stück)</h3><p>Knusprige Frühlingsrollen.</p><div class="price">5,90 €</div></div><button class="add" onclick="addToCart('Spring Roll', 5.90)">+</button></div>
+    <div class="product"><div><h3>Crispy Chicken Finger (4 Stück) mit Pommes</h3><p>Crispy Chicken Finger mit Pommes frites.</p><div class="price">8,90 €</div></div><button class="add" onclick="addToCart('Crispy Chicken Finger mit Pommes', 8.90)">+</button></div>
+    <div class="product"><div><h3>Mozzarella Sticks (6 Stück)</h3><p>Knusprig frittierte Mozzarella Sticks.</p><div class="price">7,90 €</div></div><button class="add" onclick="addToCart('Mozzarella Sticks', 7.90)">+</button></div>
+    <div class="product"><div><h3>Mix Teller</h3><p>Mix Teller mit Chicken Nuggets, Chili Cheese Nuggets und Pommes.</p><div class="price">11,90 €</div></div><button class="add" onclick="addToCart('Mix Teller', 11.90)">+</button></div>
+    <div class="product"><div><h3>Chili Cheese Nuggets (10 Stück)</h3><p>Chili Cheese Nuggets.</p><div class="price">8,50 €</div></div><button class="add" onclick="addToCart('Chili Cheese Nuggets', 8.50)">+</button></div>
+ 
+    <!-- SUPPE -->
+    <h2 id="suppe">🍲 Suppe</h2>
+    <div class="product"><div><h3>Dal Shorba</h3><p>Indische Linsensuppe.</p><div class="price">6,00 €</div></div><button class="add" onclick="addToCart('Dal Shorba', 6.00)">+</button></div>
+    <div class="product"><div><h3>Sabzi Shorba</h3><p>Indische Gemüsesuppe.</p><div class="price">6,00 €</div></div><button class="add" onclick="addToCart('Sabzi Shorba', 6.00)">+</button></div>
+    <div class="product"><div><h3>Tomatencremesuppe</h3><p>Mit Sahne.</p><div class="price">6,00 €</div></div><button class="add" onclick="addToCart('Tomatencremesuppe', 6.00)">+</button></div>
+    <div class="product"><div><h3>Murg Shorba</h3><p>Indische Hühnersuppe.</p><div class="price">6,50 €</div></div><button class="add" onclick="addToCart('Murg Shorba', 6.50)">+</button></div>
+ 
+    <!-- SALATE -->
     <h2 id="salate">🥗 Frische knackige Salate</h2>
-
-    <div class="product">
-
-      <div>
-
-        <h3>8. Gemischter Salat</h3>
-
-        <p>Frischer Salat mit Gurken, Tomaten, Mais und Dressing.</p>
-
-        <div class="price">6,90 €</div>
-
-      </div>
-
-      <button class="add" onclick="addToCart('Gemischter Salat', 6.90)">+</button>
-
-    </div>
-
-    <h2 id="getraenke">🥤 Getränke</h2>
-
-    <div class="product">
-
-      <div>
-
-        <h3>9. Coca-Cola 1,0l</h3>
-
-        <p>Erfrischungsgetränk, gekühlt geliefert.</p>
-
-        <div class="price">3,50 €</div>
-
-      </div>
-
-      <button class="add" onclick="addToCart('Coca-Cola 1,0l', 3.50)">+</button>
-
-    </div>
-
+    <p class="category-note">Alle Salate werden mit einem hausgemachten Dressing Ihrer Wahl zubereitet.</p>
+    <div class="product"><div><h3>Season Salat</h3><p>Gemischter Salat.</p><div class="price">6,90 €</div></div><button class="add" onclick="addToCart('Season Salat', 6.90)">+</button></div>
+    <div class="product"><div><h3>Tomaten Salat</h3><p>Tomaten mit Zwiebeln.</p><div class="price">6,90 €</div></div><button class="add" onclick="addToCart('Tomaten Salat', 6.90)">+</button></div>
+    <div class="product"><div><h3>Gurkensalat</h3><p>Mit Essig und Öl.</p><div class="price">6,90 €</div></div><button class="add" onclick="addToCart('Gurkensalat', 6.90)">+</button></div>
+    <div class="product"><div><h3>Gemischter Salat</h3><p>Frischer Salat mit Gurken, Tomaten, Mais und Dressing.</p><div class="price">6,90 €</div></div><button class="add" onclick="addToCart('Gemischter Salat', 6.90)">+</button></div>
+    <div class="product"><div><h3>Chef Salat</h3><p>Gemischter Salat mit Mais, Zwiebeln, Karotten, Champignons und gegrilltem Hühnerfleisch.</p><div class="price">9,90 €</div></div><button class="add" onclick="addToCart('Chef Salat', 9.90)">+</button></div>
+    <div class="product"><div><h3>Fitness Salat</h3><p>Gemischter Salat mit Hühnerbruststreifen, Mais, Oliven und Peperoni.</p><div class="price">9,70 €</div></div><button class="add" onclick="addToCart('Fitness Salat', 9.70)">+</button></div>
+    <div class="product"><div><h3>Thunfisch Salat</h3><p>Thunfisch Salat mit Gurken, Tomaten, Oliven, Paprika, Zwiebeln, Karotten und Mais.</p><div class="price">9,90 €</div></div><button class="add" onclick="addToCart('Thunfisch Salat', 9.90)">+</button></div>
+ 
+    <!-- PIZZA -->
+    <h2 id="pizza">🍕 Pizza Spezialitäten</h2>
+    <p class="category-note">Alle Pizzen werden mit Tomatensauce und Käse zubereitet.</p>
+    <div class="product"><div><h3>Pizzabrot</h3><p>Ohne Tomatensauce, ohne Käse.</p><div class="price">ab 6,00 €</div></div><button class="add" onclick="addToCart('Pizzabrot', 6.00)">+</button></div>
+    <div class="product"><div><h3>Pizzabrot mit Knoblauch</h3><p>Ohne Tomatensauce, ohne Käse.</p><div class="price">ab 6,00 €</div></div><button class="add" onclick="addToCart('Pizzabrot mit Knoblauch', 6.00)">+</button></div>
+    <div class="product"><div><h3>Pizza Margherita</h3><p>Tomatensauce und Mozzarella.</p><div class="price">ab 9,00 €</div></div><button class="add" onclick="addToCart('Pizza Margherita', 9.00)">+</button></div>
+    <div class="product"><div><h3>Pizza Prosciutto</h3><p>Mit Vorderschinken.</p><div class="price">ab 9,90 €</div></div><button class="add" onclick="addToCart('Pizza Prosciutto', 9.90)">+</button></div>
+    <div class="product"><div><h3>Pizza Salami</h3><p>Mit Salami.</p><div class="price">ab 9,90 €</div></div><button class="add" onclick="addToCart('Pizza Salami', 9.90)">+</button></div>
+    <div class="product"><div><h3>Pizza Regina</h3><p>Mit Vorderschinken und Champignons.</p><div class="price">ab 9,90 €</div></div><button class="add" onclick="addToCart('Pizza Regina', 9.90)">+</button></div>
+    <div class="product"><div><h3>Pizza Cappricciosa</h3><p>Mit Salami, Vorderschinken, Champignons, Peperoni und Artischocken.</p><div class="price">ab 10,90 €</div></div><button class="add" onclick="addToCart('Pizza Cappricciosa', 10.90)">+</button></div>
+    <div class="product"><div><h3>Pizza Salami Schinken</h3><p>Mit Vorderschinken und Salami.</p><div class="price">ab 9,90 €</div></div><button class="add" onclick="addToCart('Pizza Salami Schinken', 9.90)">+</button></div>
+    <div class="product"><div><h3>Pizza Hawaii</h3><p>Mit Vorderschinken und Ananas.</p><div class="price">ab 9,90 €</div></div><button class="add" onclick="addToCart('Pizza Hawaii', 9.90)">+</button></div>
+    <div class="product"><div><h3>Pizza Vegetarisch</h3><p>Mit Zucchini, Champignons, Broccoli und Paprika.</p><div class="price">ab 9,90 €</div></div><button class="add" onclick="addToCart('Pizza Vegetarisch', 9.90)">+</button></div>
+    <div class="product"><div><h3>Pizza Quattro Formaggi</h3><p>Mit 4 Käsesorten.</p><div class="price">ab 10,90 €</div></div><button class="add" onclick="addToCart('Pizza Quattro Formaggi', 10.90)">+</button></div>
+    <div class="product"><div><h3>Pizza Tonno</h3><p>Mit Thunfisch und Zwiebeln.</p><div class="price">ab 10,90 €</div></div><button class="add" onclick="addToCart('Pizza Tonno', 10.90)">+</button></div>
+    <div class="product"><div><h3>Pizza Parma Rucola</h3><p>Mit Mozzarella, Parmaschinken, Rucola und frischen Tomaten.</p><div class="price">ab 10,90 €</div></div><button class="add" onclick="addToCart('Pizza Parma Rucola', 10.90)">+</button></div>
+    <div class="product"><div><h3>Pizza Döner</h3><p>Mit Dönerfleisch und Zwiebeln.</p><div class="price">ab 10,50 €</div></div><button class="add" onclick="addToCart('Pizza Döner', 10.50)">+</button></div>
+    <div class="product"><div><h3>Pizza Oliven</h3><p>Mit Käse, Tomatensauce und Oliven.</p><div class="price">ab 9,90 €</div></div><button class="add" onclick="addToCart('Pizza Oliven', 9.90)">+</button></div>
+    <div class="product"><div><h3>Pizza Bella</h3><p>Mit Käse, Tomatensauce, Oliven, Champignons und Zwiebeln.</p><div class="price">ab 9,90 €</div></div><button class="add" onclick="addToCart('Pizza Bella', 9.90)">+</button></div>
+    <div class="product"><div><h3>Pizza Scampi</h3><p>Mit Scampi und Zwiebeln.</p><div class="price">ab 11,50 €</div></div><button class="add" onclick="addToCart('Pizza Scampi', 11.50)">+</button></div>
+    <div class="product"><div><h3>Pizza Americana</h3><p>Mit Salami, Champignons, Mais und Zwiebeln.</p><div class="price">ab 10,90 €</div></div><button class="add" onclick="addToCart('Pizza Americana', 10.90)">+</button></div>
+    <div class="product"><div><h3>Pizza Meeresfrüchte</h3><p>Mit Meeresfrüchten und Knoblauch.</p><div class="price">ab 11,50 €</div></div><button class="add" onclick="addToCart('Pizza Meeresfrüchte', 11.50)">+</button></div>
+    <div class="product"><div><h3>Pizza Chicken Tikka (scharf)</h3><p>Mit Zwiebeln und gegrilltem Hähnchenfleisch.</p><div class="price">ab 11,90 €</div></div><button class="add" onclick="addToCart('Pizza Chicken Tikka', 11.90)">+</button></div>
+    <div class="product"><div><h3>Pizza Kadai Cheese</h3><p>Mit Knoblauch, indischem Käse und Gewürzen, ohne Tomatensauce.</p><div class="price">ab 11,90 €</div></div><button class="add" onclick="addToCart('Pizza Kadai Cheese', 11.90)">+</button></div>
+    <div class="product"><div><h3>Pizza Diavolo</h3><p>Salami, Peperoni, Zwiebeln, Knoblauch, scharf, Chili, Vorderschinken.</p><div class="price">ab 10,50 €</div></div><button class="add" onclick="addToCart('Pizza Diavolo', 10.50)">+</button></div>
+    <div class="product"><div><h3>Pizza Funghi</h3><p>Mit Champignons.</p><div class="price">ab 9,90 €</div></div><button class="add" onclick="addToCart('Pizza Funghi', 9.90)">+</button></div>
+    <div class="product"><div><h3>Pizza Venezia</h3><p>Mit Thunfisch, Zwiebeln und Paprika.</p><div class="price">ab 10,90 €</div></div><button class="add" onclick="addToCart('Pizza Venezia', 10.90)">+</button></div>
+    <div class="product"><div><h3>Pizza California</h3><p>Mit Oliven und Champignons.</p><div class="price">ab 9,90 €</div></div><button class="add" onclick="addToCart('Pizza California', 9.90)">+</button></div>
+    <div class="product"><div><h3>Pizza Siciliana</h3><p>Mit Salami und Champignons.</p><div class="price">ab 9,90 €</div></div><button class="add" onclick="addToCart('Pizza Siciliana', 9.90)">+</button></div>
+    <div class="product"><div><h3>Pizza Bologna (scharf)</h3><p>Mit Paprika, Hähnchenfleisch, Knoblauch und Zwiebeln.</p><div class="price">ab 10,50 €</div></div><button class="add" onclick="addToCart('Pizza Bologna', 10.50)">+</button></div>
+    <div class="product"><div><h3>Pizza Salami schicken 32cm</h3><p>Pizza Salami schicken 32 cm.</p><div class="price">11,90 €</div></div><button class="add" onclick="addToCart('Pizza Salami schicken 32cm', 11.90)">+</button></div>
+    <div class="product"><div><h3>Pizza Casalinga 32cm</h3><p>Fungi, Artischocken, Salami.</p><div class="price">11,90 €</div></div><button class="add" onclick="addToCart('Pizza Casalinga 32cm', 11.90)">+</button></div>
+    <div class="product"><div><h3>Pizza Gorgonzola 32cm</h3><p>Pizza Gorgonzola 32 cm.</p><div class="price">12,50 €</div></div><button class="add" onclick="addToCart('Pizza Gorgonzola 32cm', 12.50)">+</button></div>
+    <div class="product"><div><h3>Pizza Salami Schinken 32cm</h3><p>Salami Schinken, 32 cm.</p><div class="price">11,90 €</div></div><button class="add" onclick="addToCart('Pizza Salami Schinken 32cm', 11.90)">+</button></div>
+    <div class="product"><div><h3>Pizza Sucuk</h3><p>Pizza Sucuk mit Fungi und Knoblauch.</p><div class="price">ab 9,90 €</div></div><button class="add" onclick="addToCart('Pizza Sucuk', 9.90)">+</button></div>
+    <div class="product"><div><h3>Pizza Quattro Stagioni (Ø 32cm)</h3><p>Mit Salami, Vorderschinken, Funghi, Ei und Peperoni.</p><div class="price">12,90 €</div></div><button class="add" onclick="addToCart('Pizza Quattro Stagioni', 12.90)">+</button></div>
+    <div class="product"><div><h3>Pizza Chicken Sehr (sehr scharf)</h3><p>Pizza Chicken mit frischem Hühnerfleisch und Zwiebeln.</p><div class="price">11,90 €</div></div><button class="add" onclick="addToCart('Pizza Chicken Sehr scharf', 11.90)">+</button></div>
+    <div class="product"><div><h3>Pizza Curry Chicken (Ø 32cm)</h3><p>Mit frischem Chicken und Ananas.</p><div class="price">13,90 €</div></div><button class="add" onclick="addToCart('Pizza Curry Chicken', 13.90)">+</button></div>
+    <div class="product"><div><h3>Pizza Spinat mit Gorgonzola 32cm</h3><p>Spinat mit Gorgonzola.</p><div class="price">12,50 €</div></div><button class="add" onclick="addToCart('Pizza Spinat mit Gorgonzola', 12.50)">+</button></div>
+    <div class="product"><div><h3>Pizza Rucola 32cm</h3><p>Mit Tomaten, Mozzarella und Rucola.</p><div class="price">11,90 €</div></div><button class="add" onclick="addToCart('Pizza Rucola', 11.90)">+</button></div>
+    <div class="product"><div><h3>Pizza Calabrese 32cm</h3><p>Mit scharfer Salami.</p><div class="price">11,90 €</div></div><button class="add" onclick="addToCart('Pizza Calabrese', 11.90)">+</button></div>
+    <div class="product"><div><h3>Pizza Schinken Salami (Ø 28cm)</h3><p>Schinken Salami 28 cm.</p><div class="price">9,90 €</div></div><button class="add" onclick="addToCart('Pizza Schinken Salami 28cm', 9.90)">+</button></div>
+    <div class="product"><div><h3>Pizza Kartoffel mit Oliven 32cm</h3><p>Kartoffel mit Oliven und Tomatensauce.</p><div class="price">11,90 €</div></div><button class="add" onclick="addToCart('Pizza Kartoffel mit Oliven', 11.90)">+</button></div>
+    <div class="product"><div><h3>Pizza Chicken Salami</h3><p>Pizza Chicken Salami.</p><div class="price">11,90 €</div></div><button class="add" onclick="addToCart('Pizza Chicken Salami', 11.90)">+</button></div>
+    <div class="product"><div><h3>Pizza Mario 32cm (scharf)</h3><p>Chicken, Salami, Jalapeños (scharf).</p><div class="price">11,90 €</div></div><button class="add" onclick="addToCart('Pizza Mario 32cm', 11.90)">+</button></div>
+    <div class="product"><div><h3>Pizza Salami Chicken 28cm</h3><p>Rind Salami mit Chicken.</p><div class="price">9,90 €</div></div><button class="add" onclick="addToCart('Pizza Salami Chicken 28cm', 9.90)">+</button></div>
+    <div class="product"><div><h3>Special Pizza 32cm</h3><p>Salami, Chicken und Jalapeños (scharf).</p><div class="price">11,90 €</div></div><button class="add" onclick="addToCart('Special Pizza 32cm', 11.90)">+</button></div>
+    <div class="product"><div><h3>Bombay Pizza (scharf) 32cm</h3><p>Salami, Chicken und Jalapeños, Oliven.</p><div class="price">11,90 €</div></div><button class="add" onclick="addToCart('Bombay Pizza 32cm', 11.90)">+</button></div>
+    <div class="product"><div><h3>Pizza Milano 32cm (scharf)</h3><p>Chicken, Salami und Jalapeños, Fungi.</p><div class="price">11,90 €</div></div><button class="add" onclick="addToCart('Pizza Milano 32cm', 11.90)">+</button></div>
+    <div class="product"><div><h3>Rocket Pizza 32cm</h3><p>Chicken, Ananas und Curry Pulver.</p><div class="price">12,90 €</div></div><button class="add" onclick="addToCart('Rocket Pizza 32cm', 12.90)">+</button></div>
+    <div class="product"><div><h3>Pizza Special (scharf) 28cm</h3><p>Salami, Chicken und Jalapeños.</p><div class="price">10,90 €</div></div><button class="add" onclick="addToCart('Pizza Special 28cm', 10.90)">+</button></div>
+    <div class="product"><div><h3>Bombay Pizza (scharf) 28cm</h3><p>Salami, Chicken und Jalapeños, Oliven.</p><div class="price">10,90 €</div></div><button class="add" onclick="addToCart('Bombay Pizza 28cm', 10.90)">+</button></div>
+    <div class="product"><div><h3>Pizza Milano (scharf) 28cm</h3><p>Chicken, Salami und Jalapeños, Fungi.</p><div class="price">10,90 €</div></div><button class="add" onclick="addToCart('Pizza Milano 28cm', 10.90)">+</button></div>
+    <div class="product"><div><h3>Rocket Pizza 28cm</h3><p>Chicken, Ananas und Curry Pulver.</p><div class="price">10,90 €</div></div><button class="add" onclick="addToCart('Rocket Pizza 28cm', 10.90)">+</button></div>
+    <div class="product"><div><h3>Pizza Salvatore 32cm</h3><p>Salami, Chicken, Champignons, Peperoni und Oliven.</p><div class="price">11,90 €</div></div><button class="add" onclick="addToCart('Pizza Salvatore 32cm', 11.90)">+</button></div>
+    <div class="product"><div><h3>Pizza Mario 28cm (scharf)</h3><p>Chicken, Salami, Jalapeños.</p><div class="price">10,90 €</div></div><button class="add" onclick="addToCart('Pizza Mario 28cm', 10.90)">+</button></div>
+    <div class="product"><div><h3>Pizza Salvatore 28cm</h3><p>Salami, Chicken, Champignons, Peperoni und Oliven.</p><div class="price">11,50 €</div></div><button class="add" onclick="addToCart('Pizza Salvatore 28cm', 11.50)">+</button></div>
+    <div class="product"><div><h3>Pizza Bella Spezial</h3><p>Mozzarella, Rucola, Kirschtomaten und Parmesan.</p><div class="price">12,90 €</div></div><button class="add" onclick="addToCart('Pizza Bella Spezial', 12.90)">+</button></div>
+ 
+    <!-- PASTA -->
+    <h2 id="pasta">🍝 Pasta Spezialitäten</h2>
+    <div class="product"><div><h3>Tortellini Napoli</h3><p>Mit Ricotta, Spinat und Tomatensauce.</p><div class="price">11,90 €</div></div><button class="add" onclick="addToCart('Tortellini Napoli', 11.90)">+</button></div>
+    <div class="product"><div><h3>Tortellini La Panna</h3><p>Mit Ricotta, Spinat, Vorderschinken und Sahnesauce.</p><div class="price">11,90 €</div></div><button class="add" onclick="addToCart('Tortellini La Panna', 11.90)">+</button></div>
+    <div class="product"><div><h3>Rigatoni Pesto</h3><p>Mit Pesto.</p><div class="price">11,50 €</div></div><button class="add" onclick="addToCart('Rigatoni Pesto', 11.50)">+</button></div>
+    <div class="product"><div><h3>Rigatoni Gorgonzola (vegetarisch)</h3><p>Mit Gorgonzolasauce.</p><div class="price">11,50 €</div></div><button class="add" onclick="addToCart('Rigatoni Gorgonzola', 11.50)">+</button></div>
+    <div class="product"><div><h3>Spaghetti Napoli</h3><p>Mit Tomatensauce.</p><div class="price">10,90 €</div></div><button class="add" onclick="addToCart('Spaghetti Napoli', 10.90)">+</button></div>
+    <div class="product"><div><h3>Spaghetti Carbonara</h3><p>Mit Vorderschinken, Ei und Sahnesauce.</p><div class="price">11,50 €</div></div><button class="add" onclick="addToCart('Spaghetti Carbonara', 11.50)">+</button></div>
+    <div class="product"><div><h3>Spaghetti Aglio Olio</h3><p>Mit Knoblauch und Olivenöl.</p><div class="price">10,90 €</div></div><button class="add" onclick="addToCart('Spaghetti Aglio Olio', 10.90)">+</button></div>
+    <div class="product"><div><h3>Penne Arrabbiata</h3><p>Mit Knoblauch und Tomatensauce.</p><div class="price">10,90 €</div></div><button class="add" onclick="addToCart('Penne Arrabbiata', 10.90)">+</button></div>
+    <div class="product"><div><h3>Penne Napoli</h3><p>Mit Tomatensauce.</p><div class="price">10,90 €</div></div><button class="add" onclick="addToCart('Penne Napoli', 10.90)">+</button></div>
+    <div class="product"><div><h3>Penne Pollo</h3><p>Mit Hühnerfleisch.</p><div class="price">11,90 €</div></div><button class="add" onclick="addToCart('Penne Pollo', 11.90)">+</button></div>
+    <div class="product"><div><h3>Penne (vegetarisch)</h3><p>Mit Aurorasauce.</p><div class="price">11,50 €</div></div><button class="add" onclick="addToCart('Penne vegetarisch', 11.50)">+</button></div>
+    <div class="product"><div><h3>Penne Contadina</h3><p>Penne mit Fungi, Chicken und Rahmsauce.</p><div class="price">11,90 €</div></div><button class="add" onclick="addToCart('Penne Contadina', 11.90)">+</button></div>
+    <div class="product"><div><h3>Rigatoni Mango</h3><p>Chicken mit Fungi und Mangosauce.</p><div class="price">11,50 €</div></div><button class="add" onclick="addToCart('Rigatoni Mango', 11.50)">+</button></div>
+    <div class="product"><div><h3>Spaghetti Matriciana</h3><p>Speck, Knoblauch, Zwiebeln, Tomatensauce.</p><div class="price">11,50 €</div></div><button class="add" onclick="addToCart('Spaghetti Matriciana', 11.50)">+</button></div>
+    <div class="product"><div><h3>Pasta Napoli</h3><p>Nudeln mit fruchtiger Tomatensauce und Kräutern.</p><div class="price">8,50 €</div></div><button class="add" onclick="addToCart('Pasta Napoli', 8.50)">+</button></div>
+    <div class="product"><div><h3>Pasta Carbonara</h3><p>Nudeln mit Sahnesauce, Ei und Putenschinken.</p><div class="price">9,90 €</div></div><button class="add" onclick="addToCart('Pasta Carbonara', 9.90)">+</button></div>
+ 
+    <!-- SPEZIALITÄTEN DES HAUSES -->
+    <h2 id="spezialitaeten">⭐ Spezialitäten des Hauses</h2>
+    <p class="category-note">Alle Spezialitäten des Hauses werden mit Basmatireis serviert.</p>
+    <div class="product"><div><h3>Thai Curry (scharf)</h3><p>Gebratenes Hühnerfleisch mit rotem Curry, Kokosmilch und Gemüse.</p><div class="price">13,50 €</div></div><button class="add" onclick="addToCart('Thai Curry', 13.50)">+</button></div>
+    <div class="product"><div><h3>Gong Bao (scharf)</h3><p>Hühnerfleisch scharf nach chinesischer Art.</p><div class="price">13,50 €</div></div><button class="add" onclick="addToCart('Gong Bao', 13.50)">+</button></div>
+    <div class="product"><div><h3>Knusprige Ente (pikant)</h3><p>Mit Erdnusssauce.</p><div class="price">17,90 €</div></div><button class="add" onclick="addToCart('Knusprige Ente pikant', 17.90)">+</button></div>
+    <div class="product"><div><h3>Thai Gemüse-Curry</h3><p>Mit Gemüse, Kokosmilch und rotem Curry.</p><div class="price">12,90 €</div></div><button class="add" onclick="addToCart('Thai Gemüse-Curry', 12.90)">+</button></div>
+    <div class="product"><div><h3>Thai Hummerkrabben-Curry</h3><p>Mit Hummerkrabben, Gemüse und Kokosmilch.</p><div class="price">16,90 €</div></div><button class="add" onclick="addToCart('Thai Hummerkrabben-Curry', 16.90)">+</button></div>
+    <div class="product"><div><h3>Shahi Kalmi Kebab</h3><p>Mit Hühnerfleisch und speziellen Gewürzen.</p><div class="price">15,50 €</div></div><button class="add" onclick="addToCart('Shahi Kalmi Kebab', 15.50)">+</button></div>
+    <div class="product"><div><h3>Chicken Tikka</h3><p>Zarte marinierte gegrillte Hühnerfleischstücke.</p><div class="price">15,50 €</div></div><button class="add" onclick="addToCart('Chicken Tikka', 15.50)">+</button></div>
+    <div class="product"><div><h3>Haryali Malai Kebab</h3><p>Hühnerfleisch in Spinat-, Minze- und Koriandersauce.</p><div class="price">15,50 €</div></div><button class="add" onclick="addToCart('Haryali Malai Kebab', 15.50)">+</button></div>
+ 
+    <!-- ENTENFLEISCH -->
+    <h2 id="ente">🦆 Entenfleisch-Spezialitäten</h2>
+    <p class="category-note">Alle Spezialitäten werden mit gebratenem Entenfleisch und Basmatireis serviert.</p>
+    <div class="product"><div><h3>Ente Mango</h3><p>In Mango-Mandel-Sahnesauce.</p><div class="price">17,90 €</div></div><button class="add" onclick="addToCart('Ente Mango', 17.90)">+</button></div>
+    <div class="product"><div><h3>Ente Jalfrezi (scharf)</h3><p>Mit Zwiebeln und Paprika.</p><div class="price">17,90 €</div></div><button class="add" onclick="addToCart('Ente Jalfrezi', 17.90)">+</button></div>
+    <div class="product"><div><h3>Ente Curry</h3><p>In Currysauce.</p><div class="price">17,90 €</div></div><button class="add" onclick="addToCart('Ente Curry', 17.90)">+</button></div>
+    <div class="product"><div><h3>Ente Kadai</h3><p>Mit Zwiebeln und Paprika in Currysauce.</p><div class="price">17,90 €</div></div><button class="add" onclick="addToCart('Ente Kadai', 17.90)">+</button></div>
+    <div class="product"><div><h3>Ente Masala</h3><p>In Masalasauce.</p><div class="price">17,90 €</div></div><button class="add" onclick="addToCart('Ente Masala', 17.90)">+</button></div>
+    <div class="product"><div><h3>Ente Vindallosauce</h3><p>Ente mit Vindallosauce.</p><div class="price">17,90 €</div></div><button class="add" onclick="addToCart('Ente Vindallosauce', 17.90)">+</button></div>
+ 
+    <!-- LAMM -->
+    <h2 id="lamm">🐑 Lamm-Spezialitäten</h2>
+    <p class="category-note">Alle Lamm-Spezialitäten werden mit Basmatireis serviert.</p>
+    <div class="product"><div><h3>Lamm Curry</h3><p>Lammfleisch in kräftiger Currysauce.</p><div class="price">16,90 €</div></div><button class="add" onclick="addToCart('Lamm Curry', 16.90)">+</button></div>
+    <div class="product"><div><h3>Kashmiri Muglai Meat</h3><p>Lammfleisch in Mandel-Safran-Sahnesauce.</p><div class="price">16,90 €</div></div><button class="add" onclick="addToCart('Kashmiri Muglai Meat', 16.90)">+</button></div>
+    <div class="product"><div><h3>Bhunna Ghost</h3><p>Gebratenes Lammfleisch mit Ingwer und Röstzwiebeln in kräftiger Sauce.</p><div class="price">16,90 €</div></div><button class="add" onclick="addToCart('Bhunna Ghost', 16.90)">+</button></div>
+    <div class="product"><div><h3>Mutton Vindaloo (scharf)</h3><p>Zartes Lammfleisch mit Kartoffeln in scharfer Vindaloosauce.</p><div class="price">16,90 €</div></div><button class="add" onclick="addToCart('Mutton Vindaloo', 16.90)">+</button></div>
+    <div class="product"><div><h3>Kadai Ghost</h3><p>Gebratenes Lammfleisch mit Zwiebeln und Paprika in Currysauce.</p><div class="price">16,90 €</div></div><button class="add" onclick="addToCart('Kadai Ghost', 16.90)">+</button></div>
+    <div class="product"><div><h3>Rogan Josh (mittelscharf)</h3><p>Lammfleisch in Rogansauce.</p><div class="price">16,90 €</div></div><button class="add" onclick="addToCart('Rogan Josh', 16.90)">+</button></div>
+    <div class="product"><div><h3>Palak Ghost</h3><p>Spinat mit Sahne in Currysauce.</p><div class="price">16,90 €</div></div><button class="add" onclick="addToCart('Palak Ghost', 16.90)">+</button></div>
+    <div class="product"><div><h3>Bhindi Ghost</h3><p>Lammfleisch mit Okraschoten in Masalasauce.</p><div class="price">16,90 €</div></div><button class="add" onclick="addToCart('Bhindi Ghost', 16.90)">+</button></div>
+    <div class="product"><div><h3>Lamm Mango</h3><p>Lammfleisch in Mango-Mandel-Cashewsauce.</p><div class="price">16,90 €</div></div><button class="add" onclick="addToCart('Lamm Mango', 16.90)">+</button></div>
+ 
+    <!-- HÜHNERFLEISCH -->
+    <h2 id="huehnerfleisch">🍗 Hühnerfleisch-Spezialitäten</h2>
+    <p class="category-note">Alle Spezialitäten werden mit Hühnerfleisch und Basmatireis serviert.</p>
+    <div class="product"><div><h3>Chicken Curry</h3><p>Hühnerfleisch in kräftiger Currysauce.</p><div class="price">14,90 €</div></div><button class="add" onclick="addToCart('Chicken Curry', 14.90)">+</button></div>
+    <div class="product"><div><h3>Chicken Badam Pasanda</h3><p>Hühnerfleisch in Nuss-Safransauce.</p><div class="price">14,90 €</div></div><button class="add" onclick="addToCart('Chicken Badam Pasanda', 14.90)">+</button></div>
+    <div class="product"><div><h3>Kashmiri Chicken Korma</h3><p>Hühnerfleisch in Kokosmilch-Safransauce und Trockenfrüchten garniert.</p><div class="price">14,90 €</div></div><button class="add" onclick="addToCart('Kashmiri Chicken Korma', 14.90)">+</button></div>
+    <div class="product"><div><h3>Kadai Chicken</h3><p>Hühnerfleisch mit Zwiebeln und Paprika in Currysauce.</p><div class="price">14,90 €</div></div><button class="add" onclick="addToCart('Kadai Chicken', 14.90)">+</button></div>
+    <div class="product"><div><h3>Chicken Jalfrezi (scharf)</h3><p>Hühnerfleisch mit Paprika und Zwiebeln.</p><div class="price">14,90 €</div></div><button class="add" onclick="addToCart('Chicken Jalfrezi', 14.90)">+</button></div>
+    <div class="product"><div><h3>Chicken Vindaloo (scharf)</h3><p>Hühnerfleisch mit Kartoffeln in sehr scharfer Vindaloosauce.</p><div class="price">14,90 €</div></div><button class="add" onclick="addToCart('Chicken Vindaloo', 14.90)">+</button></div>
+    <div class="product"><div><h3>Chili Chicken (scharf)</h3><p>Hühnerfleisch in süß-saurer Chilisauce nach Rajastan-Art.</p><div class="price">14,90 €</div></div><button class="add" onclick="addToCart('Chili Chicken', 14.90)">+</button></div>
+    <div class="product"><div><h3>Butter Chicken</h3><p>Hühnerfleisch mit Cashewnüssen in Butter-Tomatensauce.</p><div class="price">14,90 €</div></div><button class="add" onclick="addToCart('Butter Chicken', 14.90)">+</button></div>
+    <div class="product"><div><h3>Chicken Tikka Masala</h3><p>Gegrilltes Hühnerfleisch in Masalasauce.</p><div class="price">14,90 €</div></div><button class="add" onclick="addToCart('Chicken Tikka Masala', 14.90)">+</button></div>
+    <div class="product"><div><h3>Mango Chicken</h3><p>Hühnerfleisch mit frischer Mango in Mango-Safran-Cashewnusssauce.</p><div class="price">14,90 €</div></div><button class="add" onclick="addToCart('Mango Chicken', 14.90)">+</button></div>
+    <div class="product"><div><h3>Chicken Palak</h3><p>Hühnerfleisch in Spinat.</p><div class="price">14,90 €</div></div><button class="add" onclick="addToCart('Chicken Palak', 14.90)">+</button></div>
+    <div class="product"><div><h3>Bhindi Chicken</h3><p>Bhindi Chicken.</p><div class="price">14,90 €</div></div><button class="add" onclick="addToCart('Bhindi Chicken', 14.90)">+</button></div>
+    <div class="product"><div><h3>Chicken Spinat</h3><p>Mit Gemüse-Curry-Sauce.</p><div class="price">14,90 €</div></div><button class="add" onclick="addToCart('Chicken Spinat', 14.90)">+</button></div>
+    <div class="product"><div><h3>Hühnerfleisch Erdnüssen</h3><p>Hühnerfleisch mit Erdnusssauce.</p><div class="price">14,90 €</div></div><button class="add" onclick="addToCart('Hühnerfleisch Erdnüssen', 14.90)">+</button></div>
+    <div class="product"><div><h3>Chicken Suan von Art</h3><p>Mit Gemüse, Knoblauch und Sambal-Soße.</p><div class="price">14,90 €</div></div><button class="add" onclick="addToCart('Chicken Suan von Art', 14.90)">+</button></div>
+    <div class="product"><div><h3>Chicken Süß-Sauer</h3><p>Mit Ananas und Gemüse.</p><div class="price">14,90 €</div></div><button class="add" onclick="addToCart('Chicken Süß-Sauer', 14.90)">+</button></div>
+ 
+    <!-- FISCH -->
+    <h2 id="fisch">🐟 Fisch-Spezialitäten</h2>
+    <p class="category-note">Alle Fisch-Spezialitäten werden mit Basmatireis serviert.</p>
+    <div class="product"><div><h3>Fisch Chili</h3><p>Fischfilet mit Paprika.</p><div class="price">15,90 €</div></div><button class="add" onclick="addToCart('Fisch Chili', 15.90)">+</button></div>
+    <div class="product"><div><h3>Fisch Jalfrezim (scharf)</h3><p>Gebratenes Fischfilet mit Paprika und Zwiebeln.</p><div class="price">15,90 €</div></div><button class="add" onclick="addToCart('Fisch Jalfrezim', 15.90)">+</button></div>
+    <div class="product"><div><h3>Fisch Mango</h3><p>Fischfilet mit frischer Mango in Mango-Safran-Cashewnusssauce.</p><div class="price">15,90 €</div></div><button class="add" onclick="addToCart('Fisch Mango', 15.90)">+</button></div>
+    <div class="product"><div><h3>Bengali Shrimps Curry</h3><p>Krabben in Currysauce.</p><div class="price">15,90 €</div></div><button class="add" onclick="addToCart('Bengali Shrimps Curry', 15.90)">+</button></div>
+    <div class="product"><div><h3>Jheenga Khumb Wala</h3><p>Riesengarnelen mit Champignons, Knoblauch und Ingwer in Mandelsauce.</p><div class="price">19,90 €</div></div><button class="add" onclick="addToCart('Jheenga Khumb Wala', 19.90)">+</button></div>
+    <div class="product"><div><h3>Jheenga Jalfrezi (scharf)</h3><p>Riesengarnelen mit Paprika und Zwiebeln.</p><div class="price">19,90 €</div></div><button class="add" onclick="addToCart('Jheenga Jalfrezi', 19.90)">+</button></div>
+    <div class="product"><div><h3>Jheenga Chili</h3><p>Riesengarnelen in süß-saurer Chilisauce nach Rajastan-Art.</p><div class="price">19,90 €</div></div><button class="add" onclick="addToCart('Jheenga Chili', 19.90)">+</button></div>
+    <div class="product"><div><h3>Fisch Badam Pasanda</h3><p>Fischfilet in Mandel-Cashewnusssauce.</p><div class="price">15,90 €</div></div><button class="add" onclick="addToCart('Fisch Badam Pasanda', 15.90)">+</button></div>
+ 
+    <!-- TOFU & SOJA -->
+    <h2 id="tofu">🌿 Tofu und Sojaspezialitäten</h2>
+    <div class="product"><div><h3>Tofu Curry (vegan)</h3><p>Tofu in Currysauce.</p><div class="price">12,90 €</div></div><button class="add" onclick="addToCart('Tofu Curry', 12.90)">+</button></div>
+    <div class="product"><div><h3>Tofu Masala (vegan)</h3><p>Tofu in Masalasauce.</p><div class="price">12,90 €</div></div><button class="add" onclick="addToCart('Tofu Masala', 12.90)">+</button></div>
+    <div class="product"><div><h3>Tofu Chili (vegan)</h3><p>Tofu in süß-saurer Chilisauce.</p><div class="price">12,90 €</div></div><button class="add" onclick="addToCart('Tofu Chili', 12.90)">+</button></div>
+    <div class="product"><div><h3>Tofu Jalfrezi (vegan)</h3><p>Tofu mit Zwiebeln und Paprika.</p><div class="price">12,90 €</div></div><button class="add" onclick="addToCart('Tofu Jalfrezi', 12.90)">+</button></div>
+    <div class="product"><div><h3>Tofu Erdnuss (vegan)</h3><p>Tofu in Erdnusssauce.</p><div class="price">12,90 €</div></div><button class="add" onclick="addToCart('Tofu Erdnuss', 12.90)">+</button></div>
+    <div class="product"><div><h3>Tofu Thai Curry (vegan)</h3><p>Tofu mit rotem Curry und Kokosmilch.</p><div class="price">12,90 €</div></div><button class="add" onclick="addToCart('Tofu Thai Curry', 12.90)">+</button></div>
+    <div class="product"><div><h3>Soya Chaap Masala</h3><p>Soja-Chaap in Masalasauce.</p><div class="price">13,90 €</div></div><button class="add" onclick="addToCart('Soya Chaap Masala', 13.90)">+</button></div>
+    <div class="product"><div><h3>Soya Chaap Curry (vegan)</h3><p>Soja-Chaap in Currysauce.</p><div class="price">13,90 €</div></div><button class="add" onclick="addToCart('Soya Chaap Curry', 13.90)">+</button></div>
+    <div class="product"><div><h3>Makhani Soya Chaap (vegetarisch)</h3><p>Soja-Chaap mit Cashewnüssen in Butter-Tomatensauce.</p><div class="price">13,90 €</div></div><button class="add" onclick="addToCart('Makhani Soya Chaap', 13.90)">+</button></div>
+    <div class="product"><div><h3>Tofu Vindaloo</h3><p>Tofu mit Kartoffeln in Vindaloosauce.</p><div class="price">13,50 €</div></div><button class="add" onclick="addToCart('Tofu Vindaloo', 13.50)">+</button></div>
+ 
+    <!-- TANDOORI -->
+    <h2 id="tandoori">🔥 Tandoori Chicken und Kebab</h2>
+    <p class="category-note">Alle Gerichte werden mit Pommes frites und gemischtem Salat serviert.</p>
+    <div class="product"><div><h3>Tandoori Shahi Kalmi Kabab</h3><p>Shahi Kabab Hühnerfleisch.</p><div class="price">15,50 €</div></div><button class="add" onclick="addToCart('Tandoori Shahi Kalmi Kabab', 15.50)">+</button></div>
+    <div class="product"><div><h3>Chicken Tikka Tandoori</h3><p>Chicken Tikka Tandoori.</p><div class="price">15,50 €</div></div><button class="add" onclick="addToCart('Chicken Tikka Tandoori', 15.50)">+</button></div>
+    <div class="product"><div><h3>Minze Malai Kebab</h3><p>Haryali Malai Kebab.</p><div class="price">15,50 €</div></div><button class="add" onclick="addToCart('Minze Malai Kebab', 15.50)">+</button></div>
+ 
+    <!-- VEGETARISCHE SPEZIALITÄTEN -->
+    <h2 id="vegetarisch">🥦 Vegetarische Spezialitäten</h2>
+    <div class="product"><div><h3>Bombay Alu (vegan, scharf)</h3><p>Kartoffeln in Zitronengrassauce.</p><div class="price">12,90 €</div></div><button class="add" onclick="addToCart('Bombay Alu', 12.90)">+</button></div>
+    <div class="product"><div><h3>Alu Ghobi (vegan)</h3><p>Blumenkohl mit Kartoffeln nach indischer Art.</p><div class="price">12,90 €</div></div><button class="add" onclick="addToCart('Alu Ghobi', 12.90)">+</button></div>
+    <div class="product"><div><h3>Shahi Paneer</h3><p>Hausgemachter Käse in Tomaten-Sahnesauce.</p><div class="price">13,90 €</div></div><button class="add" onclick="addToCart('Shahi Paneer', 13.90)">+</button></div>
+    <div class="product"><div><h3>Palak Paneer</h3><p>Hausgemachter Käse in Spinat.</p><div class="price">13,90 €</div></div><button class="add" onclick="addToCart('Palak Paneer', 13.90)">+</button></div>
+    <div class="product"><div><h3>Baingan Ka Barta (vegan, pikant)</h3><p>Auberginen püriert mit Zwiebeln, Tomaten und Ingwer.</p><div class="price">12,90 €</div></div><button class="add" onclick="addToCart('Baingan Ka Barta', 12.90)">+</button></div>
+    <div class="product"><div><h3>Mixed Vegetables</h3><p>Frisches Gemüse in Tomaten-Sahnesauce.</p><div class="price">12,90 €</div></div><button class="add" onclick="addToCart('Mixed Vegetables', 12.90)">+</button></div>
+    <div class="product"><div><h3>Vegetable Mango</h3><p>Frisches Gemüse und Käse in Mango-Cashewsauce.</p><div class="price">12,90 €</div></div><button class="add" onclick="addToCart('Vegetable Mango', 12.90)">+</button></div>
+    <div class="product"><div><h3>Alu Vindaloo (vegan, scharf)</h3><p>Kartoffeln in scharfer Vindaloosauce.</p><div class="price">12,90 €</div></div><button class="add" onclick="addToCart('Alu Vindaloo', 12.90)">+</button></div>
+    <div class="product"><div><h3>Gemüse mit Erdnusssauce</h3><p>Frisches Gemüse mit Erdnusssauce.</p><div class="price">12,90 €</div></div><button class="add" onclick="addToCart('Gemüse mit Erdnusssauce', 12.90)">+</button></div>
+ 
+    <!-- BIRYANI -->
+    <h2 id="biryani">🍚 Biryani</h2>
+    <p class="category-note">Alle Biryani-Spezialitäten werden mit Raita serviert.</p>
+    <div class="product"><div><h3>Mutton Biryani</h3><p>Mit Lammfleisch, Mandeln und Rosinen.</p><div class="price">15,90 €</div></div><button class="add" onclick="addToCart('Mutton Biryani', 15.90)">+</button></div>
+    <div class="product"><div><h3>Chicken Biryani</h3><p>Mit Hühnerfleisch, Mandeln und Rosinen.</p><div class="price">14,90 €</div></div><button class="add" onclick="addToCart('Chicken Biryani', 14.90)">+</button></div>
+    <div class="product"><div><h3>Vegetable Biryani</h3><p>Vegetarisches Biryani.</p><div class="price">13,90 €</div></div><button class="add" onclick="addToCart('Vegetable Biryani', 13.90)">+</button></div>
+ 
+    <!-- ASIATISCHE NUDELN -->
+    <h2 id="nudeln">🍜 Asiatische Nudel-Gerichte</h2>
+    <div class="product"><div><h3>Fried Egg Noodles mit Gemüse</h3><p>Mit Gemüse.</p><div class="price">10,00 €</div></div><button class="add" onclick="addToCart('Fried Egg Noodles Gemüse', 10.00)">+</button></div>
+    <div class="product"><div><h3>Fried Egg Noodles mit Hühnerfleisch</h3><p>Mit Hühnerfleisch.</p><div class="price">10,90 €</div></div><button class="add" onclick="addToCart('Fried Egg Noodles Chicken', 10.90)">+</button></div>
+    <div class="product"><div><h3>Fried Egg Noodles Mix</h3><p>Mit Gemüse, Hummerkrabben und Hühnerfleisch.</p><div class="price">11,90 €</div></div><button class="add" onclick="addToCart('Fried Egg Noodles Mix', 11.90)">+</button></div>
+ 
+    <!-- REIS -->
+    <h2 id="reis">🍚 Asiatische Reis-Gerichte</h2>
+    <div class="product"><div><h3>Fried Egg Reis</h3><p>Mit Hühnerfleisch.</p><div class="price">10,90 €</div></div><button class="add" onclick="addToCart('Fried Egg Reis', 10.90)">+</button></div>
+    <div class="product"><div><h3>Curryreis</h3><p>Mit Hummerkrabben, Hühnerfleisch und Gemüse.</p><div class="price">11,90 €</div></div><button class="add" onclick="addToCart('Curryreis', 11.90)">+</button></div>
+ 
+    <!-- TANDOORI BROT -->
+    <h2 id="brot">🫓 Tandoori-Brot</h2>
+    <div class="product"><div><h3>Naan (vegan)</h3><p>Ovales Brot aus Hefeteig.</p><div class="price">3,50 €</div></div><button class="add" onclick="addToCart('Naan', 3.50)">+</button></div>
+    <div class="product"><div><h3>Butter Naan</h3><p>Butter Naan.</p><div class="price">3,50 €</div></div><button class="add" onclick="addToCart('Butter Naan', 3.50)">+</button></div>
+    <div class="product"><div><h3>Knoblauch-Naan</h3><p>Hefeteigbrot mit Knoblauch.</p><div class="price">3,90 €</div></div><button class="add" onclick="addToCart('Knoblauch-Naan', 3.90)">+</button></div>
+    <div class="product"><div><h3>Papadam (vegan)</h3><p>Linsenteigwaffeln mit Minzsauce, Mangosauce und Picklessauce.</p><div class="price">4,50 €</div></div><button class="add" onclick="addToCart('Papadam', 4.50)">+</button></div>
+    <div class="product"><div><h3>Bella Chili Naan</h3><p>Brot mit Chili (scharf).</p><div class="price">3,50 €</div></div><button class="add" onclick="addToCart('Bella Chili Naan', 3.50)">+</button></div>
+ 
+    <!-- DESSERTS -->
+    <h2 id="desserts">🍮 Hausgemachte Desserts</h2>
+    <div class="product"><div><h3>Hausgemachte Mangocreme</h3><p>Mit Vanilleeis.</p><div class="price">5,90 €</div></div><button class="add" onclick="addToCart('Hausgemachte Mangocreme', 5.90)">+</button></div>
+    <div class="product"><div><h3>Hausgemachtes Gulab Jamun</h3><p>Bällchen aus Milch und Quark in Honig gebacken.</p><div class="price">4,50 €</div></div><button class="add" onclick="addToCart('Hausgemachtes Gulab Jamun', 4.50)">+</button></div>
+    <div class="product"><div><h3>Hausgemachter Plain Dahi</h3><p>Joghurt.</p><div class="price">3,90 €</div></div><button class="add" onclick="addToCart('Plain Dahi', 3.90)">+</button></div>
+    <div class="product"><div><h3>Hausgemachter Kheere Ka Raita</h3><p>Raita mit Gurken.</p><div class="price">4,50 €</div></div><button class="add" onclick="addToCart('Kheere Ka Raita', 4.50)">+</button></div>
+    <div class="product"><div><h3>Hausgemachter Alu Ka Raita</h3><p>Joghurt mit Kartoffeln.</p><div class="price">4,50 €</div></div><button class="add" onclick="addToCart('Alu Ka Raita', 4.50)">+</button></div>
+ 
+    <!-- ALKOHOLFREIE GETRÄNKE -->
+    <h2 id="getraenke">🥤 Alkoholfreie Getränke</h2>
+    <div class="product"><div><h3>Coca-Cola 1,0l</h3><p>Erfrischungsgetränk, gekühlt geliefert.</p><div class="price">3,50 €</div></div><button class="add" onclick="addToCart('Coca-Cola 1,0l', 3.50)">+</button></div>
+    <div class="product"><div><h3>Rauch Happy Day Apfelsaft 1,0l</h3><p>zzgl. Pfand (0,15 €).</p><div class="price">3,75 €</div></div><button class="add" onclick="addToCart('Apfelsaft 1,0l', 3.75)">+</button></div>
+    <div class="product"><div><h3>Rauch Happy Day Lychee Juice 1,0l</h3><p>zzgl. Pfand (0,15 €).</p><div class="price">3,75 €</div></div><button class="add" onclick="addToCart('Lychee Juice 1,0l', 3.75)">+</button></div>
+    <div class="product"><div><h3>Rauch Happy Day Mangonektar 1,0l</h3><p>zzgl. Pfand (0,15 €).</p><div class="price">3,75 €</div></div><button class="add" onclick="addToCart('Mangonektar 1,0l', 3.75)">+</button></div>
+    <div class="product"><div><h3>Rauch Happy Day Maracujanektar 1,0l</h3><p>zzgl. Pfand (0,15 €).</p><div class="price">3,90 €</div></div><button class="add" onclick="addToCart('Maracujanektar 1,0l', 3.90)">+</button></div>
+    <div class="product"><div><h3>Rauch Happy Day Orangensaft 1,0l</h3><p>zzgl. Pfand (0,15 €).</p><div class="price">3,90 €</div></div><button class="add" onclick="addToCart('Orangensaft 1,0l', 3.90)">+</button></div>
+    <div class="product"><div><h3>Alkohofreies Franziskaner 0,5l</h3><p>zzgl. Pfand (0,08 €).</p><div class="price">2,92 €</div></div><button class="add" onclick="addToCart('Franziskaner alkoholfrei', 2.92)">+</button></div>
+    <div class="product"><div><h3>Lassi Süß 1,0l</h3><p>zzgl. Pfand (0,15 €).</p><div class="price">7,35 €</div></div><button class="add" onclick="addToCart('Lassi Süß', 7.35)">+</button></div>
+    <div class="product"><div><h3>Lassi Salzig 1,0l</h3><p>zzgl. Pfand (0,15 €).</p><div class="price">7,35 €</div></div><button class="add" onclick="addToCart('Lassi Salzig', 7.35)">+</button></div>
+    <div class="product"><div><h3>Mango Lassi 1,0l</h3><p>zzgl. Pfand (0,15 €).</p><div class="price">7,75 €</div></div><button class="add" onclick="addToCart('Mango Lassi', 7.75)">+</button></div>
+ 
+    <!-- ALKOHOLISCHE GETRÄNKE -->
+    <h2 id="alkohol">🍷 Alkoholische Getränke</h2>
+    <div class="product"><div><h3>Pinot Grigio 0,7l 🔞</h3><p>Weißwein, 12,5% vol.</p><div class="price">9,90 €</div></div><button class="add" onclick="addToCart('Pinot Grigio 0,7l', 9.90)">+</button></div>
+    <div class="product"><div><h3>Chardonnay 0,7l 🔞</h3><p>Weißwein, 13% vol.</p><div class="price">9,90 €</div></div><button class="add" onclick="addToCart('Chardonnay 0,7l', 9.90)">+</button></div>
+    <div class="product"><div><h3>Chianti 0,7l 🔞</h3><p>Rotwein, 13% vol.</p><div class="price">9,90 €</div></div><button class="add" onclick="addToCart('Chianti 0,7l', 9.90)">+</button></div>
+    <div class="product"><div><h3>Merlot 0,7l 🔞</h3><p>Rotwein, 13% vol.</p><div class="price">9,90 €</div></div><button class="add" onclick="addToCart('Merlot 0,7l', 9.90)">+</button></div>
+    <div class="product"><div><h3>Lambrusco 0,7l 🔞</h3><p>Rotwein, 12% vol.</p><div class="price">9,90 €</div></div><button class="add" onclick="addToCart('Lambrusco 0,7l', 9.90)">+</button></div>
+    <div class="product"><div><h3>Augustiner Helles 0,5l 🔞</h3><p>zzgl. Pfand (0,08 €), 5,2% vol.</p><div class="price">2,92 €</div></div><button class="add" onclick="addToCart('Augustiner Helles', 2.92)">+</button></div>
+    <div class="product"><div><h3>Franziskaner Weißbier 0,5l 🔞</h3><p>zzgl. Pfand (0,08 €), 5% vol.</p><div class="price">2,92 €</div></div><button class="add" onclick="addToCart('Franziskaner Weißbier', 2.92)">+</button></div>
+ 
   </section>
-
+ 
   <aside class="cart">
-
     <div class="tabs">
-
-      <button class="active">Lieferung</button>
-
-      <button>Abholung</button>
-
+      <button class="active" onclick="setTab(this)">Lieferung</button>
+      <button onclick="setTab(this)">Abholung</button>
     </div>
-
     <label>Postleitzahl</label>
-
     <input type="text" placeholder="Postleitzahl eingeben">
-
-    <label>Wähle ein Datum</label>
-
+    <label>Wähle eine Zeit</label>
     <select>
-
       <option>Wähle eine Zeit</option>
-
       <option>Heute 17:00</option>
-
       <option>Heute 17:30</option>
-
       <option>Heute 18:00</option>
-
       <option>Heute 18:30</option>
-
+      <option>Heute 19:00</option>
+      <option>Heute 19:30</option>
+      <option>Heute 20:00</option>
     </select>
-
     <h3>Deine Bestellung</h3>
-
     <div id="cartItems">Dein Warenkorb ist leer</div>
-
-    <button class="checkout">Artikel hinzufügen</button>
-
+    <button class="checkout" onclick="checkout()">Zur Kasse</button>
   </aside>
-
 </main>
-
+ 
 <section class="info" id="info">
-
   <h2>Restaurant Info</h2>
-
-  <p><strong>Bella Pizza</strong> bietet frische Pizza, Pasta, Salate und Getränke zur Lieferung oder Abholung an.</p>
-
-  <p><strong>Adresse:</strong> Rossinistraße 15, 85598 Vaterstetten</p>
-
-  <p><strong>Öffnet für Lieferung:</strong> 17:00 Uhr</p>
-
-  <p><strong>Lieferzeit:</strong> ca. 40 Minuten</p>
-
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:30px;flex-wrap:wrap">
+    <!-- Left: Details -->
+    <div>
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:18px">
+        <div style="font-size:38px">🍕</div>
+        <div>
+          <div style="font-size:22px;font-weight:bold;color:#c62828">Bella Pizza</div>
+          <div style="color:#888;font-size:14px">Italianisch · Indisch · Asiatisch</div>
+          <div style="color:#f59e0b;font-size:16px;margin-top:2px">★★★★☆ <span style="color:#888;font-size:13px">(4.2 · 128 Bewertungen)</span></div>
+        </div>
+      </div>
+ 
+      <div style="background:#f9f6f2;border-radius:10px;padding:18px;margin-bottom:16px">
+        <div style="font-weight:bold;margin-bottom:10px;font-size:15px">📍 Adresse & Kontakt</div>
+        <div style="color:#555;line-height:2;font-size:14px">
+          <div>📫 Rossinistraße 15, 85598 Vaterstetten</div>
+          <div>📞 0800 202 07 702</div>
+          <div>✉️ <a href="mailto:info@bellapizza.de" style="color:#c62828;text-decoration:none">info@bellapizza.de</a></div>
+        </div>
+      </div>
+ 
+      <div style="background:#f9f6f2;border-radius:10px;padding:18px;margin-bottom:16px">
+        <div style="font-weight:bold;margin-bottom:10px;font-size:15px">🚴 Lieferung & Abholung</div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap">
+          <div style="background:white;border-radius:8px;padding:10px 16px;text-align:center;flex:1;min-width:100px;box-shadow:0 1px 4px rgba(0,0,0,0.08)">
+            <div style="font-size:20px">🛵</div>
+            <div style="font-weight:bold;font-size:13px">Lieferzeit</div>
+            <div style="color:#c62828;font-weight:bold">~40 min</div>
+          </div>
+          <div style="background:white;border-radius:8px;padding:10px 16px;text-align:center;flex:1;min-width:100px;box-shadow:0 1px 4px rgba(0,0,0,0.08)">
+            <div style="font-size:20px">💶</div>
+            <div style="font-weight:bold;font-size:13px">Mindestbestellung</div>
+            <div style="color:#c62828;font-weight:bold">10,00 €</div>
+          </div>
+          <div style="background:white;border-radius:8px;padding:10px 16px;text-align:center;flex:1;min-width:100px;box-shadow:0 1px 4px rgba(0,0,0,0.08)">
+            <div style="font-size:20px">🆓</div>
+            <div style="font-weight:bold;font-size:13px">Lieferkosten</div>
+            <div style="color:#22c55e;font-weight:bold">Kostenlos</div>
+          </div>
+        </div>
+      </div>
+ 
+      <div style="background:#f9f6f2;border-radius:10px;padding:18px">
+        <div style="font-weight:bold;margin-bottom:10px;font-size:15px">💳 Zahlungsmethoden</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <span style="background:white;padding:6px 12px;border-radius:6px;font-size:13px;box-shadow:0 1px 3px rgba(0,0,0,0.1)">💵 Bar</span>
+          <span style="background:white;padding:6px 12px;border-radius:6px;font-size:13px;box-shadow:0 1px 3px rgba(0,0,0,0.1)">💳 EC-Karte</span>
+          <span style="background:white;padding:6px 12px;border-radius:6px;font-size:13px;box-shadow:0 1px 3px rgba(0,0,0,0.1)">📱 PayPal</span>
+          <span style="background:white;padding:6px 12px;border-radius:6px;font-size:13px;box-shadow:0 1px 3px rgba(0,0,0,0.1)">🍎 Apple Pay</span>
+        </div>
+      </div>
+    </div>
+ 
+    <!-- Right: Öffnungszeiten + Karte -->
+    <div>
+      <div style="background:#f9f6f2;border-radius:10px;padding:18px;margin-bottom:16px">
+        <div style="font-weight:bold;margin-bottom:12px;font-size:15px">🕐 Öffnungszeiten</div>
+        <table style="width:100%;border-collapse:collapse;font-size:14px">
+          <tr style="border-bottom:1px solid #eee"><td style="padding:7px 0;color:#555">Mo – Fr</td><td style="text-align:right;font-weight:bold">17:00 – 22:30</td></tr>
+          <tr style="border-bottom:1px solid #eee"><td style="padding:7px 0;color:#555">Samstag</td><td style="text-align:right;font-weight:bold">16:00 – 23:00</td></tr>
+          <tr style="border-bottom:1px solid #eee"><td style="padding:7px 0;color:#555">Sonntag</td><td style="text-align:right;font-weight:bold">16:00 – 22:30</td></tr>
+          <tr><td style="padding:7px 0;color:#555">Feiertage</td><td style="text-align:right;font-weight:bold">16:00 – 22:00</td></tr>
+        </table>
+        <div id="openStatus" style="margin-top:12px;padding:8px 14px;border-radius:8px;font-size:13px;font-weight:bold;text-align:center"></div>
+      </div>
+ 
+      <!-- Google Maps embed -->
+      <div style="border-radius:10px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,0.1)">
+        <iframe
+          src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2664.0!2d11.73!3d48.09!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zUm9zc2luaXN0cmHDn2UgMTUsIDg1NTk4IFZhdGVyc3RldHRlbg!5e0!3m2!1sde!2sde!4v1234567890"
+          width="100%" height="180" style="border:0;display:block" allowfullscreen="" loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"></iframe>
+        <div style="background:white;padding:10px 14px;font-size:13px;color:#555;display:flex;justify-content:space-between;align-items:center">
+          <span>📍 Rossinistraße 15, 85598 Vaterstetten</span>
+          <a href="https://maps.google.com/?q=Rossinistra%C3%9Fe+15,+85598+Vaterstetten" target="_blank" style="color:#c62828;text-decoration:none;font-weight:bold;font-size:12px">Route ↗</a>
+        </div>
+      </div>
+    </div>
+  </div>
 </section>
-
-<footer>
-
-  © 2026 Bella Pizza · Frisch gebacken und schnell geliefert
-
-</footer>
-
+ 
+<footer>© 2026 Bella Pizza · Frisch gebacken und schnell geliefert</footer>
+ 
 <script>
-
   let cart = [];
-
   let total = 0;
-
+ 
   function addToCart(name, price) {
-
-    cart.push({ name: name, price: price });
-
-    total += price;
-
-    let cartBox = document.getElementById("cartItems");
-
-    cartBox.innerHTML = cart.map(item =>
-
-      `<p>${item.name} – ${item.price.toFixed(2).replace(".", ",")} €</p>`
-
-    ).join("");
-
-    cartBox.innerHTML += `
-
-      <hr>
-
-      <strong>Gesamt: ${total.toFixed(2).replace(".", ",")} €</strong>
-
-    `;
-
+    const existing = cart.find(i => i.name === name);
+    if (existing) {
+      existing.qty++;
+    } else {
+      cart.push({ name, price, qty: 1 });
+    }
+    total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+    renderCart();
   }
-
+ 
+  function removeFromCart(name) {
+    const idx = cart.findIndex(i => i.name === name);
+    if (idx > -1) {
+      cart[idx].qty--;
+      if (cart[idx].qty === 0) cart.splice(idx, 1);
+    }
+    total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+    renderCart();
+  }
+ 
+  function renderCart() {
+    const box = document.getElementById("cartItems");
+    if (cart.length === 0) {
+      box.innerHTML = '<span style="color:#aaa">Dein Warenkorb ist leer</span>';
+      document.querySelector('.checkout').textContent = 'Zur Kasse';
+      return;
+    }
+    box.innerHTML = cart.map(item =>
+      `<p style="display:flex;justify-content:space-between;align-items:center;margin:6px 0">
+        <span>${item.qty}x ${item.name}</span>
+        <span style="display:flex;align-items:center;gap:8px">
+          <span style="color:#c62828;font-weight:bold">${(item.price * item.qty).toFixed(2).replace(".", ",")} €</span>
+          <button onclick="removeFromCart('${item.name}')" style="background:#eee;border:none;border-radius:50%;width:22px;height:22px;cursor:pointer;font-size:14px">−</button>
+        </span>
+      </p>`
+    ).join("") +
+    `<hr><strong>Gesamt: ${total.toFixed(2).replace(".", ",")} €</strong>`;
+    document.querySelector('.checkout').textContent = `Bestellen (${total.toFixed(2).replace(".", ",")} €)`;
+  }
+ 
+  function setTab(btn) {
+    document.querySelectorAll('.tabs button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+ 
+  function checkout() {
+    if (cart.length === 0) { alert('Bitte füge zuerst Artikel hinzu!'); return; }
+    alert(`Bestellung über ${total.toFixed(2).replace(".", ",")} € wurde aufgegeben! Danke! 🍕`);
+    cart = []; total = 0; renderCart();
+  }
+ 
+  function filterMenu() {
+    const q = document.getElementById('searchInput').value.toLowerCase().trim();
+    const resultsBox = document.getElementById('searchResults');
+ 
+    if (!q) {
+      resultsBox.style.display = 'none';
+      document.querySelectorAll('.product').forEach(p => p.style.display = 'flex');
+      document.querySelectorAll('h2, .category-note').forEach(e => e.style.display = '');
+      return;
+    }
+ 
+    document.querySelectorAll('h2, .category-note').forEach(e => e.style.display = 'none');
+    const matches = [];
+    document.querySelectorAll('.product').forEach(p => {
+      const text = p.innerText.toLowerCase();
+      if (text.includes(q)) { p.style.display = 'flex'; matches.push(p); }
+      else p.style.display = 'none';
+    });
+ 
+    if (matches.length > 0) {
+      resultsBox.innerHTML = `<div style="padding:8px 14px;font-size:12px;color:#aaa;border-bottom:1px solid #eee">${matches.length} Ergebnis(se) – Klicken zum Hinzufügen</div>` +
+        matches.map(p => {
+          const name = p.querySelector('h3').innerText;
+          const desc = p.querySelector('p') ? p.querySelector('p').innerText : '';
+          const priceRaw = p.querySelector('.price').innerText.replace('ab ','').replace(' €','').replace(',','.');
+          const price = parseFloat(priceRaw);
+          return `<div class="search-result-item" onclick="addToCart('${name.replace(/'/g,"\\'")}', ${price}); document.getElementById('searchResults').style.display='none';">
+            <div><div style="font-weight:bold;font-size:14px">${name}</div><div style="color:#aaa;font-size:12px">${desc.substring(0,50)}${desc.length>50?'…':''}</div></div>
+            <div style="display:flex;align-items:center;gap:8px">
+              <span style="color:#c62828;font-weight:bold;white-space:nowrap">${p.querySelector('.price').innerText}</span>
+              <span style="background:#c62828;color:white;border-radius:6px;padding:3px 10px;font-size:18px;font-weight:bold">+</span>
+            </div>
+          </div>`;
+        }).join('');
+      resultsBox.style.display = 'block';
+    } else {
+      resultsBox.innerHTML = '<div style="padding:14px;color:#aaa;text-align:center">Keine Ergebnisse gefunden 😔</div>';
+      resultsBox.style.display = 'block';
+    }
+  }
+ 
+  document.addEventListener('click', function(e) {
+    if (!e.target.closest('.search')) {
+      document.getElementById('searchResults').style.display = 'none';
+      if (!document.getElementById('searchInput').value) {
+        document.querySelectorAll('.product').forEach(p => p.style.display = 'flex');
+        document.querySelectorAll('h2, .category-note').forEach(e => e.style.display = '');
+      }
+    }
+  });
+ 
+  // Open status
+  (function() {
+    const el = document.getElementById('openStatus');
+    if (!el) return;
+    const now = new Date();
+    const day = now.getDay(); // 0=Sun,1=Mon...6=Sat
+    const h = now.getHours() + now.getMinutes()/60;
+    let open = false;
+    if (day >= 1 && day <= 5) open = h >= 17 && h < 22.5;
+    else if (day === 6) open = h >= 16 && h < 23;
+    else open = h >= 16 && h < 22.5;
+    el.textContent = open ? '🟢 Jetzt geöffnet' : '🔴 Aktuell geschlossen';
+    el.style.background = open ? '#dcfce7' : '#fee2e2';
+    el.style.color = open ? '#166534' : '#991b1b';
+  })();
 </script>
-
 </body>
-
 </html>
+ 
