@@ -760,7 +760,9 @@
     if (cart.length === 0) {
       box.innerHTML = '<span style="color:#aaa;font-size:14px">Dein Warenkorb ist leer</span>';
       document.getElementById('customerForm').style.display = 'none';
-      updateBtn(); return;
+      updateBtn();
+      updateFloatBtn();
+      return;
     }
     box.innerHTML = cart.map(item =>
       `<div style="display:flex;justify-content:space-between;align-items:center;margin:5px 0;font-size:13px">
@@ -776,6 +778,7 @@
       <span>Gesamt</span><span style="color:#c62828">${total.toFixed(2).replace('.',',')} €</span></div>`;
     document.getElementById('customerForm').style.display = 'block';
     updateBtn();
+    updateFloatBtn();
   }
  
   function updateBtn() {
@@ -1027,28 +1030,21 @@ GESAMT: ${total.toFixed(2).replace('.', ',')} €`;
     document.querySelector('.cart').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
  
-  // Update floating button whenever cart changes
-  const _origRenderCart = renderCart;
-  renderCart = function() {
-    _origRenderCart();
-    updateFloatBtn();
-  };
- 
   function updateFloatBtn() {
-    const btn    = document.getElementById('floatCartBtn');
-    const badge  = document.getElementById('floatCartBadge');
-    const label  = document.getElementById('floatCartLabel');
-    const count  = cart.reduce((s, i) => s + i.qty, 0);
- 
+    const btn   = document.getElementById('floatCartBtn');
+    const badge = document.getElementById('floatCartBadge');
+    const label = document.getElementById('floatCartLabel');
+    if (!btn) return;
+    const count = cart.reduce((s, i) => s + i.qty, 0);
     if (count > 0) {
-      badge.textContent  = count;
-      badge.style.display = 'inline-block';
-      label.textContent  = `${total.toFixed(2).replace('.', ',')} €`;
-      btn.style.display  = 'flex';
+      badge.textContent    = count;
+      badge.style.display  = 'inline-block';
+      label.textContent    = total.toFixed(2).replace('.', ',') + ' €';
+      btn.style.display    = 'flex';
     } else {
-      btn.style.display  = 'none';
+      btn.style.display    = 'none';
     }
   }
 </script>
 </body>
-</html>
+</html
