@@ -10,6 +10,7 @@
       font-family: Arial, sans-serif;
       background: #f7f3ee;
       color: #333;
+      overflow-x: hidden;
     }
     header {
       background: white;
@@ -132,10 +133,13 @@
       background: white;
       box-shadow: 0 2px 8px rgba(0,0,0,0.08);
       overflow-x: auto;
+      overflow-y: hidden;
       white-space: nowrap;
       padding: 10px 12px;
       gap: 8px;
       scrollbar-width: none;
+      max-width: 100vw;
+      box-sizing: border-box;
     }
     #mobileCatBar::-webkit-scrollbar { display: none; }
     #mobileCatBar a {
@@ -180,6 +184,19 @@
       .sidebar { display: none; }
       .cart { position: static; }
       #mobileCatBar { display: flex; }
+ 
+      /* Verhindert horizontales Verschieben */
+      html, body { max-width: 100%; overflow-x: hidden; }
+      .hero { width: 92%; box-sizing: border-box; }
+      .info { width: 92%; box-sizing: border-box; }
+      .container { width: 92%; box-sizing: border-box; }
+ 
+      /* Restaurant Info auf Mobile einspaltig */
+      .info > div { grid-template-columns: 1fr !important; }
+ 
+      /* Floating Buttons kleiner auf Mobile */
+      #floatCartBtn { bottom: 16px; right: 16px; padding: 12px 16px; font-size: 14px; }
+      #backToTop    { bottom: 80px; right: 16px; width: 40px; height: 40px; font-size: 18px; }
     }
   </style>
 </head>
