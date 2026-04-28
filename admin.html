@@ -3,279 +3,700 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Bella Pizza – Admin</title>
+  <title>Bella Pizza · Kasse</title>
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; background: #f7f3ee; color: #333; }
+    :root {
+      --pizza-red: #c62828;
+      --pizza-red-dark: #8b1a1a;
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-light: #334155;
+      --text: #e2e8f0;
+      --text-dim: #94a3b8;
+      --border: #334155;
+      --accent: #f59e0b;
+      --green: #22c55e;
+      --blue: #3b82f6;
+      --purple: #8b5cf6;
+      --cyan: #06b6d4;
+    }
+    body {
+      margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+      background: var(--bg); color: var(--text);
+      min-height: 100vh;
+    }
  
-    /* LOGIN */
+    /* ════════════════════════════════════════════════════
+       LOGIN
+    ════════════════════════════════════════════════════ */
     .login-screen {
       min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px;
-      background: linear-gradient(135deg, #c62828 0%, #ff6b6b 100%);
+      background:
+        radial-gradient(circle at 20% 30%, rgba(198, 40, 40, 0.3), transparent 50%),
+        radial-gradient(circle at 80% 70%, rgba(245, 158, 11, 0.2), transparent 50%),
+        var(--bg);
     }
     .login-box {
-      background: white; padding: 40px 32px; border-radius: 20px;
-      box-shadow: 0 20px 60px rgba(0,0,0,0.3); width: 100%; max-width: 400px;
+      background: rgba(30, 41, 59, 0.95); padding: 48px 36px; border-radius: 24px;
+      box-shadow: 0 30px 80px rgba(0,0,0,0.5);
+      width: 100%; max-width: 420px;
+      border: 1px solid rgba(255,255,255,0.08);
+      backdrop-filter: blur(20px);
     }
-    .login-box h1 { margin: 0 0 8px; color: #c62828; font-size: 28px; text-align: center; }
-    .login-box .subtitle { text-align: center; color: #888; margin-bottom: 30px; font-size: 14px; }
+    .login-logo {
+      text-align: center; font-size: 64px; margin-bottom: 8px;
+      filter: drop-shadow(0 4px 12px rgba(198, 40, 40, 0.4));
+    }
+    .login-box h1 { margin: 0 0 6px; color: white; font-size: 26px; text-align: center; font-weight: 800; letter-spacing: -0.5px; }
+    .login-box .subtitle { text-align: center; color: var(--text-dim); margin-bottom: 32px; font-size: 14px; }
     .login-box input {
-      width: 100%; padding: 14px 16px; border: 2px solid #eee;
-      border-radius: 12px; font-size: 16px; margin-bottom: 14px;
-      transition: border-color 0.2s;
-    }
-    .login-box input:focus { outline: none; border-color: #c62828; }
-    .login-box button {
-      width: 100%; padding: 14px; background: #c62828; color: white;
-      border: none; border-radius: 12px; font-size: 16px; font-weight: bold; cursor: pointer;
-      transition: background 0.2s;
-    }
-    .login-box button:hover { background: #a81f1f; }
-    .login-box button:disabled { background: #aaa; cursor: not-allowed; }
-    .login-error { color: #dc2626; font-size: 13px; text-align: center; margin-top: 12px; min-height: 18px; }
- 
-    /* DASHBOARD */
-    .dashboard { display: none; min-height: 100vh; }
-    .dashboard.active { display: block; }
-    .top-bar {
-      background: white; padding: 14px 24px; box-shadow: 0 2px 10px rgba(0,0,0,0.08);
-      display: flex; justify-content: space-between; align-items: center;
-      position: sticky; top: 0; z-index: 100;
-    }
-    .top-bar h1 { margin: 0; font-size: 20px; color: #c62828; }
-    .top-bar .right { display: flex; gap: 10px; align-items: center; }
-    .user-info { font-size: 13px; color: #666; }
-    .logout-btn {
-      padding: 8px 14px; background: #f5f5f5; border: none;
-      border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: bold;
-    }
-    .logout-btn:hover { background: #e5e5e5; }
- 
-    .tabs-nav {
-      background: white; display: flex; gap: 4px; padding: 8px 24px;
-      border-bottom: 1px solid #eee; overflow-x: auto;
-      position: sticky; top: 60px; z-index: 99;
-    }
-    .tabs-nav button {
-      padding: 12px 20px; background: transparent; border: none; cursor: pointer;
-      font-size: 14px; font-weight: bold; color: #666; border-radius: 8px;
-      white-space: nowrap; transition: all 0.15s;
-    }
-    .tabs-nav button.active { background: #fff1eb; color: #c62828; }
-    .tabs-nav button:hover { background: #fafafa; }
-    .tabs-nav button.active:hover { background: #fff1eb; }
- 
-    .content { padding: 24px; max-width: 1200px; margin: 0 auto; }
-    .tab-content { display: none; }
-    .tab-content.active { display: block; }
- 
-    .card {
-      background: white; border-radius: 12px; padding: 20px;
-      margin-bottom: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.04);
-    }
-    .card h2 { margin: 0 0 16px; font-size: 18px; }
- 
-    /* STATS */
-    .stats-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 12px; margin-bottom: 20px;
-    }
-    .stat {
-      background: white; border-radius: 12px; padding: 18px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
-    }
-    .stat .label { color: #888; font-size: 12px; text-transform: uppercase; font-weight: bold; }
-    .stat .value { font-size: 28px; font-weight: bold; color: #c62828; margin-top: 6px; }
-    .stat .sub { color: #888; font-size: 12px; margin-top: 4px; }
- 
-    /* ORDERS */
-    .filter-bar {
-      display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap;
-    }
-    .filter-bar button {
-      padding: 8px 14px; background: white; border: 1px solid #ddd;
-      border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: bold;
-    }
-    .filter-bar button.active { background: #c62828; color: white; border-color: #c62828; }
- 
-    .order-card {
-      background: white; border-radius: 12px; padding: 18px; margin-bottom: 12px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.04); border-left: 4px solid #ccc;
+      width: 100%; padding: 16px 18px; border: 2px solid rgba(255,255,255,0.1);
+      border-radius: 14px; font-size: 16px; margin-bottom: 14px;
+      background: rgba(0,0,0,0.3); color: white;
       transition: all 0.2s;
     }
-    .order-card.status-new { border-left-color: #f59e0b; background: #fffbeb; }
-    .order-card.status-confirmed { border-left-color: #3b82f6; }
-    .order-card.status-preparing { border-left-color: #8b5cf6; }
-    .order-card.status-ready { border-left-color: #10b981; }
-    .order-card.status-delivering { border-left-color: #06b6d4; }
-    .order-card.status-completed { border-left-color: #22c55e; opacity: 0.7; }
-    .order-card.status-cancelled { border-left-color: #dc2626; opacity: 0.6; background: #fef2f2; }
- 
-    .order-header {
-      display: flex; justify-content: space-between; align-items: start;
-      margin-bottom: 12px; gap: 12px; flex-wrap: wrap;
+    .login-box input::placeholder { color: var(--text-dim); }
+    .login-box input:focus {
+      outline: none; border-color: var(--pizza-red);
+      background: rgba(0,0,0,0.5);
+      box-shadow: 0 0 0 4px rgba(198, 40, 40, 0.15);
     }
-    .order-number { font-size: 18px; font-weight: bold; color: #c62828; }
-    .order-time { font-size: 12px; color: #888; margin-top: 2px; }
-    .order-status-badge {
-      padding: 4px 10px; border-radius: 12px; font-size: 11px; font-weight: bold;
+    .login-box button {
+      width: 100%; padding: 16px;
+      background: linear-gradient(135deg, var(--pizza-red), #dc2626);
+      color: white; border: none; border-radius: 14px;
+      font-size: 16px; font-weight: bold; cursor: pointer;
+      transition: all 0.2s;
+      box-shadow: 0 8px 24px rgba(198, 40, 40, 0.35);
+    }
+    .login-box button:hover { transform: translateY(-2px); box-shadow: 0 12px 32px rgba(198, 40, 40, 0.5); }
+    .login-box button:disabled { background: #555; cursor: not-allowed; transform: none; box-shadow: none; }
+    .login-error { color: #fca5a5; font-size: 13px; text-align: center; margin-top: 14px; min-height: 18px; }
+ 
+    /* ════════════════════════════════════════════════════
+       DASHBOARD LAYOUT
+    ════════════════════════════════════════════════════ */
+    .dashboard { display: none; height: 100vh; overflow: hidden; }
+    .dashboard.active { display: grid; grid-template-rows: auto 1fr; }
+ 
+    /* TOP BAR */
+    .top-bar {
+      background: var(--panel);
+      padding: 12px 20px;
+      display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 1px solid var(--border);
+      gap: 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-logo {
+      width: 40px; height: 40px;
+      background: linear-gradient(135deg, var(--pizza-red), #dc2626);
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px;
+      box-shadow: 0 4px 12px rgba(198, 40, 40, 0.4);
+    }
+    .brand-text { display: flex; flex-direction: column; }
+    .brand-name { font-weight: 800; font-size: 17px; letter-spacing: -0.3px; }
+    .brand-sub { font-size: 11px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 1px; }
+ 
+    .clock {
+      font-family: 'SF Mono', Monaco, monospace;
+      font-size: 18px; font-weight: 700; color: var(--accent);
+      background: rgba(245, 158, 11, 0.1);
+      padding: 8px 16px; border-radius: 10px;
+      border: 1px solid rgba(245, 158, 11, 0.2);
+    }
+ 
+    .top-actions { display: flex; gap: 10px; align-items: center; }
+    .shop-status-pill {
+      padding: 8px 14px; border-radius: 20px; font-size: 12px; font-weight: bold;
+      display: flex; align-items: center; gap: 6px;
+      cursor: pointer; transition: all 0.2s;
+    }
+    .shop-status-pill.open { background: rgba(34, 197, 94, 0.15); color: var(--green); border: 1px solid rgba(34, 197, 94, 0.3); }
+    .shop-status-pill.closed { background: rgba(239, 68, 68, 0.15); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.3); }
+    .shop-status-pill .dot {
+      width: 8px; height: 8px; border-radius: 50%; background: currentColor;
+      animation: pulse 2s ease-in-out infinite;
+    }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+ 
+    .user-pill {
+      display: flex; align-items: center; gap: 8px;
+      padding: 6px 8px 6px 14px;
+      background: rgba(255,255,255,0.05);
+      border-radius: 22px; font-size: 13px;
+    }
+    .user-pill .email { color: var(--text-dim); }
+    .logout-btn {
+      padding: 8px 14px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+      color: var(--text); border-radius: 16px; cursor: pointer; font-size: 13px; font-weight: bold;
+      transition: all 0.15s;
+    }
+    .logout-btn:hover { background: rgba(255,255,255,0.1); }
+ 
+    /* MAIN GRID */
+    .main {
+      display: grid; grid-template-columns: 220px 1fr;
+      overflow: hidden;
+    }
+ 
+    /* SIDEBAR NAV */
+    .nav-sidebar {
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      padding: 16px 12px;
+      display: flex; flex-direction: column; gap: 4px;
+      overflow-y: auto;
+    }
+    .nav-item {
+      display: flex; align-items: center; gap: 12px;
+      padding: 14px 16px;
+      background: transparent; border: none;
+      color: var(--text-dim);
+      border-radius: 12px;
+      cursor: pointer; font-size: 14px; font-weight: 600;
+      transition: all 0.15s;
+      width: 100%; text-align: left;
+      position: relative;
+    }
+    .nav-item:hover { background: rgba(255,255,255,0.05); color: var(--text); }
+    .nav-item.active {
+      background: linear-gradient(135deg, var(--pizza-red), #dc2626);
+      color: white;
+      box-shadow: 0 4px 16px rgba(198, 40, 40, 0.4);
+    }
+    .nav-item .icon { font-size: 20px; min-width: 24px; }
+    .nav-item .badge {
+      position: absolute; right: 14px;
+      background: var(--accent); color: white;
+      font-size: 11px; font-weight: bold;
+      padding: 2px 8px; border-radius: 10px;
+      display: none;
+    }
+    .nav-item .badge.show { display: inline-block; animation: bounce 0.5s ease; }
+    .nav-item.active .badge { background: white; color: var(--pizza-red); }
+    @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+ 
+    .nav-divider { height: 1px; background: var(--border); margin: 8px 0; }
+ 
+    /* CONTENT AREA */
+    .content {
+      overflow-y: auto;
+      padding: 20px;
+      background: var(--bg);
+    }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; animation: fadeIn 0.3s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+ 
+    .page-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 20px; flex-wrap: wrap; gap: 12px;
+    }
+    .page-title { font-size: 24px; font-weight: 800; letter-spacing: -0.5px; margin: 0; }
+    .page-subtitle { color: var(--text-dim); font-size: 14px; margin-top: 4px; }
+ 
+    /* ════════════════════════════════════════════════════
+       ORDERS - KASSEN-LOOK
+    ════════════════════════════════════════════════════ */
+    .orders-layout {
+      display: grid; grid-template-columns: 1fr 380px;
+      gap: 16px; height: calc(100vh - 140px);
+    }
+    .orders-list-panel {
+      background: var(--panel); border-radius: 16px; padding: 16px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+    }
+    .order-detail-panel {
+      background: var(--panel); border-radius: 16px; padding: 20px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      display: flex; flex-direction: column;
+    }
+ 
+    .filter-tabs {
+      display: flex; gap: 6px; margin-bottom: 14px;
+      background: rgba(0,0,0,0.2); padding: 4px; border-radius: 12px;
+    }
+    .filter-tabs button {
+      flex: 1; padding: 10px;
+      background: transparent; border: none;
+      color: var(--text-dim);
+      border-radius: 8px;
+      cursor: pointer; font-size: 13px; font-weight: 600;
+      transition: all 0.15s;
+    }
+    .filter-tabs button.active { background: var(--pizza-red); color: white; box-shadow: 0 4px 12px rgba(198,40,40,0.3); }
+ 
+    .orders-grid {
+      display: grid; gap: 10px;
+    }
+    .order-card {
+      background: var(--panel-light);
+      border-radius: 12px; padding: 14px;
+      cursor: pointer;
+      transition: all 0.15s;
+      border-left: 4px solid var(--text-dim);
+      position: relative;
+    }
+    .order-card:hover { transform: translateX(2px); background: #475569; }
+    .order-card.selected {
+      background: rgba(198, 40, 40, 0.15);
+      border-color: var(--pizza-red);
+      box-shadow: 0 4px 16px rgba(198, 40, 40, 0.25);
+    }
+    .order-card.status-new { border-left-color: var(--accent); }
+    .order-card.status-new::before {
+      content: ''; position: absolute; top: 0; right: 0; bottom: 0;
+      width: 4px; background: var(--accent);
+      animation: blink 1.5s ease-in-out infinite;
+      border-radius: 12px;
+    }
+    @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+    .order-card.status-confirmed { border-left-color: var(--blue); }
+    .order-card.status-preparing { border-left-color: var(--purple); }
+    .order-card.status-ready { border-left-color: var(--green); }
+    .order-card.status-delivering { border-left-color: var(--cyan); }
+    .order-card.status-completed { border-left-color: #64748b; opacity: 0.55; }
+    .order-card.status-cancelled { border-left-color: #ef4444; opacity: 0.45; }
+ 
+    .order-card-top {
+      display: flex; justify-content: space-between; align-items: start;
+      margin-bottom: 8px;
+    }
+    .order-card .nr {
+      font-weight: 800; font-size: 16px; color: white;
+      font-family: 'SF Mono', Monaco, monospace;
+    }
+    .order-card .time { font-size: 11px; color: var(--text-dim); }
+    .order-card .status-badge {
+      padding: 2px 8px; border-radius: 10px;
+      font-size: 10px; font-weight: bold;
       text-transform: uppercase;
     }
-    .badge-new { background: #fef3c7; color: #92400e; }
-    .badge-confirmed { background: #dbeafe; color: #1e40af; }
-    .badge-preparing { background: #ede9fe; color: #5b21b6; }
-    .badge-ready { background: #d1fae5; color: #065f46; }
-    .badge-delivering { background: #cffafe; color: #155e75; }
-    .badge-completed { background: #dcfce7; color: #166534; }
-    .badge-cancelled { background: #fee2e2; color: #991b1b; }
+    .badge-new { background: rgba(245,158,11,0.2); color: var(--accent); }
+    .badge-confirmed { background: rgba(59,130,246,0.2); color: var(--blue); }
+    .badge-preparing { background: rgba(139,92,246,0.2); color: var(--purple); }
+    .badge-ready { background: rgba(34,197,94,0.2); color: var(--green); }
+    .badge-delivering { background: rgba(6,182,212,0.2); color: var(--cyan); }
+    .badge-completed { background: rgba(100,116,139,0.2); color: #94a3b8; }
+    .badge-cancelled { background: rgba(239,68,68,0.2); color: #f87171; }
  
-    .order-customer {
-      background: #f9f6f2; padding: 12px; border-radius: 8px; margin-bottom: 12px; font-size: 14px;
+    .order-card .customer {
+      font-size: 13px; color: var(--text); margin-top: 4px;
+      display: flex; align-items: center; gap: 8px;
     }
-    .order-customer div { margin: 3px 0; }
-    .order-customer a { color: #c62828; text-decoration: none; font-weight: bold; }
- 
-    .order-items { font-size: 14px; margin-bottom: 12px; }
-    .order-items div { padding: 4px 0; border-bottom: 1px dashed #eee; display: flex; justify-content: space-between; }
-    .order-items div:last-child { border: none; }
- 
-    .order-total {
-      display: flex; justify-content: space-between; padding-top: 10px;
-      border-top: 2px solid #eee; font-size: 16px; font-weight: bold;
+    .order-card .meta {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-top: 8px;
     }
-    .order-total .price { color: #c62828; }
- 
-    .order-actions {
-      display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap;
+    .order-card .type-icon {
+      font-size: 11px; color: var(--text-dim);
+      background: rgba(0,0,0,0.2); padding: 2px 8px; border-radius: 6px;
     }
-    .order-actions button {
-      padding: 8px 14px; border: none; border-radius: 8px; cursor: pointer;
-      font-size: 13px; font-weight: bold; flex: 1; min-width: 100px;
+    .order-card .price {
+      font-weight: 800; color: var(--accent); font-size: 15px;
     }
-    .btn-confirm { background: #3b82f6; color: white; }
-    .btn-prepare { background: #8b5cf6; color: white; }
-    .btn-ready { background: #10b981; color: white; }
-    .btn-deliver { background: #06b6d4; color: white; }
-    .btn-complete { background: #22c55e; color: white; }
-    .btn-cancel { background: #fee2e2; color: #991b1b; }
-    .btn-print { background: #f5f5f5; color: #555; }
  
     .empty-state {
-      text-align: center; padding: 60px 20px; color: #888;
+      text-align: center; padding: 60px 20px; color: var(--text-dim);
     }
-    .empty-state .emoji { font-size: 48px; margin-bottom: 12px; }
+    .empty-state .emoji { font-size: 64px; margin-bottom: 12px; opacity: 0.5; }
  
-    /* PRICES */
-    .menu-category { margin-bottom: 24px; }
-    .menu-category h3 { font-size: 16px; margin: 0 0 10px; padding-bottom: 8px; border-bottom: 2px solid #f0e8e0; }
+    /* ORDER DETAIL */
+    .detail-empty {
+      flex: 1; display: flex; align-items: center; justify-content: center;
+      flex-direction: column; color: var(--text-dim); text-align: center;
+    }
+    .detail-empty .emoji { font-size: 80px; opacity: 0.3; margin-bottom: 12px; }
+ 
+    .detail-header {
+      display: flex; justify-content: space-between; align-items: start;
+      padding-bottom: 16px; border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+    .detail-nr {
+      font-family: 'SF Mono', Monaco, monospace;
+      font-size: 22px; font-weight: 800; color: white;
+    }
+    .detail-time { font-size: 12px; color: var(--text-dim); margin-top: 2px; }
+    .detail-status {
+      padding: 6px 12px; border-radius: 12px;
+      font-size: 11px; font-weight: bold;
+      text-transform: uppercase;
+    }
+ 
+    .detail-section { margin-bottom: 16px; }
+    .detail-section-title {
+      font-size: 11px; color: var(--text-dim);
+      text-transform: uppercase; letter-spacing: 1px;
+      margin-bottom: 8px; font-weight: 700;
+    }
+ 
+    .customer-card {
+      background: rgba(0,0,0,0.2);
+      border-radius: 12px; padding: 14px;
+      font-size: 14px;
+    }
+    .customer-card .row { display: flex; align-items: center; gap: 10px; margin: 4px 0; }
+    .customer-card .name { font-weight: 700; font-size: 16px; color: white; margin-bottom: 8px; }
+    .customer-card a {
+      color: var(--accent); text-decoration: none; font-weight: 600;
+    }
+    .call-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--green); color: white;
+      padding: 6px 12px; border-radius: 8px;
+      text-decoration: none; font-size: 13px; font-weight: bold;
+      margin-top: 6px;
+    }
+    .call-btn:hover { background: #16a34a; }
+ 
+    .items-list { background: rgba(0,0,0,0.2); border-radius: 12px; padding: 12px 14px; }
+    .items-list .item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 6px 0; font-size: 14px;
+      border-bottom: 1px dashed rgba(255,255,255,0.05);
+    }
+    .items-list .item:last-child { border: none; }
+    .item-qty {
+      background: var(--pizza-red); color: white;
+      padding: 2px 8px; border-radius: 8px;
+      font-size: 12px; font-weight: bold;
+      margin-right: 8px; min-width: 28px; text-align: center;
+    }
+    .item-name { flex: 1; }
+    .item-price { color: var(--accent); font-weight: 600; }
+ 
+    .totals-section {
+      background: rgba(0,0,0,0.3);
+      border-radius: 12px; padding: 14px;
+      font-size: 14px;
+    }
+    .totals-section .row {
+      display: flex; justify-content: space-between; padding: 4px 0;
+    }
+    .totals-section .row.discount { color: var(--green); }
+    .totals-section .row.total {
+      border-top: 1px solid rgba(255,255,255,0.1);
+      margin-top: 8px; padding-top: 12px;
+      font-size: 20px; font-weight: 800;
+    }
+    .totals-section .row.total .price { color: var(--accent); }
+ 
+    .actions-section {
+      display: grid; gap: 8px; margin-top: 16px;
+    }
+    .action-btn {
+      padding: 14px;
+      border: none; border-radius: 12px;
+      font-size: 14px; font-weight: 700;
+      cursor: pointer; transition: all 0.15s;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .action-btn:hover { transform: translateY(-1px); }
+    .action-btn:active { transform: translateY(0); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--pizza-red), #dc2626); color: white;
+      box-shadow: 0 4px 12px rgba(198,40,40,0.3);
+    }
+    .btn-confirm { background: var(--blue); color: white; }
+    .btn-prepare { background: var(--purple); color: white; }
+    .btn-ready { background: var(--green); color: white; }
+    .btn-deliver { background: var(--cyan); color: white; }
+    .btn-complete { background: var(--green); color: white; }
+    .btn-cancel { background: rgba(239,68,68,0.15); color: #f87171; border: 1px solid rgba(239,68,68,0.3); }
+    .btn-cancel:hover { background: rgba(239,68,68,0.25); }
+    .btn-print { background: rgba(255,255,255,0.08); color: var(--text); }
+ 
+    .actions-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+ 
+    /* ════════════════════════════════════════════════════
+       OVERVIEW STATS
+    ════════════════════════════════════════════════════ */
+    .stats-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px; margin-bottom: 20px;
+    }
+    .stat-card {
+      background: var(--panel);
+      border-radius: 16px; padding: 22px;
+      border: 1px solid var(--border);
+      position: relative; overflow: hidden;
+    }
+    .stat-card::before {
+      content: ''; position: absolute;
+      top: -30px; right: -30px;
+      width: 100px; height: 100px;
+      border-radius: 50%;
+      opacity: 0.1;
+    }
+    .stat-card.red::before { background: var(--pizza-red); }
+    .stat-card.green::before { background: var(--green); }
+    .stat-card.blue::before { background: var(--blue); }
+    .stat-card.amber::before { background: var(--accent); }
+ 
+    .stat-icon { font-size: 28px; margin-bottom: 10px; }
+    .stat-label {
+      color: var(--text-dim); font-size: 12px;
+      text-transform: uppercase; letter-spacing: 1px; font-weight: 700;
+    }
+    .stat-value {
+      font-size: 32px; font-weight: 800;
+      letter-spacing: -1px; margin-top: 4px;
+    }
+    .stat-card.red .stat-value { color: var(--pizza-red); }
+    .stat-card.green .stat-value { color: var(--green); }
+    .stat-card.blue .stat-value { color: var(--blue); }
+    .stat-card.amber .stat-value { color: var(--accent); }
+ 
+    .panel-card {
+      background: var(--panel); border-radius: 16px; padding: 22px;
+      border: 1px solid var(--border); margin-bottom: 16px;
+    }
+    .panel-card h3 { margin: 0 0 14px; font-size: 15px; }
+ 
+    .top-list .row {
+      display: flex; align-items: center; gap: 12px;
+      padding: 10px 0; border-bottom: 1px solid var(--border);
+    }
+    .top-list .row:last-child { border: none; }
+    .rank {
+      width: 28px; height: 28px;
+      background: var(--panel-light); border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 13px;
+    }
+    .rank.gold { background: linear-gradient(135deg, #fbbf24, #f59e0b); color: white; }
+    .rank.silver { background: linear-gradient(135deg, #cbd5e1, #94a3b8); color: white; }
+    .rank.bronze { background: linear-gradient(135deg, #f97316, #ea580c); color: white; }
+    .top-list .name { flex: 1; }
+    .top-list .count {
+      background: rgba(0,0,0,0.3); padding: 4px 12px; border-radius: 8px;
+      font-weight: 700; color: var(--accent); font-size: 13px;
+    }
+ 
+    /* ════════════════════════════════════════════════════
+       PRICES
+    ════════════════════════════════════════════════════ */
+    .price-category {
+      background: var(--panel); border-radius: 16px; padding: 20px;
+      margin-bottom: 14px; border: 1px solid var(--border);
+    }
+    .price-category h3 {
+      margin: 0 0 14px; font-size: 16px;
+      padding-bottom: 10px; border-bottom: 1px solid var(--border);
+    }
     .price-row {
-      display: grid; grid-template-columns: 1fr 130px 90px;
-      gap: 10px; align-items: center; padding: 10px; border-bottom: 1px solid #eee;
+      display: grid; grid-template-columns: 1fr 140px;
+      gap: 12px; align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.04);
     }
-    .price-row .name { font-weight: 500; }
-    .price-row input {
-      width: 100%; padding: 8px 10px; border: 1px solid #ddd; border-radius: 6px;
-      font-size: 14px; text-align: right;
+    .price-row:last-child { border: none; }
+    .price-row .name { font-size: 14px; }
+    .price-row .name .hint { color: var(--text-dim); font-size: 12px; }
+    .price-input-wrap {
+      position: relative;
     }
-    .price-row input.changed { border-color: #f59e0b; background: #fffbeb; }
-    .save-btn {
-      padding: 8px 12px; background: #22c55e; color: white;
-      border: none; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: bold;
+    .price-input-wrap input {
+      width: 100%; padding: 10px 36px 10px 12px;
+      background: rgba(0,0,0,0.3); border: 1px solid var(--border);
+      color: white; border-radius: 10px;
+      font-size: 14px; text-align: right; font-weight: 600;
     }
-    .save-btn:disabled { background: #ccc; cursor: not-allowed; }
-    .save-all-bar {
-      position: sticky; bottom: 16px; background: white; padding: 14px;
-      border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.15);
-      display: none; gap: 10px; align-items: center; margin-top: 16px;
+    .price-input-wrap input.changed {
+      border-color: var(--accent);
+      background: rgba(245,158,11,0.1);
+      box-shadow: 0 0 0 3px rgba(245,158,11,0.1);
     }
-    .save-all-bar.visible { display: flex; }
-    .save-all-bar button {
-      padding: 10px 20px; border: none; border-radius: 8px; cursor: pointer;
-      font-size: 14px; font-weight: bold;
+    .price-input-wrap::after {
+      content: '€'; position: absolute; right: 12px; top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-dim); pointer-events: none;
     }
-    .save-all-bar .save-all { background: #22c55e; color: white; flex: 1; }
-    .save-all-bar .discard-all { background: #f5f5f5; color: #555; }
  
-    /* HOURS */
-    .day-row {
-      display: grid; grid-template-columns: 100px 110px 110px 100px;
-      gap: 10px; align-items: center; padding: 10px; border-bottom: 1px solid #eee;
+    .save-bar {
+      position: sticky; bottom: 16px; margin-top: 16px;
+      background: var(--panel); padding: 14px;
+      border-radius: 16px; box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+      display: none; gap: 12px; align-items: center;
+      border: 1px solid var(--border);
     }
-    .day-row .label { font-weight: bold; }
-    .day-row input { padding: 8px; border: 1px solid #ddd; border-radius: 6px; font-size: 14px; }
-    .day-row input:disabled { background: #f5f5f5; color: #aaa; }
+    .save-bar.visible { display: flex; }
+    .save-bar-info {
+      flex: 1; font-size: 13px;
+    }
+    .save-bar-info strong { color: var(--accent); font-size: 16px; }
+    .save-bar button {
+      padding: 12px 22px; border: none; border-radius: 10px;
+      cursor: pointer; font-size: 14px; font-weight: 700;
+      transition: all 0.15s;
+    }
+    .btn-save {
+      background: linear-gradient(135deg, var(--green), #16a34a); color: white;
+      box-shadow: 0 4px 12px rgba(34,197,94,0.3);
+    }
+    .btn-discard { background: rgba(255,255,255,0.05); color: var(--text); }
+ 
+    /* ════════════════════════════════════════════════════
+       HOURS
+    ════════════════════════════════════════════════════ */
+    .closed-banner {
+      padding: 24px;
+      border-radius: 16px;
+      margin-bottom: 20px;
+      display: flex; justify-content: space-between; align-items: center; gap: 16px;
+      transition: all 0.3s;
+    }
+    .closed-banner.is-open {
+      background: linear-gradient(135deg, rgba(34,197,94,0.2), rgba(34,197,94,0.05));
+      border: 1px solid rgba(34,197,94,0.3);
+    }
+    .closed-banner.is-closed {
+      background: linear-gradient(135deg, rgba(239,68,68,0.2), rgba(239,68,68,0.05));
+      border: 1px solid rgba(239,68,68,0.3);
+    }
+    .closed-banner-text { flex: 1; }
+    .closed-banner-title { font-weight: 800; font-size: 18px; }
+    .closed-banner-sub { font-size: 13px; color: var(--text-dim); margin-top: 4px; }
+ 
     .switch {
-      position: relative; display: inline-block; width: 50px; height: 28px;
+      position: relative; display: inline-block; width: 56px; height: 32px;
     }
     .switch input { opacity: 0; width: 0; height: 0; }
     .slider {
       position: absolute; cursor: pointer; inset: 0;
-      background-color: #ccc; transition: .3s; border-radius: 28px;
+      background: #475569; transition: .3s; border-radius: 32px;
     }
     .slider:before {
-      position: absolute; content: ""; height: 22px; width: 22px;
-      left: 3px; top: 3px; background-color: white;
+      position: absolute; content: ""; height: 24px; width: 24px;
+      left: 4px; top: 4px; background: white;
       transition: .3s; border-radius: 50%;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.3);
     }
-    input:checked + .slider { background-color: #22c55e; }
-    input:checked + .slider:before { transform: translateX(22px); }
+    input:checked + .slider { background: var(--green); }
+    input:checked + .slider:before { transform: translateX(24px); }
  
-    .closed-toggle {
-      background: linear-gradient(135deg, #ef4444, #dc2626);
-      color: white; padding: 18px; border-radius: 12px; margin-bottom: 20px;
-      display: flex; justify-content: space-between; align-items: center; gap: 16px;
+    .hours-day {
+      background: var(--panel-light); border-radius: 12px;
+      padding: 16px; margin-bottom: 8px;
     }
-    .closed-toggle.inactive { background: linear-gradient(135deg, #22c55e, #16a34a); }
-    .closed-toggle .text { flex: 1; }
-    .closed-toggle .text-title { font-weight: bold; font-size: 16px; }
-    .closed-toggle .text-sub { font-size: 13px; opacity: 0.9; margin-top: 4px; }
+    .hours-day-top {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 10px;
+    }
+    .hours-day-name { font-weight: 700; font-size: 15px; }
+    .hours-slots { display: flex; flex-direction: column; gap: 8px; }
+    .hours-slot {
+      display: grid; grid-template-columns: 1fr 1fr auto;
+      gap: 8px; align-items: center;
+    }
+    .hours-slot input[type="time"] {
+      padding: 8px 12px; background: rgba(0,0,0,0.3);
+      border: 1px solid var(--border); color: white;
+      border-radius: 8px; font-size: 14px; font-family: 'SF Mono', monospace;
+    }
+    .hours-slot input[disabled] { opacity: 0.4; }
+    .hours-slot button.remove-slot {
+      width: 32px; height: 32px;
+      background: rgba(239,68,68,0.2); color: #f87171;
+      border: none; border-radius: 8px; cursor: pointer;
+      font-size: 16px;
+    }
+    .hours-slot button.remove-slot:hover { background: rgba(239,68,68,0.4); }
+    .hours-day .add-slot-btn {
+      padding: 8px 14px; background: rgba(255,255,255,0.05);
+      color: var(--text); border: 1px dashed var(--border);
+      border-radius: 8px; cursor: pointer; font-size: 13px;
+      width: 100%; margin-top: 6px;
+    }
+    .hours-day .add-slot-btn:hover { background: rgba(255,255,255,0.1); }
+ 
+    .closed-message-input {
+      width: 100%; padding: 14px; background: rgba(0,0,0,0.3);
+      border: 1px solid var(--border); color: white;
+      border-radius: 10px; font-size: 14px;
+    }
  
     /* TOAST */
     #toast {
-      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
-      background: #22c55e; color: white; padding: 12px 24px;
-      border-radius: 12px; font-weight: bold; z-index: 9999;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.2);
-      opacity: 0; transition: opacity 0.3s, transform 0.3s;
-      pointer-events: none;
+      position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%) translateY(20px);
+      background: var(--panel); color: white; padding: 14px 24px;
+      border-radius: 14px; font-weight: 600; z-index: 9999;
+      box-shadow: 0 12px 40px rgba(0,0,0,0.5);
+      border: 1px solid var(--border);
+      opacity: 0; transition: all 0.3s; pointer-events: none;
+      max-width: 90%;
     }
-    #toast.show { opacity: 1; transform: translateX(-50%) translateY(-6px); }
-    #toast.error { background: #dc2626; }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    #toast.success { border-color: rgba(34,197,94,0.5); background: linear-gradient(135deg, var(--panel), rgba(34,197,94,0.1)); }
+    #toast.error { border-color: rgba(239,68,68,0.5); background: linear-gradient(135deg, var(--panel), rgba(239,68,68,0.1)); }
  
     /* PRINT */
     @media print {
       body * { visibility: hidden; }
-      .print-area, .print-area * { visibility: visible; }
+      .print-area, .print-area * { visibility: visible; color: black !important; }
       .print-area {
-        position: absolute; left: 0; top: 0; width: 100%;
-        background: white; padding: 20px; font-family: monospace;
+        position: absolute; left: 0; top: 0; width: 100%; background: white;
       }
     }
     .print-area { display: none; }
  
-    @media (max-width: 700px) {
-      .top-bar { padding: 12px 16px; }
-      .top-bar h1 { font-size: 17px; }
-      .user-info { display: none; }
-      .tabs-nav { padding: 6px 16px; }
-      .tabs-nav button { padding: 10px 14px; font-size: 13px; }
-      .content { padding: 16px; }
-      .price-row { grid-template-columns: 1fr 100px 70px; gap: 6px; }
-      .day-row { grid-template-columns: 80px 90px 90px 70px; gap: 6px; font-size: 13px; }
-      .day-row input { font-size: 13px; padding: 6px; }
+    /* MOBILE */
+    @media (max-width: 1100px) {
+      .orders-layout { grid-template-columns: 1fr; height: auto; }
+      .order-detail-panel { display: none; }
+      .order-detail-panel.mobile-active {
+        display: flex; position: fixed; inset: 0; z-index: 100;
+        border-radius: 0; padding-top: 60px;
+      }
+      .order-detail-panel .mobile-back {
+        display: block !important;
+        position: absolute; top: 16px; left: 16px;
+        background: rgba(255,255,255,0.1); border: none;
+        color: white; padding: 8px 16px; border-radius: 10px;
+        cursor: pointer; font-weight: 600;
+      }
     }
+    .mobile-back { display: none; }
  
-    @media (max-width: 480px) {
-      .price-row { grid-template-columns: 1fr; gap: 6px; padding: 12px 8px; }
-      .day-row { grid-template-columns: 1fr 1fr; gap: 8px; }
-      .day-row .label { grid-column: span 2; }
+    @media (max-width: 768px) {
+      .main { grid-template-columns: 1fr; }
+      .nav-sidebar {
+        position: fixed; bottom: 0; left: 0; right: 0;
+        flex-direction: row; padding: 8px;
+        border-right: none; border-top: 1px solid var(--border);
+        z-index: 50;
+        overflow-x: auto; overflow-y: hidden;
+      }
+      .nav-item {
+        flex-direction: column; padding: 10px 12px;
+        font-size: 11px; min-width: 70px;
+        border-radius: 10px;
+      }
+      .nav-item .icon { font-size: 22px; margin-bottom: 4px; }
+      .nav-item .badge { position: absolute; top: 4px; right: 4px; }
+      .content { padding: 16px; padding-bottom: 90px; }
+      .top-bar { padding: 10px 14px; flex-wrap: wrap; }
+      .clock { font-size: 14px; padding: 6px 12px; }
+      .user-pill { font-size: 11px; }
+      .user-pill .email { display: none; }
+      .page-title { font-size: 20px; }
+      .price-row { grid-template-columns: 1fr; gap: 6px; }
+      .hours-slot { grid-template-columns: 1fr 1fr 40px; }
+      .stat-value { font-size: 24px; }
     }
   </style>
  
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-app.js";
     import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-auth.js";
-    import { getFirestore, collection, doc, getDoc, setDoc, updateDoc, onSnapshot, query, orderBy, where, Timestamp } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore.js";
+    import { getFirestore, collection, doc, getDoc, setDoc, updateDoc, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore.js";
  
     const firebaseConfig = {
       apiKey: "AIzaSyCaV_-eu1N608JclSXuYPntouw91Srlk4A",
@@ -294,125 +715,222 @@
     window.firebaseDB = db;
     window.firebaseHelpers = {
       signInWithEmailAndPassword, signOut, onAuthStateChanged,
-      collection, doc, getDoc, setDoc, updateDoc, onSnapshot, query, orderBy, where, Timestamp
+      collection, doc, getDoc, setDoc, updateDoc, onSnapshot, query, orderBy
     };
     window.dispatchEvent(new Event('firebaseReady'));
   </script>
 </head>
 <body>
  
-<!-- LOGIN -->
+<!-- ═══════════════════════════════════════════════════
+     LOGIN
+═══════════════════════════════════════════════════ -->
 <div class="login-screen" id="loginScreen">
   <div class="login-box">
-    <h1>🍕 Bella Pizza</h1>
-    <p class="subtitle">Admin-Dashboard</p>
+    <div class="login-logo">🍕</div>
+    <h1>Bella Pizza</h1>
+    <p class="subtitle">Kassensystem · Admin-Login</p>
     <input type="email" id="loginEmail" placeholder="E-Mail" autocomplete="email">
     <input type="password" id="loginPassword" placeholder="Passwort" autocomplete="current-password">
-    <button onclick="doLogin()" id="loginBtn">Anmelden</button>
+    <button onclick="doLogin()" id="loginBtn">🔓 Anmelden</button>
     <div class="login-error" id="loginError"></div>
   </div>
 </div>
  
-<!-- DASHBOARD -->
+<!-- ═══════════════════════════════════════════════════
+     DASHBOARD
+═══════════════════════════════════════════════════ -->
 <div class="dashboard" id="dashboard">
-  <div class="top-bar">
-    <h1>🍕 Bella Pizza Admin</h1>
-    <div class="right">
-      <span class="user-info" id="userInfo"></span>
-      <button class="logout-btn" onclick="doLogout()">Abmelden</button>
-    </div>
-  </div>
  
-  <div class="tabs-nav">
-    <button class="active" onclick="showTab('orders', this)">📋 Bestellungen <span id="newOrdersBadge" style="background:#dc2626;color:white;border-radius:10px;padding:1px 7px;font-size:11px;margin-left:4px;display:none"></span></button>
-    <button onclick="showTab('overview', this)">📊 Übersicht</button>
-    <button onclick="showTab('prices', this)">🍕 Preise</button>
-    <button onclick="showTab('hours', this)">🕐 Öffnungszeiten</button>
-  </div>
- 
-  <div class="content">
- 
-    <!-- ORDERS TAB -->
-    <div class="tab-content active" id="tab-orders">
-      <div class="filter-bar">
-        <button class="active" onclick="setFilter('active', this)">🔥 Aktiv</button>
-        <button onclick="setFilter('today', this)">📅 Heute</button>
-        <button onclick="setFilter('all', this)">📚 Alle</button>
-      </div>
-      <div id="ordersList"></div>
-    </div>
- 
-    <!-- OVERVIEW TAB -->
-    <div class="tab-content" id="tab-overview">
-      <div class="stats-grid">
-        <div class="stat"><div class="label">Bestellungen heute</div><div class="value" id="statOrdersToday">–</div></div>
-        <div class="stat"><div class="label">Umsatz heute</div><div class="value" id="statRevenueToday">–</div></div>
-        <div class="stat"><div class="label">Bestellungen Woche</div><div class="value" id="statOrdersWeek">–</div></div>
-        <div class="stat"><div class="label">Umsatz Woche</div><div class="value" id="statRevenueWeek">–</div></div>
-      </div>
-      <div class="card">
-        <h2>🏆 Top-Gerichte (letzte 7 Tage)</h2>
-        <div id="topItems"></div>
-      </div>
-      <div class="card">
-        <h2>📈 Status-Verteilung</h2>
-        <div id="statusDistribution"></div>
+  <!-- TOP BAR -->
+  <header class="top-bar">
+    <div class="brand">
+      <div class="brand-logo">🍕</div>
+      <div class="brand-text">
+        <span class="brand-name">Bella Pizza</span>
+        <span class="brand-sub">Kassensystem</span>
       </div>
     </div>
  
-    <!-- PRICES TAB -->
-    <div class="tab-content" id="tab-prices">
-      <div class="card">
-        <h2>🍕 Preise verwalten</h2>
-        <p style="color:#888;font-size:13px;margin:0 0 16px">Ändere Preise und klicke auf "Alle speichern". Die neuen Preise sind sofort online.</p>
-        <div id="pricesList"></div>
+    <div class="clock" id="clock">--:--</div>
+ 
+    <div class="top-actions">
+      <div class="shop-status-pill open" id="shopStatusPill" onclick="quickToggleShop()">
+        <span class="dot"></span>
+        <span id="shopStatusText">Geöffnet</span>
       </div>
-      <div class="save-all-bar" id="saveAllBar">
-        <span style="font-size:13px;color:#666"><strong id="changeCount">0</strong> Änderung(en)</span>
-        <button class="discard-all" onclick="discardChanges()">Verwerfen</button>
-        <button class="save-all" onclick="saveAllPrices()">💾 Alle speichern</button>
+      <div class="user-pill">
+        <span class="email" id="userInfo"></span>
+        <button class="logout-btn" onclick="doLogout()">Abmelden</button>
       </div>
     </div>
+  </header>
  
-    <!-- HOURS TAB -->
-    <div class="tab-content" id="tab-hours">
-      <div class="closed-toggle" id="closedToggle">
-        <div class="text">
-          <div class="text-title" id="closedTitle">🟢 Restaurant ist geöffnet</div>
-          <div class="text-sub" id="closedSub">Kunden können bestellen</div>
+  <!-- MAIN: SIDEBAR + CONTENT -->
+  <div class="main">
+ 
+    <!-- NAV SIDEBAR -->
+    <nav class="nav-sidebar">
+      <button class="nav-item active" onclick="showTab('orders', this)">
+        <span class="icon">📋</span>
+        <span>Bestellungen</span>
+        <span class="badge" id="newOrdersBadge"></span>
+      </button>
+      <button class="nav-item" onclick="showTab('overview', this)">
+        <span class="icon">📊</span>
+        <span>Übersicht</span>
+      </button>
+      <div class="nav-divider"></div>
+      <button class="nav-item" onclick="showTab('prices', this)">
+        <span class="icon">🍕</span>
+        <span>Preise</span>
+      </button>
+      <button class="nav-item" onclick="showTab('hours', this)">
+        <span class="icon">🕐</span>
+        <span>Öffnungszeiten</span>
+      </button>
+    </nav>
+ 
+    <!-- CONTENT -->
+    <main class="content">
+ 
+      <!-- ════════════════════════════════════════════
+           ORDERS TAB
+      ════════════════════════════════════════════ -->
+      <div class="tab-content active" id="tab-orders">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">📋 Bestellungen</h1>
+            <p class="page-subtitle" id="ordersSubtitle">Live-Übersicht aller Bestellungen</p>
+          </div>
         </div>
-        <label class="switch">
-          <input type="checkbox" id="shopClosedSwitch" onchange="toggleShopClosed()">
-          <span class="slider"></span>
-        </label>
+ 
+        <div class="orders-layout">
+          <div class="orders-list-panel">
+            <div class="filter-tabs">
+              <button class="active" onclick="setFilter('active', this)">🔥 Aktiv</button>
+              <button onclick="setFilter('today', this)">📅 Heute</button>
+              <button onclick="setFilter('all', this)">📚 Alle</button>
+            </div>
+            <div class="orders-grid" id="ordersList"></div>
+          </div>
+ 
+          <div class="order-detail-panel" id="orderDetailPanel">
+            <button class="mobile-back" onclick="closeOrderDetail()">← Zurück</button>
+            <div class="detail-empty" id="detailEmpty">
+              <div class="emoji">👈</div>
+              <div>Wähle eine Bestellung aus der Liste</div>
+            </div>
+            <div id="orderDetail" style="display:none;flex:1"></div>
+          </div>
+        </div>
       </div>
  
-      <div class="card">
-        <h2>📝 Geschlossen-Nachricht (optional)</h2>
-        <p style="color:#888;font-size:13px;margin:0 0 10px">Wird Kunden gezeigt wenn Restaurant geschlossen ist.</p>
-        <input type="text" id="closedMessage" placeholder="z.B. 'Wir sind im Urlaub bis 5. Mai'"
-          style="width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;font-size:14px;box-sizing:border-box;margin-bottom:10px">
-        <button class="save-btn" onclick="saveClosedMessage()">💾 Nachricht speichern</button>
+      <!-- ════════════════════════════════════════════
+           OVERVIEW TAB
+      ════════════════════════════════════════════ -->
+      <div class="tab-content" id="tab-overview">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">📊 Übersicht</h1>
+            <p class="page-subtitle">Statistiken und Top-Verkäufe</p>
+          </div>
+        </div>
+ 
+        <div class="stats-grid">
+          <div class="stat-card red">
+            <div class="stat-icon">📋</div>
+            <div class="stat-label">Bestellungen heute</div>
+            <div class="stat-value" id="statOrdersToday">0</div>
+          </div>
+          <div class="stat-card green">
+            <div class="stat-icon">💰</div>
+            <div class="stat-label">Umsatz heute</div>
+            <div class="stat-value" id="statRevenueToday">0 €</div>
+          </div>
+          <div class="stat-card blue">
+            <div class="stat-icon">📅</div>
+            <div class="stat-label">Bestellungen Woche</div>
+            <div class="stat-value" id="statOrdersWeek">0</div>
+          </div>
+          <div class="stat-card amber">
+            <div class="stat-icon">🏆</div>
+            <div class="stat-label">Umsatz Woche</div>
+            <div class="stat-value" id="statRevenueWeek">0 €</div>
+          </div>
+        </div>
+ 
+        <div class="panel-card">
+          <h3>🏆 Top-Gerichte (letzte 7 Tage)</h3>
+          <div class="top-list" id="topItems"></div>
+        </div>
       </div>
  
-      <div class="card">
-        <h2>🕐 Reguläre Öffnungszeiten</h2>
-        <p style="color:#888;font-size:13px;margin:0 0 16px">Ändere die Standard-Öffnungszeiten pro Wochentag.</p>
-        <div id="hoursList"></div>
-        <button class="save-btn" style="margin-top:14px" onclick="saveHours()">💾 Öffnungszeiten speichern</button>
-      </div>
-    </div>
+      <!-- ════════════════════════════════════════════
+           PRICES TAB
+      ════════════════════════════════════════════ -->
+      <div class="tab-content" id="tab-prices">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">🍕 Preise verwalten</h1>
+            <p class="page-subtitle">Änderungen sind sofort online sichtbar</p>
+          </div>
+        </div>
  
+        <div id="pricesList"></div>
+ 
+        <div class="save-bar" id="saveAllBar">
+          <div class="save-bar-info">
+            <strong id="changeCount">0</strong> Änderung(en)
+          </div>
+          <button class="btn-discard" onclick="discardChanges()">Verwerfen</button>
+          <button class="btn-save" onclick="saveAllPrices()">💾 Speichern</button>
+        </div>
+      </div>
+ 
+      <!-- ════════════════════════════════════════════
+           HOURS TAB
+      ════════════════════════════════════════════ -->
+      <div class="tab-content" id="tab-hours">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">🕐 Öffnungszeiten</h1>
+            <p class="page-subtitle">Reguläre Zeiten und Ausnahmen</p>
+          </div>
+        </div>
+ 
+        <div class="closed-banner is-open" id="closedBanner">
+          <div class="closed-banner-text">
+            <div class="closed-banner-title" id="closedTitle">🟢 Restaurant ist geöffnet</div>
+            <div class="closed-banner-sub" id="closedSub">Kunden können bestellen</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="shopClosedSwitch" onchange="toggleShopClosed()">
+            <span class="slider"></span>
+          </label>
+        </div>
+ 
+        <div class="panel-card">
+          <h3>📝 Geschlossen-Nachricht</h3>
+          <p style="color:var(--text-dim);font-size:13px;margin:0 0 12px">Wird Kunden gezeigt wenn Restaurant geschlossen ist (z.B. "Wir sind im Urlaub bis 5. Mai").</p>
+          <input type="text" id="closedMessage" placeholder="z.B. Wir sind im Urlaub bis 5. Mai" class="closed-message-input" style="margin-bottom:12px">
+          <button class="action-btn btn-primary" style="width:auto;padding:10px 18px" onclick="saveClosedMessage()">💾 Nachricht speichern</button>
+        </div>
+ 
+        <div class="panel-card">
+          <h3>🕐 Reguläre Öffnungszeiten</h3>
+          <p style="color:var(--text-dim);font-size:13px;margin:0 0 16px">Mo–Fr: Mittagspause möglich (zwei Zeiträume). Schalte Tage einzeln aus oder ein.</p>
+          <div id="hoursList"></div>
+          <button class="action-btn btn-primary" style="width:100%;margin-top:14px" onclick="saveHours()">💾 Öffnungszeiten speichern</button>
+        </div>
+      </div>
+ 
+    </main>
   </div>
 </div>
  
 <div id="toast"></div>
 <div class="print-area" id="printArea"></div>
- 
-<!-- Audio für Benachrichtigungen -->
-<audio id="newOrderSound" preload="auto">
-  <source src="data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEAQB8AAEAfAAABAAgAAABmYWN0BAAAAAAAAABkYXRhAAAAAA==" type="audio/wav">
-</audio>
  
 <script>
   // ════════════════════════════════════════════════════════════
@@ -421,29 +939,47 @@
   let currentUser = null;
   let allOrders = [];
   let currentFilter = 'active';
+  let selectedOrderId = null;
   let MENU = [];
   let HOURS = {
-    mo: { open: '17:00', close: '22:30', closed: false },
-    di: { open: '17:00', close: '22:30', closed: false },
-    mi: { open: '17:00', close: '22:30', closed: false },
-    do: { open: '17:00', close: '22:30', closed: false },
-    fr: { open: '17:00', close: '22:30', closed: false },
-    sa: { open: '16:00', close: '23:00', closed: false },
-    so: { open: '16:00', close: '22:30', closed: false },
+    mo: { closed: false, slots: [{ open: '11:00', close: '14:00' }, { open: '17:00', close: '21:50' }] },
+    di: { closed: false, slots: [{ open: '11:00', close: '14:00' }, { open: '17:00', close: '21:50' }] },
+    mi: { closed: false, slots: [{ open: '11:00', close: '14:00' }, { open: '17:00', close: '21:50' }] },
+    do: { closed: false, slots: [{ open: '11:00', close: '14:00' }, { open: '17:00', close: '21:50' }] },
+    fr: { closed: false, slots: [{ open: '11:00', close: '14:00' }, { open: '17:00', close: '21:50' }] },
+    sa: { closed: false, slots: [{ open: '16:00', close: '23:00' }] },
+    so: { closed: false, slots: [{ open: '16:00', close: '22:30' }] },
   };
   let SHOP_STATUS = { closed: false, message: '' };
   let priceChanges = {};
   let knownOrderIds = new Set();
   let firstLoad = true;
+  let audioContext = null;
  
-  function fmt(n) { return (n || 0).toFixed(2).replace('.', ',') + ' €'; }
+  function fmt(n) { return ((n || 0).toFixed(2)).replace('.', ',') + ' €'; }
   function fmtDate(d) {
     if (!d) return '–';
     return d.toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
   }
+  function fmtTime(d) {
+    if (!d) return '';
+    return d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+  }
+ 
+  // Migration
+  function migrateHours(h) {
+    const result = {};
+    Object.keys(h).forEach(k => {
+      const day = h[k];
+      if (day.slots) result[k] = day;
+      else if (day.open && day.close) result[k] = { closed: !!day.closed, slots: [{ open: day.open, close: day.close }] };
+      else result[k] = { closed: true, slots: [] };
+    });
+    return result;
+  }
  
   // ════════════════════════════════════════════════════════════
-  // FIREBASE READY
+  // FIREBASE READY + AUTH
   // ════════════════════════════════════════════════════════════
   window.addEventListener('firebaseReady', () => {
     const { onAuthStateChanged } = window.firebaseHelpers;
@@ -454,6 +990,7 @@
         document.getElementById('loginScreen').style.display = 'none';
         document.getElementById('dashboard').classList.add('active');
         startLiveData();
+        startClock();
       } else {
         currentUser = null;
         document.getElementById('loginScreen').style.display = 'flex';
@@ -462,9 +999,6 @@
     });
   });
  
-  // ════════════════════════════════════════════════════════════
-  // LOGIN
-  // ════════════════════════════════════════════════════════════
   async function doLogin() {
     const email = document.getElementById('loginEmail').value.trim();
     const pw = document.getElementById('loginPassword').value;
@@ -476,15 +1010,14 @@
     try {
       const { signInWithEmailAndPassword } = window.firebaseHelpers;
       await signInWithEmailAndPassword(window.firebaseAuth, email, pw);
-      // onAuthStateChanged übernimmt
     } catch (e) {
       let msg = 'Login fehlgeschlagen.';
       if (e.code === 'auth/wrong-password' || e.code === 'auth/invalid-credential') msg = 'Falsche E-Mail oder Passwort.';
       else if (e.code === 'auth/user-not-found') msg = 'Nutzer nicht gefunden.';
-      else if (e.code === 'auth/too-many-requests') msg = 'Zu viele Versuche. Bitte warte einen Moment.';
+      else if (e.code === 'auth/too-many-requests') msg = 'Zu viele Versuche. Bitte warte.';
       else if (e.code === 'auth/network-request-failed') msg = 'Keine Internetverbindung.';
       errorEl.textContent = msg;
-      btn.disabled = false; btn.textContent = 'Anmelden';
+      btn.disabled = false; btn.textContent = '🔓 Anmelden';
     }
   }
  
@@ -494,12 +1027,21 @@
     location.reload();
   }
  
-  // Enter im Login-Feld
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' && document.getElementById('loginScreen').style.display !== 'none') {
-      doLogin();
-    }
+    if (e.key === 'Enter' && document.getElementById('loginScreen').style.display !== 'none') doLogin();
   });
+ 
+  // ════════════════════════════════════════════════════════════
+  // CLOCK
+  // ════════════════════════════════════════════════════════════
+  function startClock() {
+    const el = document.getElementById('clock');
+    function tick() {
+      const d = new Date();
+      el.textContent = d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+    }
+    tick(); setInterval(tick, 30000);
+  }
  
   // ════════════════════════════════════════════════════════════
   // LIVE DATA
@@ -508,20 +1050,17 @@
     const { collection, onSnapshot, query, orderBy, doc } = window.firebaseHelpers;
     const db = window.firebaseDB;
  
-    // Bestellungen live
     const q = query(collection(db, 'orders'), orderBy('createdAt', 'desc'));
     onSnapshot(q, (snap) => {
       allOrders = [];
       snap.forEach(d => {
         const data = d.data();
         allOrders.push({
-          id: d.id,
-          ...data,
+          id: d.id, ...data,
           createdAtDate: data.createdAt?.toDate ? data.createdAt.toDate() : new Date()
         });
       });
  
-      // Sound bei neuer Bestellung (nicht beim ersten Laden)
       if (!firstLoad) {
         const newIds = allOrders.filter(o => !knownOrderIds.has(o.id) && o.status === 'new');
         if (newIds.length > 0) {
@@ -535,25 +1074,22 @@
       renderOrders();
       renderStats();
       updateNewOrdersBadge();
+      if (selectedOrderId) renderOrderDetail();
     });
  
-    // Settings
     onSnapshot(doc(db, 'settings', 'main'), (snap) => {
       if (snap.exists()) {
         const d = snap.data();
-        if (d.hours) HOURS = d.hours;
+        if (d.hours) HOURS = migrateHours(d.hours);
         if (d.shop) SHOP_STATUS = d.shop;
       }
       renderHours();
       renderShopStatus();
     });
  
-    // Menu
     onSnapshot(doc(db, 'menu', 'main'), (snap) => {
       if (snap.exists() && snap.data().categories) {
         MENU = snap.data().categories;
-      } else {
-        MENU = getDefaultMenu();
       }
       renderPrices();
     });
@@ -562,47 +1098,6 @@
   // ════════════════════════════════════════════════════════════
   // ORDERS
   // ════════════════════════════════════════════════════════════
-  function setFilter(f, btn) {
-    currentFilter = f;
-    document.querySelectorAll('.filter-bar button').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    renderOrders();
-  }
- 
-  function updateNewOrdersBadge() {
-    const newCount = allOrders.filter(o => o.status === 'new').length;
-    const badge = document.getElementById('newOrdersBadge');
-    if (newCount > 0) {
-      badge.textContent = newCount;
-      badge.style.display = 'inline-block';
-    } else {
-      badge.style.display = 'none';
-    }
-  }
- 
-  function renderOrders() {
-    const list = document.getElementById('ordersList');
-    let orders = allOrders;
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
- 
-    if (currentFilter === 'active') {
-      orders = orders.filter(o => !['completed', 'cancelled'].includes(o.status));
-    } else if (currentFilter === 'today') {
-      orders = orders.filter(o => o.createdAtDate >= today);
-    }
- 
-    if (orders.length === 0) {
-      list.innerHTML = `<div class="empty-state">
-        <div class="emoji">${currentFilter === 'active' ? '😴' : '📭'}</div>
-        <div>${currentFilter === 'active' ? 'Keine aktiven Bestellungen' : 'Keine Bestellungen'}</div>
-      </div>`;
-      return;
-    }
- 
-    list.innerHTML = orders.map(o => renderOrderCard(o)).join('');
-  }
- 
   const STATUS_LABELS = {
     new: { label: 'Neu', icon: '🆕' },
     confirmed: { label: 'Bestätigt', icon: '✅' },
@@ -613,78 +1108,201 @@
     cancelled: { label: 'Storniert', icon: '❌' },
   };
  
-  function renderOrderCard(o) {
-    const status = STATUS_LABELS[o.status] || STATUS_LABELS.new;
-    const isDelivery = o.type === 'lieferung';
-    let actions = '';
+  function setFilter(f, btn) {
+    currentFilter = f;
+    document.querySelectorAll('.filter-tabs button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderOrders();
+  }
  
-    if (o.status === 'new') {
-      actions = `
-        <button class="btn-confirm" onclick="updateOrderStatus('${o.id}', 'confirmed')">✅ Bestätigen</button>
-        <button class="btn-cancel" onclick="cancelOrder('${o.id}')">❌ Stornieren</button>
-      `;
-    } else if (o.status === 'confirmed') {
-      actions = `
-        <button class="btn-prepare" onclick="updateOrderStatus('${o.id}', 'preparing')">🔥 In Zubereitung</button>
-        <button class="btn-cancel" onclick="cancelOrder('${o.id}')">❌ Stornieren</button>
-      `;
-    } else if (o.status === 'preparing') {
-      actions = `
-        <button class="btn-ready" onclick="updateOrderStatus('${o.id}', 'ready')">📦 Fertig</button>
-      `;
-    } else if (o.status === 'ready') {
-      if (isDelivery) {
-        actions = `<button class="btn-deliver" onclick="updateOrderStatus('${o.id}', 'delivering')">🚴 Unterwegs</button>`;
-      } else {
-        actions = `<button class="btn-complete" onclick="updateOrderStatus('${o.id}', 'completed')">✔️ Abgeholt</button>`;
-      }
-    } else if (o.status === 'delivering') {
-      actions = `<button class="btn-complete" onclick="updateOrderStatus('${o.id}', 'completed')">✔️ Geliefert</button>`;
+  function updateNewOrdersBadge() {
+    const newCount = allOrders.filter(o => o.status === 'new').length;
+    const badge = document.getElementById('newOrdersBadge');
+    if (newCount > 0) {
+      badge.textContent = newCount;
+      badge.classList.add('show');
+    } else {
+      badge.classList.remove('show');
+    }
+    const sub = document.getElementById('ordersSubtitle');
+    const activeCount = allOrders.filter(o => !['completed', 'cancelled'].includes(o.status)).length;
+    sub.textContent = `${activeCount} aktive Bestellung${activeCount === 1 ? '' : 'en'}${newCount > 0 ? ` · ${newCount} neu` : ''}`;
+  }
+ 
+  function renderOrders() {
+    const list = document.getElementById('ordersList');
+    let orders = allOrders;
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+ 
+    if (currentFilter === 'active') {
+      orders = orders.filter(o => !['completed', 'cancelled'].includes(o.status));
+    } else if (currentFilter === 'today') {
+      orders = orders.filter(o => o.createdAtDate >= today);
     }
  
-    actions += `<button class="btn-print" onclick="printOrder('${o.id}')">🖨️ Drucken</button>`;
+    if (orders.length === 0) {
+      list.innerHTML = `<div class="empty-state">
+        <div class="emoji">${currentFilter === 'active' ? '😴' : '📭'}</div>
+        <div style="font-size:15px;font-weight:600">${currentFilter === 'active' ? 'Keine aktiven Bestellungen' : 'Keine Bestellungen'}</div>
+      </div>`;
+      return;
+    }
  
+    list.innerHTML = orders.map(o => {
+      const status = STATUS_LABELS[o.status] || STATUS_LABELS.new;
+      const isDelivery = o.type === 'lieferung';
+      const customer = o.customer || {};
+      const isSelected = selectedOrderId === o.id;
+      return `<div class="order-card status-${o.status} ${isSelected ? 'selected' : ''}" onclick="selectOrder('${o.id}')">
+        <div class="order-card-top">
+          <div>
+            <div class="nr">#${o.orderNumber || o.id.slice(0,6)}</div>
+            <div class="time">${fmtTime(o.createdAtDate)} · ${isDelivery ? '🚴 Lieferung' : '🏃 Abholung'}</div>
+          </div>
+          <span class="status-badge badge-${o.status}">${status.icon} ${status.label}</span>
+        </div>
+        <div class="customer">👤 ${customer.name || '–'}</div>
+        <div class="meta">
+          <span class="type-icon">${(o.items || []).reduce((s,i) => s + i.qty, 0)} Artikel</span>
+          <span class="price">${fmt(o.total)}</span>
+        </div>
+      </div>`;
+    }).join('');
+  }
+ 
+  function selectOrder(orderId) {
+    selectedOrderId = orderId;
+    renderOrders();
+    renderOrderDetail();
+    if (window.innerWidth <= 1100) {
+      document.getElementById('orderDetailPanel').classList.add('mobile-active');
+    }
+  }
+ 
+  function closeOrderDetail() {
+    document.getElementById('orderDetailPanel').classList.remove('mobile-active');
+    selectedOrderId = null;
+    renderOrders();
+  }
+ 
+  function renderOrderDetail() {
+    const o = allOrders.find(x => x.id === selectedOrderId);
+    if (!o) {
+      document.getElementById('detailEmpty').style.display = 'flex';
+      document.getElementById('orderDetail').style.display = 'none';
+      return;
+    }
+    document.getElementById('detailEmpty').style.display = 'none';
+    const detail = document.getElementById('orderDetail');
+    detail.style.display = 'flex';
+    detail.style.flexDirection = 'column';
+ 
+    const status = STATUS_LABELS[o.status] || STATUS_LABELS.new;
+    const isDelivery = o.type === 'lieferung';
     const customer = o.customer || {};
+ 
+    let actions = '';
+    if (o.status === 'new') {
+      actions = `
+        <button class="action-btn btn-confirm" onclick="updateOrderStatus('${o.id}', 'confirmed')">✅ Bestellung bestätigen</button>
+        <div class="actions-row">
+          <button class="action-btn btn-print" onclick="printOrder('${o.id}')">🖨️ Drucken</button>
+          <button class="action-btn btn-cancel" onclick="cancelOrder('${o.id}')">❌ Stornieren</button>
+        </div>`;
+    } else if (o.status === 'confirmed') {
+      actions = `
+        <button class="action-btn btn-prepare" onclick="updateOrderStatus('${o.id}', 'preparing')">🔥 In Zubereitung</button>
+        <div class="actions-row">
+          <button class="action-btn btn-print" onclick="printOrder('${o.id}')">🖨️ Drucken</button>
+          <button class="action-btn btn-cancel" onclick="cancelOrder('${o.id}')">❌ Stornieren</button>
+        </div>`;
+    } else if (o.status === 'preparing') {
+      actions = `
+        <button class="action-btn btn-ready" onclick="updateOrderStatus('${o.id}', 'ready')">📦 Fertig</button>
+        <button class="action-btn btn-print" onclick="printOrder('${o.id}')">🖨️ Drucken</button>`;
+    } else if (o.status === 'ready') {
+      if (isDelivery) {
+        actions = `<button class="action-btn btn-deliver" onclick="updateOrderStatus('${o.id}', 'delivering')">🚴 Fahrer unterwegs</button>
+        <button class="action-btn btn-print" onclick="printOrder('${o.id}')">🖨️ Drucken</button>`;
+      } else {
+        actions = `<button class="action-btn btn-complete" onclick="updateOrderStatus('${o.id}', 'completed')">✔️ Abgeholt</button>
+        <button class="action-btn btn-print" onclick="printOrder('${o.id}')">🖨️ Drucken</button>`;
+      }
+    } else if (o.status === 'delivering') {
+      actions = `<button class="action-btn btn-complete" onclick="updateOrderStatus('${o.id}', 'completed')">✔️ Geliefert</button>
+        <button class="action-btn btn-print" onclick="printOrder('${o.id}')">🖨️ Drucken</button>`;
+    } else {
+      actions = `<button class="action-btn btn-print" onclick="printOrder('${o.id}')">🖨️ Drucken</button>`;
+    }
+ 
     const items = (o.items || []).map(i =>
-      `<div><span>${i.qty}× ${i.name}</span><span>${fmt(i.price * i.qty)}</span></div>`
+      `<div class="item">
+        <span class="item-qty">${i.qty}×</span>
+        <span class="item-name">${i.name}</span>
+        <span class="item-price">${fmt(i.price * i.qty)}</span>
+      </div>`
     ).join('');
  
-    return `<div class="order-card status-${o.status}">
-      <div class="order-header">
+    detail.innerHTML = `
+      <div class="detail-header">
         <div>
-          <div class="order-number">#${o.orderNumber || o.id.slice(0,6)}</div>
-          <div class="order-time">${fmtDate(o.createdAtDate)} · ${isDelivery ? '🚴 Lieferung' : '🏃 Abholung'} · ${o.time || 'ASAP'}</div>
+          <div class="detail-nr">#${o.orderNumber || o.id.slice(0,6)}</div>
+          <div class="detail-time">${fmtDate(o.createdAtDate)} · ${o.time || 'ASAP'}</div>
         </div>
-        <span class="order-status-badge badge-${o.status}">${status.icon} ${status.label}</span>
+        <span class="detail-status badge-${o.status}">${status.icon} ${status.label}</span>
       </div>
-      <div class="order-customer">
-        <div><strong>${customer.name || '–'}</strong></div>
-        <div>📞 <a href="tel:${customer.phone}">${customer.phone || '–'}</a></div>
-        ${isDelivery && customer.street ? `<div>📍 ${customer.street}, ${customer.plz || ''} ${customer.city || ''}</div>` : ''}
-        ${customer.email ? `<div>✉️ ${customer.email}</div>` : ''}
-        <div>💳 ${o.payment || '–'}</div>
-        ${o.note ? `<div style="margin-top:6px;padding:6px;background:#fef3c7;border-radius:4px">📝 ${o.note}</div>` : ''}
+ 
+      <div class="detail-section">
+        <div class="detail-section-title">Kunde · ${isDelivery ? '🚴 Lieferung' : '🏃 Abholung'}</div>
+        <div class="customer-card">
+          <div class="name">${customer.name || '–'}</div>
+          <div class="row">📞 <a href="tel:${customer.phone}">${customer.phone || '–'}</a></div>
+          ${isDelivery && customer.street ? `<div class="row">📍 ${customer.street}, ${customer.plz || ''} ${customer.city || ''}</div>` : ''}
+          ${customer.email ? `<div class="row">✉️ <a href="mailto:${customer.email}">${customer.email}</a></div>` : ''}
+          <div class="row">💳 ${o.payment || '–'}</div>
+          <a class="call-btn" href="tel:${customer.phone}">📞 Kunde anrufen</a>
+        </div>
       </div>
-      <div class="order-items">${items}</div>
-      ${o.discount > 0 ? `<div style="display:flex;justify-content:space-between;font-size:13px;color:#22c55e;margin-bottom:6px"><span>Abholrabatt 10%</span><span>−${fmt(o.discount)}</span></div>` : ''}
-      <div class="order-total"><span>Gesamt</span><span class="price">${fmt(o.total)}</span></div>
-      ${o.cancelReason ? `<div style="margin-top:10px;padding:8px;background:#fee2e2;color:#991b1b;border-radius:6px;font-size:13px">❌ Storno-Grund: ${o.cancelReason}</div>` : ''}
-      <div class="order-actions">${actions}</div>
-    </div>`;
+ 
+      ${o.note ? `<div class="detail-section">
+        <div class="detail-section-title">📝 Anmerkung</div>
+        <div style="background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.3);border-radius:12px;padding:12px;color:#fbbf24">${o.note}</div>
+      </div>` : ''}
+ 
+      <div class="detail-section">
+        <div class="detail-section-title">Artikel</div>
+        <div class="items-list">${items}</div>
+      </div>
+ 
+      <div class="detail-section">
+        <div class="totals-section">
+          ${o.discount > 0 ? `
+            <div class="row"><span>Zwischensumme</span><span>${fmt(o.subtotal)}</span></div>
+            <div class="row discount"><span>🎉 Abholrabatt 10%</span><span>−${fmt(o.discount)}</span></div>
+          ` : ''}
+          <div class="row total"><span>Gesamt</span><span class="price">${fmt(o.total)}</span></div>
+        </div>
+      </div>
+ 
+      ${o.cancelReason ? `<div class="detail-section">
+        <div class="detail-section-title" style="color:#f87171">❌ Storniert</div>
+        <div style="background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.3);border-radius:12px;padding:12px;color:#fca5a5">${o.cancelReason}</div>
+      </div>` : ''}
+ 
+      <div class="actions-section">${actions}</div>
+    `;
   }
  
   async function updateOrderStatus(orderId, status) {
     try {
       const { doc, updateDoc } = window.firebaseHelpers;
       await updateDoc(doc(window.firebaseDB, 'orders', orderId), { status });
-      showToast(`Status aktualisiert: ${STATUS_LABELS[status].label}`);
-    } catch (e) {
-      showToast('Fehler beim Speichern', true);
-    }
+      showToast(`Status: ${STATUS_LABELS[status].label}`, 'success');
+    } catch (e) { showToast('Fehler beim Speichern', 'error'); }
   }
  
   async function cancelOrder(orderId) {
-    const reason = prompt('Storno-Grund (optional):');
+    const reason = prompt('Storno-Grund (z.B. "Kein Kontakt zum Kunden"):');
     if (reason === null) return;
     try {
       const { doc, updateDoc } = window.firebaseHelpers;
@@ -692,42 +1310,35 @@
         status: 'cancelled',
         cancelReason: reason || 'Kein Grund angegeben'
       });
-      showToast('Bestellung storniert');
-    } catch (e) {
-      showToast('Fehler', true);
-    }
+      showToast('Bestellung storniert', 'success');
+    } catch (e) { showToast('Fehler', 'error'); }
   }
  
   function printOrder(orderId) {
     const o = allOrders.find(x => x.id === orderId);
     if (!o) return;
     const customer = o.customer || {};
-    const items = (o.items || []).map(i => `${i.qty}x ${i.name} - ${fmt(i.price * i.qty)}`).join('\n');
-    const html = `<div style="font-family:monospace;padding:20px">
-      <h2 style="text-align:center;margin:0 0 10px">🍕 BELLA PIZZA</h2>
-      <div style="text-align:center;font-size:12px;margin-bottom:20px">Rossinistraße 15, 85598 Vaterstetten</div>
+    const items = (o.items || []).map(i => `${i.qty}x ${i.name}<br>&nbsp;&nbsp;${fmt(i.price * i.qty)}`).join('<br>');
+    const html = `<div style="font-family:monospace;padding:20px;max-width:300px;font-size:13px">
+      <h2 style="text-align:center;margin:0 0 6px">🍕 BELLA PIZZA</h2>
+      <div style="text-align:center;font-size:11px;margin-bottom:12px">Rossinistraße 15, 85598 Vaterstetten<br>📞 08106 9956022</div>
       <hr>
-      <div style="font-size:14px;margin:10px 0">
-        <strong>Bestellung #${o.orderNumber}</strong><br>
-        ${fmtDate(o.createdAtDate)}<br>
-        ${o.type === 'lieferung' ? '🚴 LIEFERUNG' : '🏃 ABHOLUNG'} · ${o.time || 'ASAP'}
-      </div>
+      <strong>#${o.orderNumber}</strong><br>
+      ${fmtDate(o.createdAtDate)}<br>
+      <strong>${o.type === 'lieferung' ? '🚴 LIEFERUNG' : '🏃 ABHOLUNG'}</strong>${o.time ? ' · ' + o.time : ''}
       <hr>
-      <div style="margin:10px 0">
-        <strong>${customer.name}</strong><br>
-        Tel: ${customer.phone}<br>
-        ${o.type === 'lieferung' ? `${customer.street}<br>${customer.plz} ${customer.city}<br>` : ''}
-      </div>
+      <strong>${customer.name}</strong><br>
+      Tel: ${customer.phone}<br>
+      ${o.type === 'lieferung' ? `${customer.street}<br>${customer.plz} ${customer.city}<br>` : ''}
       <hr>
-      <pre style="white-space:pre-wrap;font-size:13px">${items}</pre>
+      ${items}
       <hr>
-      ${o.discount > 0 ? `<div>Zwischensumme: ${fmt(o.subtotal)}</div><div>Abholrabatt: −${fmt(o.discount)}</div>` : ''}
-      <div style="font-size:16px;font-weight:bold;margin-top:10px">GESAMT: ${fmt(o.total)}</div>
-      <div style="margin-top:10px">Zahlung: ${o.payment}</div>
-      ${o.note ? `<div style="margin-top:10px;padding:8px;border:1px dashed #999">📝 ${o.note}</div>` : ''}
+      ${o.discount > 0 ? `Zwischensumme: ${fmt(o.subtotal)}<br>Abholrabatt: −${fmt(o.discount)}<br>` : ''}
+      <strong style="font-size:16px">GESAMT: ${fmt(o.total)}</strong><br>
+      Zahlung: ${o.payment}
+      ${o.note ? `<hr>📝 ${o.note}` : ''}
     </div>`;
-    const printArea = document.getElementById('printArea');
-    printArea.innerHTML = html;
+    document.getElementById('printArea').innerHTML = html;
     window.print();
   }
  
@@ -746,58 +1357,43 @@
     document.getElementById('statOrdersWeek').textContent = weekOrders.length;
     document.getElementById('statRevenueWeek').textContent = fmt(weekOrders.reduce((s,o) => s + (o.total || 0), 0));
  
-    // Top items
     const itemCount = {};
     weekOrders.forEach(o => (o.items || []).forEach(i => {
-      const baseName = i.name.replace(/\s*\([^)]*\)\s*$/, ''); // Größe entfernen
+      const baseName = i.name.replace(/\s*\([^)]*\)\s*$/, '');
       itemCount[baseName] = (itemCount[baseName] || 0) + i.qty;
     }));
     const top = Object.entries(itemCount).sort((a,b) => b[1] - a[1]).slice(0, 10);
     document.getElementById('topItems').innerHTML = top.length === 0
-      ? '<p style="color:#888">Noch keine Daten.</p>'
-      : top.map(([n, c], i) => `<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #eee">
-          <span>${i+1}. ${n}</span><strong>${c}×</strong></div>`).join('');
- 
-    // Status distribution
-    const statusCount = {};
-    allOrders.forEach(o => statusCount[o.status] = (statusCount[o.status] || 0) + 1);
-    document.getElementById('statusDistribution').innerHTML = Object.entries(statusCount).map(([s, c]) => {
-      const lbl = STATUS_LABELS[s] || { icon: '?', label: s };
-      return `<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #eee">
-        <span>${lbl.icon} ${lbl.label}</span><strong>${c}</strong></div>`;
-    }).join('');
+      ? '<p style="color:var(--text-dim);text-align:center;padding:20px">Noch keine Daten.</p>'
+      : top.map(([n, c], i) => {
+          const rankClass = i === 0 ? 'gold' : i === 1 ? 'silver' : i === 2 ? 'bronze' : '';
+          return `<div class="row"><div class="rank ${rankClass}">${i+1}</div><div class="name">${n}</div><div class="count">${c}× verkauft</div></div>`;
+        }).join('');
   }
  
   // ════════════════════════════════════════════════════════════
   // PRICES
   // ════════════════════════════════════════════════════════════
-  function getDefaultMenu() {
-    // Wird nur verwendet wenn noch nichts in Firebase ist
-    // Importiert aus index.html-Logik
-    return [];
-  }
- 
   function renderPrices() {
     const list = document.getElementById('pricesList');
     if (!MENU || MENU.length === 0) {
-      list.innerHTML = '<p style="color:#888;text-align:center;padding:20px">Lade Speisekarte... Falls nichts erscheint, klicke unten auf "Standard-Menü laden".</p>' +
-        '<button class="save-btn" style="display:block;margin:0 auto" onclick="loadDefaultMenu()">📥 Standard-Menü laden</button>';
+      list.innerHTML = '<div class="panel-card"><p style="color:var(--text-dim);text-align:center;padding:30px">Noch keine Speisekarte in der Datenbank gespeichert. Sobald die erste Bestellung eingeht oder du etwas änderst, wird sie automatisch erstellt. Du kannst auch unten klicken um die Standard-Speisekarte zu laden.</p><button class="action-btn btn-primary" onclick="loadDefaultMenuFromIndex()">📥 Standard-Speisekarte laden</button></div>';
       return;
     }
     let html = '';
     MENU.forEach((cat, ci) => {
-      html += `<div class="menu-category"><h3>${cat.icon} ${cat.title}</h3>`;
+      html += `<div class="price-category"><h3>${cat.icon} ${cat.title}</h3>`;
       cat.items.forEach((item, ii) => {
         const key = `${ci}-${ii}`;
         const currentPrice = priceChanges[key] !== undefined ? priceChanges[key] : item.price;
         const changed = priceChanges[key] !== undefined && priceChanges[key] !== item.price;
         html += `<div class="price-row">
-          <div class="name">${item.name}${item.sizes ? ' <span style="color:#888;font-size:12px">(Basispreis)</span>' : ''}</div>
-          <input type="number" step="0.10" min="0" value="${currentPrice.toFixed(2)}"
-            class="${changed ? 'changed' : ''}"
-            data-key="${key}"
-            onchange="onPriceChange(${ci}, ${ii}, this.value, this)">
-          <span style="text-align:right;color:#888;font-size:12px">${changed ? '✏️ Geändert' : ''}</span>
+          <div class="name">${item.name}${item.sizes ? ' <span class="hint">(Basispreis · 28cm)</span>' : ''}</div>
+          <div class="price-input-wrap">
+            <input type="number" step="0.10" min="0" value="${currentPrice.toFixed(2)}"
+              class="${changed ? 'changed' : ''}"
+              onchange="onPriceChange(${ci}, ${ii}, this.value, this)">
+          </div>
         </div>`;
       });
       html += `</div>`;
@@ -837,62 +1433,55 @@
     const newMenu = JSON.parse(JSON.stringify(MENU));
     Object.entries(priceChanges).forEach(([key, price]) => {
       const [ci, ii] = key.split('-').map(Number);
-      if (newMenu[ci] && newMenu[ci].items[ii]) {
-        newMenu[ci].items[ii].price = price;
-      }
+      if (newMenu[ci] && newMenu[ci].items[ii]) newMenu[ci].items[ii].price = price;
     });
     try {
       const { doc, setDoc } = window.firebaseHelpers;
       await setDoc(doc(window.firebaseDB, 'menu', 'main'), { categories: newMenu });
       priceChanges = {};
-      showToast('✅ Preise gespeichert! Sind jetzt online.');
-    } catch (e) {
-      console.error(e);
-      showToast('Fehler beim Speichern', true);
-    }
+      showToast('✅ Preise gespeichert! Sind jetzt online.', 'success');
+    } catch (e) { showToast('Fehler beim Speichern', 'error'); }
   }
  
-  async function loadDefaultMenu() {
-    if (!confirm('Standard-Menü in Firebase speichern? Damit wird das Menü auf der Kundenseite verfügbar.')) return;
+  async function loadDefaultMenuFromIndex() {
+    if (!confirm('Standard-Speisekarte in Firebase laden? Die Speisekarte aus der Kundenseite wird übernommen.')) return;
     try {
-      const res = await fetch('default-menu.json').catch(() => null);
-      let defaultMenu;
-      if (res && res.ok) {
-        defaultMenu = await res.json();
-      } else {
-        // Fallback: minimales Default
-        defaultMenu = getMinimalDefaultMenu();
-      }
-      const { doc, setDoc } = window.firebaseHelpers;
-      await setDoc(doc(window.firebaseDB, 'menu', 'main'), { categories: defaultMenu });
-      showToast('✅ Standard-Menü geladen!');
-    } catch (e) {
-      console.error(e);
-      showToast('Fehler', true);
-    }
-  }
- 
-  function getMinimalDefaultMenu() {
-    const PIZZA_SIZES = [
-      { id: '28', label: '28 cm', sub: 'Klein', add: 0 },
-      { id: '32', label: '32 cm', sub: 'Standard', add: 3 },
-      { id: 'fam', label: 'Familie', sub: '~45 cm', add: 6 },
-    ];
-    return [
-      { id: 'pizza', icon: '🍕', title: 'Pizza Spezialitäten', mainDish: true,
-        items: [
+      const PIZZA_SIZES = [{ id: '28', label: '28 cm', sub: 'Klein', add: 0, onRequest: false }, { id: '32', label: '32 cm', sub: 'Standard', add: 3, onRequest: false }, { id: 'fam', label: 'Familie', sub: 'Auf Anfrage', add: null, onRequest: true }];
+      const BROT_SIZES = [{ id: '28', label: '28 cm', sub: 'Klein', add: 0, onRequest: false }, { id: '32', label: '32 cm', sub: 'Standard', add: 2, onRequest: false }, { id: 'fam', label: 'Familie', sub: 'Auf Anfrage', add: null, onRequest: true }];
+      const defaultMenu = [
+        { id: 'beliebt', icon: '❤️', title: 'Die beliebtesten Produkte', mainDish: true, items: [
+          { name: 'Pizza Margherita', price: 8.90, desc: 'Tomatensauce, Mozzarella und frisches Basilikum.', sizes: PIZZA_SIZES },
+          { name: 'Pizza Salami', price: 9.90, desc: 'Tomatensauce, Mozzarella und würzige Salami.', sizes: PIZZA_SIZES },
+          { name: 'Pizza Vegetaria', price: 10.50, desc: 'Paprika, Champignons, Zwiebeln, Oliven und Mais.', sizes: PIZZA_SIZES },
+        ]},
+        { id: 'pizza', icon: '🍕', title: 'Pizza Spezialitäten', mainDish: true, note: 'Alle Pizzen mit Tomatensauce und Käse. Familiengröße: Preis auf Anfrage.', items: [
+          { name: 'Pizzabrot', price: 6.00, desc: 'Ohne Tomatensauce, ohne Käse.', sizes: BROT_SIZES },
+          { name: 'Pizzabrot mit Knoblauch', price: 6.00, desc: 'Mit Knoblauch.', sizes: BROT_SIZES },
           { name: 'Pizza Margherita', price: 9.00, desc: 'Tomatensauce und Mozzarella.', sizes: PIZZA_SIZES },
           { name: 'Pizza Salami', price: 9.90, desc: 'Mit Salami.', sizes: PIZZA_SIZES },
           { name: 'Pizza Hawaii', price: 9.90, desc: 'Mit Vorderschinken und Ananas.', sizes: PIZZA_SIZES },
-        ]
-      },
-      { id: 'getraenke', icon: '🥤', title: 'Getränke', mainDish: false,
-        items: [
-          { name: 'Coca-Cola 1,0l', price: 3.50, desc: '' },
-          { name: 'Apfelsaft 1,0l', price: 3.75, desc: '' },
-        ]
-      },
-    ];
+          { name: 'Pizza Funghi', price: 9.90, desc: 'Mit Champignons.', sizes: PIZZA_SIZES },
+          { name: 'Pizza Diavolo', price: 10.50, desc: 'Salami, Peperoni, Knoblauch, scharf.', sizes: PIZZA_SIZES },
+        ]},
+        { id: 'pasta', icon: '🍝', title: 'Pasta Spezialitäten', mainDish: true, items: [
+          { name: 'Spaghetti Napoli', price: 10.90, desc: 'Mit Tomatensauce.' },
+          { name: 'Spaghetti Carbonara', price: 11.50, desc: 'Mit Vorderschinken, Ei und Sahnesauce.' },
+          { name: 'Penne Arrabbiata', price: 10.90, desc: 'Knoblauch und Tomatensauce.' },
+        ]},
+        { id: 'huehnerfleisch', icon: '🍗', title: 'Hühnerfleisch-Spezialitäten', mainDish: true, items: [
+          { name: 'Chicken Curry', price: 14.90, desc: 'In Currysauce.' },
+          { name: 'Butter Chicken', price: 14.90, desc: 'In Butter-Tomatensauce.' },
+          { name: 'Chicken Tikka Masala', price: 14.90, desc: 'In Masalasauce.' },
+        ]},
+        { id: 'getraenke', icon: '🥤', title: 'Getränke', mainDish: false, items: [
+          { name: 'Coca-Cola 1,0l', price: 3.50, desc: 'Erfrischungsgetränk.' },
+          { name: 'Apfelsaft 1,0l', price: 3.75, desc: 'zzgl. Pfand.' },
+        ]},
+      ];
+      const { doc, setDoc } = window.firebaseHelpers;
+      await setDoc(doc(window.firebaseDB, 'menu', 'main'), { categories: defaultMenu });
+      showToast('✅ Standard-Speisekarte geladen!', 'success');
+    } catch (e) { console.error(e); showToast('Fehler', 'error'); }
   }
  
   // ════════════════════════════════════════════════════════════
@@ -902,86 +1491,128 @@
     const list = document.getElementById('hoursList');
     if (!list) return;
     const days = [
-      { key: 'mo', label: 'Montag' },
-      { key: 'di', label: 'Dienstag' },
-      { key: 'mi', label: 'Mittwoch' },
-      { key: 'do', label: 'Donnerstag' },
-      { key: 'fr', label: 'Freitag' },
-      { key: 'sa', label: 'Samstag' },
+      { key: 'mo', label: 'Montag' }, { key: 'di', label: 'Dienstag' },
+      { key: 'mi', label: 'Mittwoch' }, { key: 'do', label: 'Donnerstag' },
+      { key: 'fr', label: 'Freitag' }, { key: 'sa', label: 'Samstag' },
       { key: 'so', label: 'Sonntag' },
     ];
     list.innerHTML = days.map(d => {
-      const h = HOURS[d.key] || { open: '17:00', close: '22:30', closed: false };
-      return `<div class="day-row">
-        <div class="label">${d.label}</div>
-        <input type="time" id="open-${d.key}" value="${h.open}" ${h.closed ? 'disabled' : ''}>
-        <input type="time" id="close-${d.key}" value="${h.close}" ${h.closed ? 'disabled' : ''}>
-        <label class="switch" title="Geöffnet/Geschlossen">
-          <input type="checkbox" ${!h.closed ? 'checked' : ''} onchange="toggleDayClosed('${d.key}', this)">
-          <span class="slider"></span>
-        </label>
+      const h = HOURS[d.key] || { closed: false, slots: [{ open: '11:00', close: '21:50' }] };
+      const slots = (h.slots || []).map((s, idx) => `<div class="hours-slot">
+        <input type="time" id="open-${d.key}-${idx}" value="${s.open}" ${h.closed ? 'disabled' : ''}>
+        <input type="time" id="close-${d.key}-${idx}" value="${s.close}" ${h.closed ? 'disabled' : ''}>
+        ${(h.slots.length > 1) ? `<button class="remove-slot" onclick="removeSlot('${d.key}', ${idx})" title="Slot entfernen">×</button>` : '<div></div>'}
+      </div>`).join('');
+      return `<div class="hours-day">
+        <div class="hours-day-top">
+          <div class="hours-day-name">${d.label}</div>
+          <label class="switch" title="Geöffnet/Geschlossen">
+            <input type="checkbox" ${!h.closed ? 'checked' : ''} onchange="toggleDayClosed('${d.key}', this)">
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div class="hours-slots">
+          ${slots || '<p style="color:var(--text-dim);font-size:13px;text-align:center;padding:8px">Geschlossen</p>'}
+        </div>
+        ${!h.closed && (h.slots || []).length < 3 ? `<button class="add-slot-btn" onclick="addSlot('${d.key}')">+ Weiteren Zeitraum hinzufügen (z.B. Mittagspause)</button>` : ''}
       </div>`;
     }).join('');
   }
  
   function toggleDayClosed(dayKey, checkbox) {
     const isOpen = checkbox.checked;
-    document.getElementById('open-' + dayKey).disabled = !isOpen;
-    document.getElementById('close-' + dayKey).disabled = !isOpen;
+    if (!HOURS[dayKey]) HOURS[dayKey] = { closed: false, slots: [] };
+    HOURS[dayKey].closed = !isOpen;
+    if (isOpen && (!HOURS[dayKey].slots || HOURS[dayKey].slots.length === 0)) {
+      HOURS[dayKey].slots = [{ open: '17:00', close: '21:50' }];
+    }
+    renderHours();
+  }
+ 
+  function addSlot(dayKey) {
+    if (!HOURS[dayKey].slots) HOURS[dayKey].slots = [];
+    HOURS[dayKey].slots.push({ open: '17:00', close: '21:50' });
+    renderHours();
+  }
+ 
+  function removeSlot(dayKey, idx) {
+    HOURS[dayKey].slots.splice(idx, 1);
+    renderHours();
   }
  
   async function saveHours() {
     const days = ['mo','di','mi','do','fr','sa','so'];
     const newHours = {};
     days.forEach(k => {
-      const checkbox = document.querySelector(`#hoursList .day-row:nth-child(${days.indexOf(k)+1}) .switch input`);
-      const isOpen = checkbox ? checkbox.checked : true;
-      newHours[k] = {
-        open: document.getElementById('open-' + k).value,
-        close: document.getElementById('close-' + k).value,
-        closed: !isOpen
-      };
+      const day = HOURS[k] || { closed: false, slots: [] };
+      newHours[k] = { closed: day.closed, slots: [] };
+      (day.slots || []).forEach((_, idx) => {
+        const openEl = document.getElementById(`open-${k}-${idx}`);
+        const closeEl = document.getElementById(`close-${k}-${idx}`);
+        if (openEl && closeEl) {
+          newHours[k].slots.push({ open: openEl.value, close: closeEl.value });
+        }
+      });
     });
     try {
       const { doc, setDoc } = window.firebaseHelpers;
       await setDoc(doc(window.firebaseDB, 'settings', 'main'), { hours: newHours, shop: SHOP_STATUS }, { merge: true });
-      showToast('✅ Öffnungszeiten gespeichert');
-    } catch (e) {
-      showToast('Fehler', true);
-    }
+      showToast('✅ Öffnungszeiten gespeichert', 'success');
+    } catch (e) { showToast('Fehler', 'error'); }
   }
  
   function renderShopStatus() {
     const sw = document.getElementById('shopClosedSwitch');
     const title = document.getElementById('closedTitle');
     const sub = document.getElementById('closedSub');
-    const toggle = document.getElementById('closedToggle');
+    const banner = document.getElementById('closedBanner');
     const msgInput = document.getElementById('closedMessage');
-    if (sw) sw.checked = SHOP_STATUS.closed || false;
+    const pill = document.getElementById('shopStatusPill');
+    const pillText = document.getElementById('shopStatusText');
+    if (sw) sw.checked = !SHOP_STATUS.closed;
     if (msgInput) msgInput.value = SHOP_STATUS.message || '';
     if (SHOP_STATUS.closed) {
       title.textContent = '🔴 Restaurant ist geschlossen';
       sub.textContent = 'Kunden können aktuell nicht bestellen';
-      toggle.classList.remove('inactive');
+      banner.classList.remove('is-open');
+      banner.classList.add('is-closed');
+      pill.classList.remove('open');
+      pill.classList.add('closed');
+      pillText.textContent = 'Geschlossen';
     } else {
       title.textContent = '🟢 Restaurant ist geöffnet';
       sub.textContent = 'Kunden können bestellen';
-      toggle.classList.add('inactive');
+      banner.classList.remove('is-closed');
+      banner.classList.add('is-open');
+      pill.classList.add('open');
+      pill.classList.remove('closed');
+      pillText.textContent = 'Geöffnet';
     }
   }
  
   async function toggleShopClosed() {
     const sw = document.getElementById('shopClosedSwitch');
-    SHOP_STATUS.closed = sw.checked;
+    SHOP_STATUS.closed = !sw.checked;
     try {
       const { doc, setDoc } = window.firebaseHelpers;
       await setDoc(doc(window.firebaseDB, 'settings', 'main'), { shop: SHOP_STATUS }, { merge: true });
-      showToast(SHOP_STATUS.closed ? '🔴 Restaurant geschlossen' : '🟢 Restaurant geöffnet');
+      showToast(SHOP_STATUS.closed ? '🔴 Restaurant geschlossen' : '🟢 Restaurant geöffnet', 'success');
       renderShopStatus();
     } catch (e) {
-      showToast('Fehler', true);
+      showToast('Fehler', 'error');
       sw.checked = !sw.checked;
     }
+  }
+ 
+  async function quickToggleShop() {
+    if (!confirm(SHOP_STATUS.closed ? '🟢 Restaurant öffnen?' : '🔴 Restaurant schließen? (Kunden können dann nicht bestellen)')) return;
+    SHOP_STATUS.closed = !SHOP_STATUS.closed;
+    try {
+      const { doc, setDoc } = window.firebaseHelpers;
+      await setDoc(doc(window.firebaseDB, 'settings', 'main'), { shop: SHOP_STATUS }, { merge: true });
+      showToast(SHOP_STATUS.closed ? '🔴 Restaurant geschlossen' : '🟢 Restaurant geöffnet', 'success');
+      renderShopStatus();
+    } catch (e) { showToast('Fehler', 'error'); }
   }
  
   async function saveClosedMessage() {
@@ -989,67 +1620,76 @@
     try {
       const { doc, setDoc } = window.firebaseHelpers;
       await setDoc(doc(window.firebaseDB, 'settings', 'main'), { shop: SHOP_STATUS }, { merge: true });
-      showToast('✅ Nachricht gespeichert');
-    } catch (e) {
-      showToast('Fehler', true);
-    }
+      showToast('✅ Nachricht gespeichert', 'success');
+    } catch (e) { showToast('Fehler', 'error'); }
   }
  
   // ════════════════════════════════════════════════════════════
-  // TABS & UI
+  // UI HELPERS
   // ════════════════════════════════════════════════════════════
   function showTab(tabId, btn) {
     document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
     document.getElementById('tab-' + tabId).classList.add('active');
-    document.querySelectorAll('.tabs-nav button').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
   }
  
-  function showToast(msg, isError = false) {
+  function showToast(msg, type = '') {
     const t = document.getElementById('toast');
     t.textContent = msg;
-    t.className = isError ? 'show error' : 'show';
-    setTimeout(() => t.className = '', 3500);
+    t.className = type ? `show ${type}` : 'show';
+    clearTimeout(t._timer);
+    t._timer = setTimeout(() => t.className = '', 3500);
   }
  
   function playNewOrderSound() {
-    // Beep mit Web Audio API (zuverlässiger als Audio-Tag)
     try {
-      const ctx = new (window.AudioContext || window.webkitAudioContext)();
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.connect(gain); gain.connect(ctx.destination);
-      osc.frequency.value = 800;
-      gain.gain.setValueAtTime(0.3, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.5);
-      osc.start(); osc.stop(ctx.currentTime + 0.5);
-      setTimeout(() => {
-        const osc2 = ctx.createOscillator();
-        const gain2 = ctx.createGain();
-        osc2.connect(gain2); gain2.connect(ctx.destination);
-        osc2.frequency.value = 1000;
-        gain2.gain.setValueAtTime(0.3, ctx.currentTime);
-        gain2.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.5);
-        osc2.start(); osc2.stop(ctx.currentTime + 0.5);
-      }, 200);
+      if (!audioContext) audioContext = new (window.AudioContext || window.webkitAudioContext)();
+      const ctx = audioContext;
+      const playTone = (freq, when, duration = 0.4) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.frequency.value = freq;
+        osc.type = 'sine';
+        gain.gain.setValueAtTime(0, ctx.currentTime + when);
+        gain.gain.linearRampToValueAtTime(0.4, ctx.currentTime + when + 0.05);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + when + duration);
+        osc.start(ctx.currentTime + when); osc.stop(ctx.currentTime + when + duration);
+      };
+      playTone(880, 0);
+      playTone(1108, 0.15);
+      playTone(1318, 0.3);
     } catch (e) { console.log('Sound nicht möglich:', e); }
   }
+ 
+  // Audio Context bei erstem Klick aktivieren (Browser-Anforderung)
+  document.addEventListener('click', () => {
+    if (!audioContext) {
+      try { audioContext = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {}
+    }
+  }, { once: true });
  
   // Globale Funktionen
   window.doLogin = doLogin;
   window.doLogout = doLogout;
   window.showTab = showTab;
   window.setFilter = setFilter;
+  window.selectOrder = selectOrder;
+  window.closeOrderDetail = closeOrderDetail;
   window.updateOrderStatus = updateOrderStatus;
   window.cancelOrder = cancelOrder;
   window.printOrder = printOrder;
   window.onPriceChange = onPriceChange;
   window.discardChanges = discardChanges;
   window.saveAllPrices = saveAllPrices;
-  window.loadDefaultMenu = loadDefaultMenu;
+  window.loadDefaultMenuFromIndex = loadDefaultMenuFromIndex;
   window.toggleDayClosed = toggleDayClosed;
+  window.addSlot = addSlot;
+  window.removeSlot = removeSlot;
   window.saveHours = saveHours;
   window.toggleShopClosed = toggleShopClosed;
+  window.quickToggleShop = quickToggleShop;
   window.saveClosedMessage = saveClosedMessage;
 </script>
  
