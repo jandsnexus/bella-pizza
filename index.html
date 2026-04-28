@@ -112,8 +112,11 @@
       transition: all 0.15s;
     }
     .size-btn:hover, .size-btn:active { border-color: #c62828; background: #fff6f3; }
+    .size-btn.no-price { border-color: #f59e0b; background: #fffbeb; }
+    .size-btn.no-price:hover { background: #fef3c7; }
     .size-btn .size-label { font-weight: bold; font-size: 13px; color: #333; }
     .size-btn .size-price { color: #c62828; font-weight: bold; font-size: 14px; }
+    .size-btn.no-price .size-price { color: #f59e0b; font-size: 12px; }
  
     .main-dish-badge {
       display: inline-block; background: #fef3c7; color: #92400e;
@@ -273,7 +276,6 @@
     }
   </style>
  
-  <!-- Firebase SDK -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-app.js";
     import { getFirestore, collection, addDoc, doc, getDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore.js";
@@ -290,13 +292,10 @@
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
  
-    // Global verfügbar machen
     window.firebaseDB = db;
     window.firebaseHelpers = {
       collection, addDoc, doc, getDoc, onSnapshot, serverTimestamp
     };
- 
-    // Trigger event wenn Firebase fertig
     window.dispatchEvent(new Event('firebaseReady'));
   </script>
 </head>
@@ -316,7 +315,7 @@
 </header>
  
 <div id="closedBanner" class="closed-banner" style="display:none">
-  🚫 <span id="closedText">Wir haben heute leider geschlossen</span>
+  🚫 <span id="closedText">Wir haben aktuell leider geschlossen</span>
 </div>
  
 <div id="mobileCatBar"></div>
@@ -376,15 +375,22 @@
     <label>Wähle eine Zeit</label>
     <select id="timeSelect">
       <option value="">So schnell wie möglich</option>
-      <option>Heute 17:00</option>
-      <option>Heute 17:30</option>
-      <option>Heute 18:00</option>
-      <option>Heute 18:30</option>
-      <option>Heute 19:00</option>
-      <option>Heute 19:30</option>
-      <option>Heute 20:00</option>
-      <option>Heute 20:30</option>
-      <option>Heute 21:00</option>
+      <option>11:00</option>
+      <option>11:30</option>
+      <option>12:00</option>
+      <option>12:30</option>
+      <option>13:00</option>
+      <option>13:30</option>
+      <option>17:00</option>
+      <option>17:30</option>
+      <option>18:00</option>
+      <option>18:30</option>
+      <option>19:00</option>
+      <option>19:30</option>
+      <option>20:00</option>
+      <option>20:30</option>
+      <option>21:00</option>
+      <option>21:30</option>
     </select>
  
     <h3 style="margin:14px 0 6px">Deine Bestellung</h3>
@@ -431,8 +437,8 @@
         <div style="font-weight:bold;margin-bottom:10px">📍 Adresse & Kontakt</div>
         <div style="color:#555;line-height:2;font-size:14px">
           <div>📫 Rossinistraße 15, 85598 Vaterstetten</div>
-          <div>📞 <a href="tel:080020207702" style="color:#c62828;text-decoration:none">0800 202 07 702</a></div>
-          <div>✉️ <a href="mailto:info@bellapizza.de" style="color:#c62828;text-decoration:none">info@bellapizza.de</a></div>
+          <div>📞 <a href="tel:+4981069956022" style="color:#c62828;text-decoration:none">08106 9956022</a></div>
+          <div>✉️ <a href="mailto:1974jassi@gmail.com" style="color:#c62828;text-decoration:none">1974jassi@gmail.com</a></div>
         </div>
       </div>
  
@@ -440,6 +446,13 @@
         <div style="font-weight:bold;margin-bottom:8px;color:#166534">🎉 Abholrabatt</div>
         <div style="color:#166534;font-size:14px;line-height:1.5">
           Bei Selbstabholung erhältst du <strong>10% Rabatt</strong> auf alle Hauptgerichte.
+        </div>
+      </div>
+ 
+      <div style="background:#fef3c7;border-radius:10px;padding:18px">
+        <div style="font-weight:bold;margin-bottom:8px;color:#92400e">📞 Familienpizza?</div>
+        <div style="color:#92400e;font-size:14px;line-height:1.5">
+          Für die Familiengröße bitte direkt im Restaurant anrufen: <a href="tel:+4981069956022" style="color:#c62828;font-weight:bold">08106 9956022</a>
         </div>
       </div>
     </div>
@@ -470,17 +483,18 @@
   window.addEventListener('load', () => window.scrollTo(0, 0));
  
   // ════════════════════════════════════════════════════════════
-  // STANDARD-MENU (wird verwendet, falls Firebase noch leer ist)
+  // STANDARD-MENU
   // ════════════════════════════════════════════════════════════
+  // Sizes mit Pizza/Brot-Aufschlag, Familie ohne Preis (auf Anfrage)
   const PIZZA_SIZES = [
-    { id: '28', label: '28 cm',     sub: 'Klein',    add: 0 },
-    { id: '32', label: '32 cm',     sub: 'Standard', add: 3 },
-    { id: 'fam',label: 'Familie',   sub: '~45 cm',   add: 6 },
+    { id: '28', label: '28 cm',     sub: 'Klein',    add: 0,     onRequest: false },
+    { id: '32', label: '32 cm',     sub: 'Standard', add: 3,     onRequest: false },
+    { id: 'fam',label: 'Familie',   sub: 'Auf Anfrage', add: null, onRequest: true },
   ];
   const BROT_SIZES = [
-    { id: '28', label: '28 cm',     sub: 'Klein',    add: 0 },
-    { id: '32', label: '32 cm',     sub: 'Standard', add: 2 },
-    { id: 'fam',label: 'Familie',   sub: '~45 cm',   add: 4 },
+    { id: '28', label: '28 cm',     sub: 'Klein',    add: 0,     onRequest: false },
+    { id: '32', label: '32 cm',     sub: 'Standard', add: 2,     onRequest: false },
+    { id: 'fam',label: 'Familie',   sub: 'Auf Anfrage', add: null, onRequest: true },
   ];
  
   const DEFAULT_MENU = [
@@ -512,7 +526,7 @@
       ]
     },
     { id: 'pizza', icon: '🍕', title: 'Pizza Spezialitäten', mainDish: true,
-      note: 'Alle Pizzen werden mit Tomatensauce und Käse zubereitet. Wähle deine Größe nach Klick auf "+".',
+      note: 'Alle Pizzen werden mit Tomatensauce und Käse zubereitet. Wähle deine Größe nach Klick auf "+". Familiengröße: Preis auf Anfrage.',
       items: [
         { name: 'Pizzabrot', price: 6.00, desc: 'Ohne Tomatensauce, ohne Käse.', sizes: BROT_SIZES },
         { name: 'Pizzabrot mit Knoblauch', price: 6.00, desc: 'Mit Knoblauch.', sizes: BROT_SIZES },
@@ -598,14 +612,16 @@
     },
   ];
  
+  // Mo-Fr: Mittagspause 14:00-17:00, Sa: 16:00-23:00, So: 16:00-22:30
+  // Speichern: zwei Slots pro Tag (slot1 + slot2). Wenn nur ein Slot, nur slot1 nutzen.
   const DEFAULT_HOURS = {
-    mo: { open: '17:00', close: '22:30', closed: false },
-    di: { open: '17:00', close: '22:30', closed: false },
-    mi: { open: '17:00', close: '22:30', closed: false },
-    do: { open: '17:00', close: '22:30', closed: false },
-    fr: { open: '17:00', close: '22:30', closed: false },
-    sa: { open: '16:00', close: '23:00', closed: false },
-    so: { open: '16:00', close: '22:30', closed: false },
+    mo: { closed: false, slots: [{ open: '11:00', close: '14:00' }, { open: '17:00', close: '21:50' }] },
+    di: { closed: false, slots: [{ open: '11:00', close: '14:00' }, { open: '17:00', close: '21:50' }] },
+    mi: { closed: false, slots: [{ open: '11:00', close: '14:00' }, { open: '17:00', close: '21:50' }] },
+    do: { closed: false, slots: [{ open: '11:00', close: '14:00' }, { open: '17:00', close: '21:50' }] },
+    fr: { closed: false, slots: [{ open: '11:00', close: '14:00' }, { open: '17:00', close: '21:50' }] },
+    sa: { closed: false, slots: [{ open: '16:00', close: '23:00' }] },
+    so: { closed: false, slots: [{ open: '16:00', close: '22:30' }] },
   };
  
   const PLZ_ZONES = {
@@ -624,9 +640,6 @@
     "85622": ["Feldkirchen", 25],
   };
  
-  // ════════════════════════════════════════════════════════════
-  // STATE
-  // ════════════════════════════════════════════════════════════
   let MENU = DEFAULT_MENU;
   let HOURS = DEFAULT_HOURS;
   let SHOP_STATUS = { closed: false, message: '' };
@@ -639,15 +652,27 @@
   function fmt(n) { return n.toFixed(2).replace('.', ',') + ' €'; }
   function escapeAttr(s) { return String(s).replace(/'/g, "\\'").replace(/"/g, '&quot;'); }
  
-  // ════════════════════════════════════════════════════════════
-  // FIREBASE LOAD
-  // ════════════════════════════════════════════════════════════
+  // Migration: Alte Hours-Struktur (open/close direkt) zu neuer (slots-Array)
+  function migrateHours(h) {
+    const result = {};
+    Object.keys(h).forEach(k => {
+      const day = h[k];
+      if (day.slots) {
+        result[k] = day;
+      } else if (day.open && day.close) {
+        result[k] = { closed: !!day.closed, slots: [{ open: day.open, close: day.close }] };
+      } else {
+        result[k] = { closed: true, slots: [] };
+      }
+    });
+    return result;
+  }
+ 
   window.addEventListener('firebaseReady', async () => {
     try {
-      const { doc, getDoc, onSnapshot } = window.firebaseHelpers;
+      const { doc, onSnapshot } = window.firebaseHelpers;
       const db = window.firebaseDB;
  
-      // Menu live laden
       onSnapshot(doc(db, 'menu', 'main'), (snap) => {
         if (snap.exists() && snap.data().categories) {
           MENU = snap.data().categories;
@@ -655,11 +680,10 @@
         renderEverything();
       }, () => renderEverything());
  
-      // Settings (Öffnungszeiten + Status) live laden
       onSnapshot(doc(db, 'settings', 'main'), (snap) => {
         if (snap.exists()) {
           const d = snap.data();
-          if (d.hours) HOURS = d.hours;
+          if (d.hours) HOURS = migrateHours(d.hours);
           if (d.shop) SHOP_STATUS = d.shop;
         }
         renderHours();
@@ -676,7 +700,6 @@
     }
   });
  
-  // Fallback wenn Firebase nach 5s nicht geladen
   setTimeout(() => {
     const overlay = document.getElementById('loadingOverlay');
     if (overlay && overlay.style.display !== 'none') {
@@ -693,9 +716,6 @@
     renderClosedBanner();
   }
  
-  // ════════════════════════════════════════════════════════════
-  // RENDER
-  // ════════════════════════════════════════════════════════════
   function renderSidebar() {
     const sb = document.getElementById('sidebar');
     sb.innerHTML = MENU.map(c => `<a href="#${c.id}">${c.icon} ${c.title}</a>`).join('');
@@ -712,8 +732,7 @@
     const checkout = document.getElementById('checkoutBtn');
     if (SHOP_STATUS.closed) {
       banner.style.display = 'block';
-      text.textContent = SHOP_STATUS.message || 'Wir haben heute leider geschlossen';
-      // Add-Buttons deaktivieren
+      text.textContent = SHOP_STATUS.message || 'Wir haben aktuell leider geschlossen';
       document.querySelectorAll('.add').forEach(b => b.disabled = true);
       if (checkout) {
         checkout.disabled = true;
@@ -732,12 +751,17 @@
     if (!list) return;
     const labels = { mo: 'Montag', di: 'Dienstag', mi: 'Mittwoch', do: 'Donnerstag', fr: 'Freitag', sa: 'Samstag', so: 'Sonntag' };
     list.innerHTML = Object.keys(labels).map(k => {
-      const h = HOURS[k] || { closed: true };
-      const right = h.closed ? '<span style="color:#dc2626">Geschlossen</span>' : `<strong>${h.open} – ${h.close}</strong>`;
-      return `<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #eee"><span style="color:#555">${labels[k]}</span>${right}</div>`;
+      const h = HOURS[k] || { closed: true, slots: [] };
+      let right;
+      if (h.closed || !h.slots || h.slots.length === 0) {
+        right = '<span style="color:#dc2626">Geschlossen</span>';
+      } else {
+        right = h.slots.map(s => `<strong>${s.open}–${s.close}</strong>`).join(' &nbsp;·&nbsp; ');
+      }
+      return `<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #eee;align-items:center;flex-wrap:wrap;gap:6px"><span style="color:#555">${labels[k]}</span><span>${right}</span></div>`;
     }).join('');
  
-    // Open status berechnen
+    // Open status
     const now = new Date();
     const dayKeys = ['so','mo','di','mi','do','fr','sa'];
     const todayKey = dayKeys[now.getDay()];
@@ -745,13 +769,23 @@
     const el = document.getElementById('openStatus');
     const heroInfo = document.getElementById('heroOpenInfo');
     let isOpen = false;
-    if (today && !today.closed && !SHOP_STATUS.closed) {
-      const [oh, om] = today.open.split(':').map(Number);
-      const [ch, cm] = today.close.split(':').map(Number);
+    let nextOpenTime = '';
+    if (today && !today.closed && today.slots && !SHOP_STATUS.closed) {
       const nowMin = now.getHours() * 60 + now.getMinutes();
-      const openMin = oh * 60 + om;
-      const closeMin = ch * 60 + cm;
-      isOpen = nowMin >= openMin && nowMin < closeMin;
+      for (const slot of today.slots) {
+        const [oh, om] = slot.open.split(':').map(Number);
+        const [ch, cm] = slot.close.split(':').map(Number);
+        const openMin = oh * 60 + om;
+        const closeMin = ch * 60 + cm;
+        if (nowMin >= openMin && nowMin < closeMin) {
+          isOpen = true;
+          nextOpenTime = slot.close;
+          break;
+        }
+        if (nowMin < openMin && !nextOpenTime) {
+          nextOpenTime = slot.open;
+        }
+      }
     }
     if (el) {
       el.textContent = isOpen ? '🟢 Jetzt geöffnet' : '🔴 Aktuell geschlossen';
@@ -759,8 +793,8 @@
       el.style.color = isOpen ? '#166534' : '#991b1b';
     }
     if (heroInfo) {
-      if (isOpen) heroInfo.textContent = `🕔 Geöffnet bis ${today.close}`;
-      else if (today && !today.closed) heroInfo.textContent = `🕔 Öffnet um ${today.open}`;
+      if (isOpen) heroInfo.textContent = `🕔 Geöffnet bis ${nextOpenTime}`;
+      else if (nextOpenTime) heroInfo.textContent = `🕔 Öffnet um ${nextOpenTime}`;
       else heroInfo.textContent = '🕔 Heute geschlossen';
     }
   }
@@ -787,12 +821,20 @@
         if (hasSizes) {
           html += `<div class="size-options">`;
           item.sizes.forEach(s => {
-            const p = item.price + s.add;
-            html += `<button class="size-btn" onclick="addSizeToCart('${escapeAttr(item.name)}', '${s.label}', ${p}, ${cat.mainDish}, '${productId}')">
-              <span class="size-label">${s.label}</span>
-              <span style="font-size:11px;color:#888">${s.sub}</span>
-              <span class="size-price">${fmt(p)}</span>
-            </button>`;
+            if (s.onRequest) {
+              html += `<button class="size-btn no-price" onclick="showFamilyInfo('${escapeAttr(item.name)}')">
+                <span class="size-label">${s.label}</span>
+                <span style="font-size:11px;color:#92400e">${s.sub}</span>
+                <span class="size-price">📞 Anrufen</span>
+              </button>`;
+            } else {
+              const p = item.price + s.add;
+              html += `<button class="size-btn" onclick="addSizeToCart('${escapeAttr(item.name)}', '${s.label}', ${p}, ${cat.mainDish}, '${productId}')">
+                <span class="size-label">${s.label}</span>
+                <span style="font-size:11px;color:#888">${s.sub}</span>
+                <span class="size-price">${fmt(p)}</span>
+              </button>`;
+            }
           });
           html += `</div>`;
         }
@@ -802,6 +844,13 @@
     root.innerHTML = html;
     if (SHOP_STATUS.closed) {
       document.querySelectorAll('.add').forEach(b => b.disabled = true);
+    }
+  }
+ 
+  function showFamilyInfo(productName) {
+    const phone = '08106 9956022';
+    if (confirm(`📞 Familiengröße bestellen\n\nFür "${productName}" in Familiengröße bitte direkt im Restaurant anrufen:\n\n${phone}\n\nMöchtest du jetzt anrufen?`)) {
+      window.location.href = 'tel:+4981069956022';
     }
   }
  
@@ -990,7 +1039,7 @@
       showSuccess(orderNr);
     } catch (e) {
       console.error('Bestellfehler:', e);
-      alert('Fehler beim Senden. Bitte rufe uns direkt an: 0800 202 07 702');
+      alert('Fehler beim Senden. Bitte rufe uns direkt an: 08106 9956022');
       btn.disabled = false;
       updateBtn();
     }
@@ -1091,9 +1140,10 @@
     }
   }
  
-  // Globale Funktionen (für onclick im HTML)
+  // Globale Funktionen
   window.onAddClick = onAddClick;
   window.addSizeToCart = addSizeToCart;
+  window.showFamilyInfo = showFamilyInfo;
   window.addToCart = addToCart;
   window.removeFromCart = removeFromCart;
   window.setTab = setTab;
@@ -1105,3 +1155,4 @@
 </script>
 </body>
 </html>
+ 
