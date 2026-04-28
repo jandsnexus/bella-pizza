@@ -2,16 +2,24 @@
 <html lang="de">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
   <title>Bella Pizza</title>
   <style>
-    body {
+    * { -webkit-tap-highlight-color: transparent; }
+    html, body {
       margin: 0;
+      padding: 0;
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+    body {
       font-family: Arial, sans-serif;
       background: #f7f3ee;
       color: #333;
-      overflow-x: hidden;
+      -webkit-text-size-adjust: 100%;
     }
+    html { scroll-behavior: smooth; }
+ 
     header {
       background: white;
       height: 70px;
@@ -22,11 +30,12 @@
       box-shadow: 0 2px 10px rgba(0,0,0,0.1);
       position: sticky;
       top: 0;
-      z-index: 10;
+      z-index: 100;
     }
     .logo { font-size: 24px; font-weight: bold; color: #c62828; }
     nav a { margin-left: 25px; text-decoration: none; color: #333; font-weight: bold; }
     .login { background: #eee; padding: 12px 18px; border-radius: 10px; }
+ 
     .hero {
       width: 80%; margin: 25px auto; height: 280px; border-radius: 12px;
       overflow: hidden;
@@ -34,11 +43,13 @@
         url("https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?auto=format&fit=crop&w=1600&q=80");
       background-size: cover; background-position: center;
       color: white; padding: 35px;
+      box-sizing: border-box;
       display: flex; flex-direction: column; justify-content: flex-end;
     }
     .hero h1 { font-size: 38px; margin: 0; }
     .hero p { margin: 8px 0; font-size: 16px; }
-    .hero-info { margin-top: 20px; display: flex; gap: 30px; font-weight: bold; }
+    .hero-info { margin-top: 20px; display: flex; gap: 30px; font-weight: bold; flex-wrap: wrap; }
+ 
     .container {
       width: 80%; margin: auto;
       display: grid; grid-template-columns: 230px 1fr 310px;
@@ -48,7 +59,7 @@
       background: white; border-radius: 12px;
       box-shadow: 0 2px 12px rgba(0,0,0,0.08);
     }
-    .sidebar { position: sticky; top: 90px; overflow: hidden; }
+    .sidebar { position: sticky; top: 90px; overflow: hidden; max-height: calc(100vh - 110px); overflow-y: auto; }
     .sidebar a {
       display: block; padding: 12px 18px; text-decoration: none;
       color: #555; border-bottom: 1px solid #eee; font-weight: bold; font-size: 13px;
@@ -60,20 +71,20 @@
       width: 100%; padding: 16px; border: 1px solid #ddd;
       border-radius: 10px; font-size: 15px; box-sizing: border-box;
     }
-    .search button { width: 55px; border: none; border-radius: 10px; background: #eee; cursor: pointer; }
+    .search button { width: 55px; border: none; border-radius: 10px; background: #eee; cursor: pointer; font-size: 18px; }
     .search-wrapper { position: relative; flex: 1; }
     #searchResults {
-      display: none; position: absolute; top: 100%; left: 0; right: 0; z-index: 100;
+      display: none; position: absolute; top: 100%; left: 0; right: 0; z-index: 50;
       background: white; border: 1px solid #eee; border-radius: 10px;
       box-shadow: 0 8px 24px rgba(0,0,0,0.12); max-height: 320px; overflow-y: auto; margin-top: 4px;
     }
     .search-result-item {
       display: flex; justify-content: space-between; align-items: center;
-      padding: 10px 14px; cursor: pointer; border-bottom: 1px solid #f5f5f5;
+      padding: 12px 14px; cursor: pointer; border-bottom: 1px solid #f5f5f5;
     }
-    .search-result-item:hover { background: #fff6f3; }
+    .search-result-item:active { background: #fff6f3; }
     .search-result-item:last-child { border-bottom: none; }
-    h2 { margin-top: 30px; font-size: 22px; border-bottom: 2px solid #f0e8e0; padding-bottom: 8px; }
+    h2 { margin-top: 30px; font-size: 22px; border-bottom: 2px solid #f0e8e0; padding-bottom: 8px; scroll-margin-top: 130px; }
     .category-note { color: #888; font-size: 13px; margin: -10px 0 15px; font-style: italic; }
     .product {
       border: 1px solid #e5e5e5; border-radius: 10px; padding: 16px 20px;
@@ -84,18 +95,21 @@
     .product p { color: #777; line-height: 1.4; margin: 0 0 6px; font-size: 14px; }
     .price { color: #c62828; font-weight: bold; font-size: 16px; }
     .add {
-      width: 42px; height: 42px; border: none; border-radius: 10px;
+      width: 44px; height: 44px; border: none; border-radius: 10px;
       background: #c62828; color: white; font-size: 22px; cursor: pointer;
       flex-shrink: 0; align-self: center;
+      transition: transform 0.1s;
     }
-    .add:hover { background: #a81f1f; }
-    .cart { padding: 18px; position: sticky; top: 90px; }
+    .add:active { transform: scale(0.92); background: #a81f1f; }
+ 
+    .cart { padding: 18px; position: sticky; top: 90px; max-height: calc(100vh - 110px); overflow-y: auto; }
     .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 18px; }
     .tabs button { padding: 14px; border: none; border-radius: 10px; font-weight: bold; cursor: pointer; background: #f5f5f5; }
     .tabs .active { background: white; border: 1px solid #ddd; }
-    .cart input, .cart select {
+    .cart input, .cart select, .cart textarea {
       width: 100%; padding: 15px; margin: 8px 0 15px;
       border-radius: 10px; border: 1px solid #ddd; box-sizing: border-box;
+      font-family: inherit;
     }
     .cart label { color: #777; font-size: 14px; font-weight: bold; }
     #cartItems {
@@ -107,29 +121,28 @@
       width: 100%; padding: 16px; background: #c62828; color: white;
       border: none; border-radius: 10px; font-weight: bold; cursor: pointer; font-size: 15px;
     }
-    .checkout:hover { background: #a81f1f; }
+    .checkout:active { background: #a81f1f; }
+    .checkout:disabled { opacity: 0.6; cursor: not-allowed; }
+ 
     .info {
       width: 80%; margin: 30px auto; background: white; padding: 30px;
       border-radius: 12px; box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+      box-sizing: border-box;
     }
     footer { text-align: center; padding: 30px; color: #777; }
  
-    /* Smooth scroll global */
-    html { scroll-behavior: smooth; }
- 
-    /* Sidebar aktiver Link */
     .sidebar a.active-cat {
       background: #fff1eb;
       color: #c62828;
       border-left: 3px solid #c62828;
     }
  
-    /* Mobile Kategorie-Bar oben */
+    /* Mobile Kategorie-Bar */
     #mobileCatBar {
       display: none;
       position: sticky;
       top: 70px;
-      z-index: 9;
+      z-index: 40;
       background: white;
       box-shadow: 0 2px 8px rgba(0,0,0,0.08);
       overflow-x: auto;
@@ -138,13 +151,14 @@
       padding: 10px 12px;
       gap: 8px;
       scrollbar-width: none;
-      max-width: 100vw;
+      -webkit-overflow-scrolling: touch;
+      width: 100%;
       box-sizing: border-box;
     }
     #mobileCatBar::-webkit-scrollbar { display: none; }
     #mobileCatBar a {
       display: inline-block;
-      padding: 7px 14px;
+      padding: 8px 14px;
       background: #f5f5f5;
       border-radius: 20px;
       text-decoration: none;
@@ -152,56 +166,193 @@
       font-size: 13px;
       font-weight: bold;
       white-space: nowrap;
+      margin-right: 6px;
     }
     #mobileCatBar a.active-cat {
       background: #c62828;
       color: white;
     }
  
-    /* Zurück-nach-oben Button */
+    /* Zurück nach oben */
     #backToTop {
       display: none;
       position: fixed;
       bottom: 90px;
-      right: 24px;
+      right: 20px;
       z-index: 998;
       background: white;
       border: 2px solid #c62828;
       color: #c62828;
       border-radius: 50%;
-      width: 44px;
-      height: 44px;
-      font-size: 20px;
+      width: 46px;
+      height: 46px;
+      font-size: 22px;
       cursor: pointer;
       box-shadow: 0 2px 10px rgba(0,0,0,0.15);
       line-height: 1;
+      align-items: center;
+      justify-content: center;
+    }
+    #backToTop.visible { display: flex; }
+ 
+    /* Floating Cart Button */
+    #floatCartBtn {
+      display: none;
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 999;
+      background: #c62828;
+      color: white;
+      border: none;
+      border-radius: 50px;
+      padding: 14px 20px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 4px 20px rgba(198,40,40,0.45);
+      align-items: center;
+      gap: 10px;
+    }
+    #floatCartBtn.visible { display: flex; }
+    #floatCartBtn:active { transform: scale(0.96); }
+    #floatCartBadge {
+      background: white;
+      color: #c62828;
+      border-radius: 50px;
+      padding: 2px 9px;
+      font-size: 13px;
+      font-weight: bold;
     }
  
+    /* Mobile Cart Bottom-Sheet */
+    #cartOverlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 1000;
+      animation: fadeIn 0.2s ease;
+    }
+    #cartOverlay.open { display: block; }
+    @keyframes fadeIn { from { opacity: 0 } to { opacity: 1 } }
+    @keyframes slideUp { from { transform: translateY(100%) } to { transform: translateY(0) } }
+ 
+    body.cart-open { overflow: hidden; }
+ 
+    /* DESKTOP - hide mobile-only stuff */
+    #closeCartBtn { display: none; }
+ 
+    /* MOBILE LAYOUT */
     @media (max-width: 1000px) {
-      .container { grid-template-columns: 1fr; }
-      .hero, .container, .info { width: 92%; }
+      header { padding: 0 16px; }
       nav { display: none; }
+      .login { padding: 10px 14px; font-size: 14px; }
+      .logo { font-size: 20px; }
+ 
+      .hero {
+        width: calc(100% - 24px);
+        margin: 12px auto;
+        padding: 20px;
+        height: 220px;
+      }
+      .hero h1 { font-size: 28px; }
+      .hero p { font-size: 14px; }
+      .hero-info { gap: 16px; font-size: 13px; }
+ 
+      #mobileCatBar { display: block; }
+ 
+      .container {
+        width: calc(100% - 24px);
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
       .sidebar { display: none; }
-      .cart { position: static; }
-      #mobileCatBar { display: flex; }
+      .menu { padding: 16px; }
  
-      /* Verhindert horizontales Verschieben */
-      html, body { max-width: 100%; overflow-x: hidden; }
-      .hero { width: 92%; box-sizing: border-box; }
-      .info { width: 92%; box-sizing: border-box; }
-      .container { width: 92%; box-sizing: border-box; }
+      /* WICHTIG: Cart auf Mobile NICHT sticky, sonst klemmt das Scrollen */
+      .cart {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        max-height: 85vh;
+        height: auto;
+        overflow-y: auto;
+        border-radius: 20px 20px 0 0;
+        z-index: 1001;
+        transform: translateY(100%);
+        transition: transform 0.3s ease;
+        box-shadow: 0 -4px 30px rgba(0,0,0,0.25);
+        padding-bottom: 30px;
+        -webkit-overflow-scrolling: touch;
+      }
+      .cart.open { transform: translateY(0); }
  
-      /* Restaurant Info auf Mobile einspaltig */
-      .info > div { grid-template-columns: 1fr !important; }
+      #closeCartBtn {
+        display: flex;
+        position: sticky;
+        top: 0;
+        background: white;
+        width: 100%;
+        justify-content: space-between;
+        align-items: center;
+        padding: 12px 18px;
+        margin: -18px -18px 12px -18px;
+        border-bottom: 1px solid #eee;
+        z-index: 5;
+        box-sizing: border-box;
+      }
+      #closeCartBtn .grabber {
+        position: absolute;
+        top: 6px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 44px;
+        height: 4px;
+        background: #ddd;
+        border-radius: 2px;
+      }
+      #closeCartBtn h3 { margin: 0; font-size: 17px; }
+      #closeCartBtn button {
+        background: #f5f5f5;
+        border: none;
+        border-radius: 50%;
+        width: 32px;
+        height: 32px;
+        font-size: 18px;
+        cursor: pointer;
+        line-height: 1;
+      }
  
-      /* Floating Buttons kleiner auf Mobile */
-      #floatCartBtn { bottom: 16px; right: 16px; padding: 12px 16px; font-size: 14px; }
-      #backToTop    { bottom: 80px; right: 16px; width: 40px; height: 40px; font-size: 18px; }
+      .info {
+        width: calc(100% - 24px);
+        padding: 20px;
+        margin: 16px auto;
+      }
+      .info > div { grid-template-columns: 1fr !important; gap: 16px !important; }
+ 
+      /* iOS Zoom verhindern – font-size mind. 16px */
+      input, select, textarea { font-size: 16px !important; }
+ 
+      .product { padding: 14px 16px; }
+      .product h3 { font-size: 16px; }
+ 
+      h2 { scroll-margin-top: 140px; }
+ 
+      footer { padding: 20px; padding-bottom: 100px; }
+    }
+ 
+    @media (max-width: 480px) {
+      .hero { height: 180px; padding: 16px; }
+      .hero h1 { font-size: 24px; }
+      .hero-info { gap: 12px; font-size: 12px; }
+      #floatCartBtn { padding: 12px 16px; font-size: 14px; bottom: 16px; right: 16px; }
+      #backToTop { width: 42px; height: 42px; font-size: 18px; right: 16px; bottom: 80px; }
     }
   </style>
 </head>
 <body>
-<script>window.scrollTo(0, 0);</script>
  
 <header>
   <div class="logo">🍕 Bella Pizza</div>
@@ -225,7 +376,7 @@
   <a href="#lamm">🐑 Lamm</a>
   <a href="#huehnerfleisch">🍗 Hühnerfleisch</a>
   <a href="#fisch">🐟 Fisch</a>
-  <a href="#tofu">🌿 Tofu & Soja</a>
+  <a href="#tofu">🌿 Tofu &amp; Soja</a>
   <a href="#tandoori">🔥 Tandoori</a>
   <a href="#vegetarisch">🥦 Vegetarisch</a>
   <a href="#biryani">🍚 Biryani</a>
@@ -237,7 +388,6 @@
   <a href="#alkohol">🍷 Alkohol</a>
 </div>
  
-<!-- Zurück nach oben -->
 <button id="backToTop" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="Nach oben">↑</button>
  
 <section class="hero">
@@ -262,8 +412,8 @@
     <a href="#lamm">🐑 Lamm</a>
     <a href="#huehnerfleisch">🍗 Hühnerfleisch</a>
     <a href="#fisch">🐟 Fisch</a>
-    <a href="#tofu">🌿 Tofu & Soja</a>
-    <a href="#tandoori">🔥 Tandoori & Kebab</a>
+    <a href="#tofu">🌿 Tofu &amp; Soja</a>
+    <a href="#tandoori">🔥 Tandoori &amp; Kebab</a>
     <a href="#vegetarisch">🥦 Vegetarische Spezialitäten</a>
     <a href="#biryani">🍚 Biryani</a>
     <a href="#nudeln">🍜 Asiatische Nudeln</a>
@@ -283,13 +433,11 @@
       <button onclick="filterMenu()">🔎</button>
     </div>
  
-    <!-- BELIEBT -->
     <h2 id="beliebt">❤️ Die beliebtesten Produkte</h2>
     <div class="product"><div><h3>Pizza Margherita</h3><p>Tomatensauce, Mozzarella und frisches Basilikum.</p><div class="price">8,90 €</div></div><button class="add" onclick="addToCart('Pizza Margherita', 8.90)">+</button></div>
     <div class="product"><div><h3>Pizza Salami</h3><p>Tomatensauce, Mozzarella und würzige Salami.</p><div class="price">9,90 €</div></div><button class="add" onclick="addToCart('Pizza Salami', 9.90)">+</button></div>
     <div class="product"><div><h3>Pizza Vegetaria</h3><p>Paprika, Champignons, Zwiebeln, Oliven und Mais.</p><div class="price">10,50 €</div></div><button class="add" onclick="addToCart('Pizza Vegetaria', 10.50)">+</button></div>
  
-    <!-- VORSPEISEN -->
     <h2 id="vorspeisen">🥗 Warme Vorspeisen</h2>
     <div class="product"><div><h3>Vegetable Pakora (vegan)</h3><p>Gemüse in Teigmantel aus Kichererbsenmehl frittiert, dazu Minzsauce, Mangosauce und Picklessauce.</p><div class="price">6,90 €</div></div><button class="add" onclick="addToCart('Vegetable Pakora', 6.90)">+</button></div>
     <div class="product"><div><h3>Paneer Pakora</h3><p>Hausgemachter Käse in knusprigem Teigmantel aus Kichererbsenmehl, dazu Minzsauce, Mangosauce und Picklessauce.</p><div class="price">7,90 €</div></div><button class="add" onclick="addToCart('Paneer Pakora', 7.90)">+</button></div>
@@ -306,14 +454,12 @@
     <div class="product"><div><h3>Mix Teller</h3><p>Mix Teller mit Chicken Nuggets, Chili Cheese Nuggets und Pommes.</p><div class="price">11,90 €</div></div><button class="add" onclick="addToCart('Mix Teller', 11.90)">+</button></div>
     <div class="product"><div><h3>Chili Cheese Nuggets (10 Stück)</h3><p>Chili Cheese Nuggets.</p><div class="price">8,50 €</div></div><button class="add" onclick="addToCart('Chili Cheese Nuggets', 8.50)">+</button></div>
  
-    <!-- SUPPE -->
     <h2 id="suppe">🍲 Suppe</h2>
     <div class="product"><div><h3>Dal Shorba</h3><p>Indische Linsensuppe.</p><div class="price">6,00 €</div></div><button class="add" onclick="addToCart('Dal Shorba', 6.00)">+</button></div>
     <div class="product"><div><h3>Sabzi Shorba</h3><p>Indische Gemüsesuppe.</p><div class="price">6,00 €</div></div><button class="add" onclick="addToCart('Sabzi Shorba', 6.00)">+</button></div>
     <div class="product"><div><h3>Tomatencremesuppe</h3><p>Mit Sahne.</p><div class="price">6,00 €</div></div><button class="add" onclick="addToCart('Tomatencremesuppe', 6.00)">+</button></div>
     <div class="product"><div><h3>Murg Shorba</h3><p>Indische Hühnersuppe.</p><div class="price">6,50 €</div></div><button class="add" onclick="addToCart('Murg Shorba', 6.50)">+</button></div>
  
-    <!-- SALATE -->
     <h2 id="salate">🥗 Frische knackige Salate</h2>
     <p class="category-note">Alle Salate werden mit einem hausgemachten Dressing Ihrer Wahl zubereitet.</p>
     <div class="product"><div><h3>Season Salat</h3><p>Gemischter Salat.</p><div class="price">6,90 €</div></div><button class="add" onclick="addToCart('Season Salat', 6.90)">+</button></div>
@@ -324,7 +470,6 @@
     <div class="product"><div><h3>Fitness Salat</h3><p>Gemischter Salat mit Hühnerbruststreifen, Mais, Oliven und Peperoni.</p><div class="price">9,70 €</div></div><button class="add" onclick="addToCart('Fitness Salat', 9.70)">+</button></div>
     <div class="product"><div><h3>Thunfisch Salat</h3><p>Thunfisch Salat mit Gurken, Tomaten, Oliven, Paprika, Zwiebeln, Karotten und Mais.</p><div class="price">9,90 €</div></div><button class="add" onclick="addToCart('Thunfisch Salat', 9.90)">+</button></div>
  
-    <!-- PIZZA -->
     <h2 id="pizza">🍕 Pizza Spezialitäten</h2>
     <p class="category-note">Alle Pizzen werden mit Tomatensauce und Käse zubereitet.</p>
     <div class="product"><div><h3>Pizzabrot</h3><p>Ohne Tomatensauce, ohne Käse.</p><div class="price">ab 6,00 €</div></div><button class="add" onclick="addToCart('Pizzabrot', 6.00)">+</button></div>
@@ -383,7 +528,6 @@
     <div class="product"><div><h3>Pizza Salvatore 28cm</h3><p>Salami, Chicken, Champignons, Peperoni und Oliven.</p><div class="price">11,50 €</div></div><button class="add" onclick="addToCart('Pizza Salvatore 28cm', 11.50)">+</button></div>
     <div class="product"><div><h3>Pizza Bella Spezial</h3><p>Mozzarella, Rucola, Kirschtomaten und Parmesan.</p><div class="price">12,90 €</div></div><button class="add" onclick="addToCart('Pizza Bella Spezial', 12.90)">+</button></div>
  
-    <!-- PASTA -->
     <h2 id="pasta">🍝 Pasta Spezialitäten</h2>
     <div class="product"><div><h3>Tortellini Napoli</h3><p>Mit Ricotta, Spinat und Tomatensauce.</p><div class="price">11,90 €</div></div><button class="add" onclick="addToCart('Tortellini Napoli', 11.90)">+</button></div>
     <div class="product"><div><h3>Tortellini La Panna</h3><p>Mit Ricotta, Spinat, Vorderschinken und Sahnesauce.</p><div class="price">11,90 €</div></div><button class="add" onclick="addToCart('Tortellini La Panna', 11.90)">+</button></div>
@@ -402,7 +546,6 @@
     <div class="product"><div><h3>Pasta Napoli</h3><p>Nudeln mit fruchtiger Tomatensauce und Kräutern.</p><div class="price">8,50 €</div></div><button class="add" onclick="addToCart('Pasta Napoli', 8.50)">+</button></div>
     <div class="product"><div><h3>Pasta Carbonara</h3><p>Nudeln mit Sahnesauce, Ei und Putenschinken.</p><div class="price">9,90 €</div></div><button class="add" onclick="addToCart('Pasta Carbonara', 9.90)">+</button></div>
  
-    <!-- SPEZIALITÄTEN DES HAUSES -->
     <h2 id="spezialitaeten">⭐ Spezialitäten des Hauses</h2>
     <p class="category-note">Alle Spezialitäten des Hauses werden mit Basmatireis serviert.</p>
     <div class="product"><div><h3>Thai Curry (scharf)</h3><p>Gebratenes Hühnerfleisch mit rotem Curry, Kokosmilch und Gemüse.</p><div class="price">13,50 €</div></div><button class="add" onclick="addToCart('Thai Curry', 13.50)">+</button></div>
@@ -414,7 +557,6 @@
     <div class="product"><div><h3>Chicken Tikka</h3><p>Zarte marinierte gegrillte Hühnerfleischstücke.</p><div class="price">15,50 €</div></div><button class="add" onclick="addToCart('Chicken Tikka', 15.50)">+</button></div>
     <div class="product"><div><h3>Haryali Malai Kebab</h3><p>Hühnerfleisch in Spinat-, Minze- und Koriandersauce.</p><div class="price">15,50 €</div></div><button class="add" onclick="addToCart('Haryali Malai Kebab', 15.50)">+</button></div>
  
-    <!-- ENTENFLEISCH -->
     <h2 id="ente">🦆 Entenfleisch-Spezialitäten</h2>
     <p class="category-note">Alle Spezialitäten werden mit gebratenem Entenfleisch und Basmatireis serviert.</p>
     <div class="product"><div><h3>Ente Mango</h3><p>In Mango-Mandel-Sahnesauce.</p><div class="price">17,90 €</div></div><button class="add" onclick="addToCart('Ente Mango', 17.90)">+</button></div>
@@ -424,7 +566,6 @@
     <div class="product"><div><h3>Ente Masala</h3><p>In Masalasauce.</p><div class="price">17,90 €</div></div><button class="add" onclick="addToCart('Ente Masala', 17.90)">+</button></div>
     <div class="product"><div><h3>Ente Vindallosauce</h3><p>Ente mit Vindallosauce.</p><div class="price">17,90 €</div></div><button class="add" onclick="addToCart('Ente Vindallosauce', 17.90)">+</button></div>
  
-    <!-- LAMM -->
     <h2 id="lamm">🐑 Lamm-Spezialitäten</h2>
     <p class="category-note">Alle Lamm-Spezialitäten werden mit Basmatireis serviert.</p>
     <div class="product"><div><h3>Lamm Curry</h3><p>Lammfleisch in kräftiger Currysauce.</p><div class="price">16,90 €</div></div><button class="add" onclick="addToCart('Lamm Curry', 16.90)">+</button></div>
@@ -437,7 +578,6 @@
     <div class="product"><div><h3>Bhindi Ghost</h3><p>Lammfleisch mit Okraschoten in Masalasauce.</p><div class="price">16,90 €</div></div><button class="add" onclick="addToCart('Bhindi Ghost', 16.90)">+</button></div>
     <div class="product"><div><h3>Lamm Mango</h3><p>Lammfleisch in Mango-Mandel-Cashewsauce.</p><div class="price">16,90 €</div></div><button class="add" onclick="addToCart('Lamm Mango', 16.90)">+</button></div>
  
-    <!-- HÜHNERFLEISCH -->
     <h2 id="huehnerfleisch">🍗 Hühnerfleisch-Spezialitäten</h2>
     <p class="category-note">Alle Spezialitäten werden mit Hühnerfleisch und Basmatireis serviert.</p>
     <div class="product"><div><h3>Chicken Curry</h3><p>Hühnerfleisch in kräftiger Currysauce.</p><div class="price">14,90 €</div></div><button class="add" onclick="addToCart('Chicken Curry', 14.90)">+</button></div>
@@ -457,7 +597,6 @@
     <div class="product"><div><h3>Chicken Suan von Art</h3><p>Mit Gemüse, Knoblauch und Sambal-Soße.</p><div class="price">14,90 €</div></div><button class="add" onclick="addToCart('Chicken Suan von Art', 14.90)">+</button></div>
     <div class="product"><div><h3>Chicken Süß-Sauer</h3><p>Mit Ananas und Gemüse.</p><div class="price">14,90 €</div></div><button class="add" onclick="addToCart('Chicken Süß-Sauer', 14.90)">+</button></div>
  
-    <!-- FISCH -->
     <h2 id="fisch">🐟 Fisch-Spezialitäten</h2>
     <p class="category-note">Alle Fisch-Spezialitäten werden mit Basmatireis serviert.</p>
     <div class="product"><div><h3>Fisch Chili</h3><p>Fischfilet mit Paprika.</p><div class="price">15,90 €</div></div><button class="add" onclick="addToCart('Fisch Chili', 15.90)">+</button></div>
@@ -469,7 +608,6 @@
     <div class="product"><div><h3>Jheenga Chili</h3><p>Riesengarnelen in süß-saurer Chilisauce nach Rajastan-Art.</p><div class="price">19,90 €</div></div><button class="add" onclick="addToCart('Jheenga Chili', 19.90)">+</button></div>
     <div class="product"><div><h3>Fisch Badam Pasanda</h3><p>Fischfilet in Mandel-Cashewnusssauce.</p><div class="price">15,90 €</div></div><button class="add" onclick="addToCart('Fisch Badam Pasanda', 15.90)">+</button></div>
  
-    <!-- TOFU & SOJA -->
     <h2 id="tofu">🌿 Tofu und Sojaspezialitäten</h2>
     <div class="product"><div><h3>Tofu Curry (vegan)</h3><p>Tofu in Currysauce.</p><div class="price">12,90 €</div></div><button class="add" onclick="addToCart('Tofu Curry', 12.90)">+</button></div>
     <div class="product"><div><h3>Tofu Masala (vegan)</h3><p>Tofu in Masalasauce.</p><div class="price">12,90 €</div></div><button class="add" onclick="addToCart('Tofu Masala', 12.90)">+</button></div>
@@ -482,14 +620,12 @@
     <div class="product"><div><h3>Makhani Soya Chaap (vegetarisch)</h3><p>Soja-Chaap mit Cashewnüssen in Butter-Tomatensauce.</p><div class="price">13,90 €</div></div><button class="add" onclick="addToCart('Makhani Soya Chaap', 13.90)">+</button></div>
     <div class="product"><div><h3>Tofu Vindaloo</h3><p>Tofu mit Kartoffeln in Vindaloosauce.</p><div class="price">13,50 €</div></div><button class="add" onclick="addToCart('Tofu Vindaloo', 13.50)">+</button></div>
  
-    <!-- TANDOORI -->
     <h2 id="tandoori">🔥 Tandoori Chicken und Kebab</h2>
     <p class="category-note">Alle Gerichte werden mit Pommes frites und gemischtem Salat serviert.</p>
     <div class="product"><div><h3>Tandoori Shahi Kalmi Kabab</h3><p>Shahi Kabab Hühnerfleisch.</p><div class="price">15,50 €</div></div><button class="add" onclick="addToCart('Tandoori Shahi Kalmi Kabab', 15.50)">+</button></div>
     <div class="product"><div><h3>Chicken Tikka Tandoori</h3><p>Chicken Tikka Tandoori.</p><div class="price">15,50 €</div></div><button class="add" onclick="addToCart('Chicken Tikka Tandoori', 15.50)">+</button></div>
     <div class="product"><div><h3>Minze Malai Kebab</h3><p>Haryali Malai Kebab.</p><div class="price">15,50 €</div></div><button class="add" onclick="addToCart('Minze Malai Kebab', 15.50)">+</button></div>
  
-    <!-- VEGETARISCHE SPEZIALITÄTEN -->
     <h2 id="vegetarisch">🥦 Vegetarische Spezialitäten</h2>
     <div class="product"><div><h3>Bombay Alu (vegan, scharf)</h3><p>Kartoffeln in Zitronengrassauce.</p><div class="price">12,90 €</div></div><button class="add" onclick="addToCart('Bombay Alu', 12.90)">+</button></div>
     <div class="product"><div><h3>Alu Ghobi (vegan)</h3><p>Blumenkohl mit Kartoffeln nach indischer Art.</p><div class="price">12,90 €</div></div><button class="add" onclick="addToCart('Alu Ghobi', 12.90)">+</button></div>
@@ -501,25 +637,21 @@
     <div class="product"><div><h3>Alu Vindaloo (vegan, scharf)</h3><p>Kartoffeln in scharfer Vindaloosauce.</p><div class="price">12,90 €</div></div><button class="add" onclick="addToCart('Alu Vindaloo', 12.90)">+</button></div>
     <div class="product"><div><h3>Gemüse mit Erdnusssauce</h3><p>Frisches Gemüse mit Erdnusssauce.</p><div class="price">12,90 €</div></div><button class="add" onclick="addToCart('Gemüse mit Erdnusssauce', 12.90)">+</button></div>
  
-    <!-- BIRYANI -->
     <h2 id="biryani">🍚 Biryani</h2>
     <p class="category-note">Alle Biryani-Spezialitäten werden mit Raita serviert.</p>
     <div class="product"><div><h3>Mutton Biryani</h3><p>Mit Lammfleisch, Mandeln und Rosinen.</p><div class="price">15,90 €</div></div><button class="add" onclick="addToCart('Mutton Biryani', 15.90)">+</button></div>
     <div class="product"><div><h3>Chicken Biryani</h3><p>Mit Hühnerfleisch, Mandeln und Rosinen.</p><div class="price">14,90 €</div></div><button class="add" onclick="addToCart('Chicken Biryani', 14.90)">+</button></div>
     <div class="product"><div><h3>Vegetable Biryani</h3><p>Vegetarisches Biryani.</p><div class="price">13,90 €</div></div><button class="add" onclick="addToCart('Vegetable Biryani', 13.90)">+</button></div>
  
-    <!-- ASIATISCHE NUDELN -->
     <h2 id="nudeln">🍜 Asiatische Nudel-Gerichte</h2>
     <div class="product"><div><h3>Fried Egg Noodles mit Gemüse</h3><p>Mit Gemüse.</p><div class="price">10,00 €</div></div><button class="add" onclick="addToCart('Fried Egg Noodles Gemüse', 10.00)">+</button></div>
     <div class="product"><div><h3>Fried Egg Noodles mit Hühnerfleisch</h3><p>Mit Hühnerfleisch.</p><div class="price">10,90 €</div></div><button class="add" onclick="addToCart('Fried Egg Noodles Chicken', 10.90)">+</button></div>
     <div class="product"><div><h3>Fried Egg Noodles Mix</h3><p>Mit Gemüse, Hummerkrabben und Hühnerfleisch.</p><div class="price">11,90 €</div></div><button class="add" onclick="addToCart('Fried Egg Noodles Mix', 11.90)">+</button></div>
  
-    <!-- REIS -->
     <h2 id="reis">🍚 Asiatische Reis-Gerichte</h2>
     <div class="product"><div><h3>Fried Egg Reis</h3><p>Mit Hühnerfleisch.</p><div class="price">10,90 €</div></div><button class="add" onclick="addToCart('Fried Egg Reis', 10.90)">+</button></div>
     <div class="product"><div><h3>Curryreis</h3><p>Mit Hummerkrabben, Hühnerfleisch und Gemüse.</p><div class="price">11,90 €</div></div><button class="add" onclick="addToCart('Curryreis', 11.90)">+</button></div>
  
-    <!-- TANDOORI BROT -->
     <h2 id="brot">🫓 Tandoori-Brot</h2>
     <div class="product"><div><h3>Naan (vegan)</h3><p>Ovales Brot aus Hefeteig.</p><div class="price">3,50 €</div></div><button class="add" onclick="addToCart('Naan', 3.50)">+</button></div>
     <div class="product"><div><h3>Butter Naan</h3><p>Butter Naan.</p><div class="price">3,50 €</div></div><button class="add" onclick="addToCart('Butter Naan', 3.50)">+</button></div>
@@ -527,7 +659,6 @@
     <div class="product"><div><h3>Papadam (vegan)</h3><p>Linsenteigwaffeln mit Minzsauce, Mangosauce und Picklessauce.</p><div class="price">4,50 €</div></div><button class="add" onclick="addToCart('Papadam', 4.50)">+</button></div>
     <div class="product"><div><h3>Bella Chili Naan</h3><p>Brot mit Chili (scharf).</p><div class="price">3,50 €</div></div><button class="add" onclick="addToCart('Bella Chili Naan', 3.50)">+</button></div>
  
-    <!-- DESSERTS -->
     <h2 id="desserts">🍮 Hausgemachte Desserts</h2>
     <div class="product"><div><h3>Hausgemachte Mangocreme</h3><p>Mit Vanilleeis.</p><div class="price">5,90 €</div></div><button class="add" onclick="addToCart('Hausgemachte Mangocreme', 5.90)">+</button></div>
     <div class="product"><div><h3>Hausgemachtes Gulab Jamun</h3><p>Bällchen aus Milch und Quark in Honig gebacken.</p><div class="price">4,50 €</div></div><button class="add" onclick="addToCart('Hausgemachtes Gulab Jamun', 4.50)">+</button></div>
@@ -535,7 +666,6 @@
     <div class="product"><div><h3>Hausgemachter Kheere Ka Raita</h3><p>Raita mit Gurken.</p><div class="price">4,50 €</div></div><button class="add" onclick="addToCart('Kheere Ka Raita', 4.50)">+</button></div>
     <div class="product"><div><h3>Hausgemachter Alu Ka Raita</h3><p>Joghurt mit Kartoffeln.</p><div class="price">4,50 €</div></div><button class="add" onclick="addToCart('Alu Ka Raita', 4.50)">+</button></div>
  
-    <!-- ALKOHOLFREIE GETRÄNKE -->
     <h2 id="getraenke">🥤 Alkoholfreie Getränke</h2>
     <div class="product"><div><h3>Coca-Cola 1,0l</h3><p>Erfrischungsgetränk, gekühlt geliefert.</p><div class="price">3,50 €</div></div><button class="add" onclick="addToCart('Coca-Cola 1,0l', 3.50)">+</button></div>
     <div class="product"><div><h3>Rauch Happy Day Apfelsaft 1,0l</h3><p>zzgl. Pfand (0,15 €).</p><div class="price">3,75 €</div></div><button class="add" onclick="addToCart('Apfelsaft 1,0l', 3.75)">+</button></div>
@@ -548,7 +678,6 @@
     <div class="product"><div><h3>Lassi Salzig 1,0l</h3><p>zzgl. Pfand (0,15 €).</p><div class="price">7,35 €</div></div><button class="add" onclick="addToCart('Lassi Salzig', 7.35)">+</button></div>
     <div class="product"><div><h3>Mango Lassi 1,0l</h3><p>zzgl. Pfand (0,15 €).</p><div class="price">7,75 €</div></div><button class="add" onclick="addToCart('Mango Lassi', 7.75)">+</button></div>
  
-    <!-- ALKOHOLISCHE GETRÄNKE -->
     <h2 id="alkohol">🍷 Alkoholische Getränke</h2>
     <div class="product"><div><h3>Pinot Grigio 0,7l 🔞</h3><p>Weißwein, 12,5% vol.</p><div class="price">9,90 €</div></div><button class="add" onclick="addToCart('Pinot Grigio 0,7l', 9.90)">+</button></div>
     <div class="product"><div><h3>Chardonnay 0,7l 🔞</h3><p>Weißwein, 13% vol.</p><div class="price">9,90 €</div></div><button class="add" onclick="addToCart('Chardonnay 0,7l', 9.90)">+</button></div>
@@ -557,20 +686,27 @@
     <div class="product"><div><h3>Lambrusco 0,7l 🔞</h3><p>Rotwein, 12% vol.</p><div class="price">9,90 €</div></div><button class="add" onclick="addToCart('Lambrusco 0,7l', 9.90)">+</button></div>
     <div class="product"><div><h3>Augustiner Helles 0,5l 🔞</h3><p>zzgl. Pfand (0,08 €), 5,2% vol.</p><div class="price">2,92 €</div></div><button class="add" onclick="addToCart('Augustiner Helles', 2.92)">+</button></div>
     <div class="product"><div><h3>Franziskaner Weißbier 0,5l 🔞</h3><p>zzgl. Pfand (0,08 €), 5% vol.</p><div class="price">2,92 €</div></div><button class="add" onclick="addToCart('Franziskaner Weißbier', 2.92)">+</button></div>
- 
   </section>
  
-  <aside class="cart">
+  <!-- Overlay für Mobile Bottom-Sheet -->
+  <div id="cartOverlay" onclick="closeCart()"></div>
+ 
+  <aside class="cart" id="cartPanel">
+    <div id="closeCartBtn">
+      <div class="grabber"></div>
+      <h3>🛒 Dein Warenkorb</h3>
+      <button onclick="closeCart()" aria-label="Schließen">✕</button>
+    </div>
+ 
     <div class="tabs">
       <button class="active" id="tabLieferung" onclick="setTab(this,'lieferung')">Lieferung</button>
       <button id="tabAbholung" onclick="setTab(this,'abholung')">Abholung</button>
     </div>
  
-    <!-- PLZ-Prüfung (nur bei Lieferung) -->
     <div id="deliveryFields">
       <label>Postleitzahl</label>
       <div style="position:relative">
-        <input type="text" id="plzInput" placeholder="z.B. 85598" maxlength="5" oninput="checkPLZ()" style="width:100%;box-sizing:border-box;padding:15px;border-radius:10px;border:1px solid #ddd;font-size:15px;margin:8px 0 4px">
+        <input type="text" id="plzInput" inputmode="numeric" placeholder="z.B. 85598" maxlength="5" oninput="checkPLZ()">
         <div id="plzInfo" style="font-size:13px;padding:6px 10px;border-radius:8px;margin-bottom:10px;display:none"></div>
       </div>
     </div>
@@ -590,26 +726,25 @@
     </select>
  
     <h3 style="margin:14px 0 6px">Deine Bestellung</h3>
-    <div id="cartItems" style="min-height:70px;padding:12px;text-align:center;color:#aaa;border-top:1px solid #eee;border-bottom:1px solid #eee;margin-bottom:12px">Dein Warenkorb ist leer</div>
+    <div id="cartItems">Dein Warenkorb ist leer</div>
  
-    <!-- Kundendaten -->
     <div id="customerForm" style="display:none">
       <div style="font-weight:bold;margin:10px 0 8px;font-size:14px">📋 Deine Daten</div>
-      <input type="text" id="custName" placeholder="Vor- und Nachname *" style="width:100%;box-sizing:border-box;padding:12px;border-radius:8px;border:1px solid #ddd;margin-bottom:8px;font-size:14px">
-      <input type="tel" id="custPhone" placeholder="Telefonnummer *" style="width:100%;box-sizing:border-box;padding:12px;border-radius:8px;border:1px solid #ddd;margin-bottom:8px;font-size:14px">
-      <input type="email" id="custEmail" placeholder="E-Mail (optional)" style="width:100%;box-sizing:border-box;padding:12px;border-radius:8px;border:1px solid #ddd;margin-bottom:8px;font-size:14px">
+      <input type="text" id="custName" placeholder="Vor- und Nachname *" autocomplete="name">
+      <input type="tel" id="custPhone" placeholder="Telefonnummer *" inputmode="tel" autocomplete="tel">
+      <input type="email" id="custEmail" placeholder="E-Mail (optional)" inputmode="email" autocomplete="email">
       <div id="addressFields">
-        <input type="text" id="custStreet" placeholder="Straße und Hausnummer *" style="width:100%;box-sizing:border-box;padding:12px;border-radius:8px;border:1px solid #ddd;margin-bottom:8px;font-size:14px">
-        <input type="text" id="custCity" placeholder="Ort *" style="width:100%;box-sizing:border-box;padding:12px;border-radius:8px;border:1px solid #ddd;margin-bottom:8px;font-size:14px">
+        <input type="text" id="custStreet" placeholder="Straße und Hausnummer *" autocomplete="street-address">
+        <input type="text" id="custCity" placeholder="Ort *" autocomplete="address-level2">
       </div>
-      <select id="custPayment" style="width:100%;box-sizing:border-box;padding:12px;border-radius:8px;border:1px solid #ddd;margin-bottom:8px;font-size:14px">
+      <select id="custPayment">
         <option value="">Zahlungsmethode wählen</option>
         <option>Bar bei Lieferung</option>
         <option>EC-Karte</option>
         <option>PayPal</option>
         <option>Apple Pay</option>
       </select>
-      <textarea id="custNote" placeholder="Anmerkungen zur Bestellung (optional)" rows="2" style="width:100%;box-sizing:border-box;padding:12px;border-radius:8px;border:1px solid #ddd;margin-bottom:10px;font-size:14px;resize:none"></textarea>
+      <textarea id="custNote" placeholder="Anmerkungen zur Bestellung (optional)" rows="2" style="resize:none"></textarea>
     </div>
  
     <button class="checkout" id="checkoutBtn" onclick="checkout()">Artikel hinzufügen</button>
@@ -619,8 +754,7 @@
  
 <section class="info" id="info">
   <h2>Restaurant Info</h2>
-  <div style="display:grid;grid-template-columns:1fr 1fr;gap:30px;flex-wrap:wrap">
-    <!-- Left: Details -->
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:30px">
     <div>
       <div style="display:flex;align-items:center;gap:12px;margin-bottom:18px">
         <div style="font-size:38px">🍕</div>
@@ -632,16 +766,16 @@
       </div>
  
       <div style="background:#f9f6f2;border-radius:10px;padding:18px;margin-bottom:16px">
-        <div style="font-weight:bold;margin-bottom:10px;font-size:15px">📍 Adresse & Kontakt</div>
+        <div style="font-weight:bold;margin-bottom:10px;font-size:15px">📍 Adresse &amp; Kontakt</div>
         <div style="color:#555;line-height:2;font-size:14px">
           <div>📫 Rossinistraße 15, 85598 Vaterstetten</div>
-          <div>📞 0800 202 07 702</div>
+          <div>📞 <a href="tel:080020207702" style="color:#c62828;text-decoration:none">0800 202 07 702</a></div>
           <div>✉️ <a href="mailto:info@bellapizza.de" style="color:#c62828;text-decoration:none">info@bellapizza.de</a></div>
         </div>
       </div>
  
       <div style="background:#f9f6f2;border-radius:10px;padding:18px;margin-bottom:16px">
-        <div style="font-weight:bold;margin-bottom:10px;font-size:15px">🚴 Lieferung & Abholung</div>
+        <div style="font-weight:bold;margin-bottom:10px;font-size:15px">🚴 Lieferung &amp; Abholung</div>
         <div style="display:flex;gap:12px;flex-wrap:wrap">
           <div style="background:white;border-radius:8px;padding:10px 16px;text-align:center;flex:1;min-width:100px;box-shadow:0 1px 4px rgba(0,0,0,0.08)">
             <div style="font-size:20px">🛵</div>
@@ -672,7 +806,6 @@
       </div>
     </div>
  
-    <!-- Right: Öffnungszeiten + Karte -->
     <div>
       <div style="background:#f9f6f2;border-radius:10px;padding:18px;margin-bottom:16px">
         <div style="font-weight:bold;margin-bottom:12px;font-size:15px">🕐 Öffnungszeiten</div>
@@ -685,13 +818,12 @@
         <div id="openStatus" style="margin-top:12px;padding:8px 14px;border-radius:8px;font-size:13px;font-weight:bold;text-align:center"></div>
       </div>
  
-      <!-- Google Maps embed -->
       <div style="border-radius:10px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,0.1)">
         <iframe
           src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2664.0!2d11.73!3d48.09!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zUm9zc2luaXN0cmHDn2UgMTUsIDg1NTk4IFZhdGVyc3RldHRlbg!5e0!3m2!1sde!2sde!4v1234567890"
           width="100%" height="180" style="border:0;display:block" allowfullscreen="" loading="lazy"
           referrerpolicy="no-referrer-when-downgrade"></iframe>
-        <div style="background:white;padding:10px 14px;font-size:13px;color:#555;display:flex;justify-content:space-between;align-items:center">
+        <div style="background:white;padding:10px 14px;font-size:13px;color:#555;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
           <span>📍 Rossinistraße 15, 85598 Vaterstetten</span>
           <a href="https://maps.google.com/?q=Rossinistra%C3%9Fe+15,+85598+Vaterstetten" target="_blank" style="color:#c62828;text-decoration:none;font-weight:bold;font-size:12px">Route ↗</a>
         </div>
@@ -702,9 +834,20 @@
  
 <footer>© 2026 Bella Pizza · Frisch gebacken und schnell geliefert</footer>
  
+<button id="floatCartBtn" onclick="openCart()">
+  🛒 <span id="floatCartLabel">Warenkorb</span>
+  <span id="floatCartBadge"></span>
+</button>
+ 
 <script>
+  // Beim Laden immer oben starten
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  window.addEventListener('load', () => window.scrollTo(0, 0));
+ 
   let cart = [];
   let total = 0;
+ 
+  const isMobile = () => window.innerWidth <= 1000;
  
   function addToCart(name, price) {
     const existing = cart.find(i => i.name === name);
@@ -712,6 +855,8 @@
     else cart.push({ name, price, qty: 1 });
     total = cart.reduce((s, i) => s + i.price * i.qty, 0);
     renderCart();
+    // Auf Mobile leichtes haptisches Feedback wenn verfügbar
+    if (isMobile() && navigator.vibrate) navigator.vibrate(20);
   }
  
   function removeFromCart(name) {
@@ -721,7 +866,31 @@
     renderCart();
   }
  
-  // ── PLZ Liefergebiete ─────────────────────────────────────
+  // Mobile Bottom-Sheet Steuerung
+  function openCart() {
+    if (!isMobile()) {
+      document.querySelector('.cart').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
+    document.getElementById('cartPanel').classList.add('open');
+    document.getElementById('cartOverlay').classList.add('open');
+    document.body.classList.add('cart-open');
+  }
+  function closeCart() {
+    document.getElementById('cartPanel').classList.remove('open');
+    document.getElementById('cartOverlay').classList.remove('open');
+    document.body.classList.remove('cart-open');
+  }
+ 
+  // Wenn Bildschirm vergrößert wird, Mobile-Sheet sicher schließen
+  window.addEventListener('resize', () => {
+    if (!isMobile()) {
+      document.getElementById('cartPanel').classList.remove('open');
+      document.getElementById('cartOverlay').classList.remove('open');
+      document.body.classList.remove('cart-open');
+    }
+  });
+ 
   const PLZ_ZONES = {
     "85598": ["Baldham",     19],
     "85591": ["Vaterstetten",21],
@@ -746,7 +915,7 @@
     document.querySelectorAll('.tabs button').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
     isDelivery = (mode === 'lieferung');
-    document.getElementById('deliveryFields').style.display  = isDelivery ? 'block' : 'none';
+    document.getElementById('deliveryFields').style.display = isDelivery ? 'block' : 'none';
     const af = document.getElementById('addressFields');
     if (af) af.style.display = isDelivery ? 'block' : 'none';
     plzValid = !isDelivery;
@@ -762,11 +931,11 @@
     if (zone) {
       currentMin = zone[1];
       plzValid   = true;
-      info.style.cssText += 'background:#dcfce7;color:#166534;padding:7px 10px;border-radius:8px;font-size:13px;margin-bottom:8px';
+      info.style.cssText += 'background:#dcfce7;color:#166534;padding:7px 10px;border-radius:8px;font-size:13px;margin-bottom:8px;display:block';
       info.innerHTML = `✅ <strong>${zone[0]}</strong> &nbsp;·&nbsp; Mindestbestellung: <strong>${zone[1]},00 €</strong>`;
     } else {
       plzValid   = false;
-      info.style.cssText += 'background:#fee2e2;color:#991b1b;padding:7px 10px;border-radius:8px;font-size:13px;margin-bottom:8px';
+      info.style.cssText += 'background:#fee2e2;color:#991b1b;padding:7px 10px;border-radius:8px;font-size:13px;margin-bottom:8px;display:block';
       info.innerHTML = `❌ Diese PLZ liegt nicht in unserem Liefergebiet.`;
     }
     updateBtn();
@@ -782,16 +951,16 @@
       return;
     }
     box.innerHTML = cart.map(item =>
-      `<div style="display:flex;justify-content:space-between;align-items:center;margin:5px 0;font-size:13px">
-        <span style="flex:1">${item.qty}× ${item.name}</span>
-        <span style="display:flex;align-items:center;gap:5px">
+      `<div style="display:flex;justify-content:space-between;align-items:center;margin:8px 0;font-size:14px">
+        <span style="flex:1;text-align:left">${item.qty}× ${item.name}</span>
+        <span style="display:flex;align-items:center;gap:8px">
           <span style="color:#c62828;font-weight:bold;white-space:nowrap">${(item.price*item.qty).toFixed(2).replace('.',',')} €</span>
           <button onclick="removeFromCart('${item.name.replace(/'/g,"\\'")}')"
-            style="background:#f0f0f0;border:none;border-radius:50%;width:20px;height:20px;cursor:pointer;font-size:12px;line-height:1">−</button>
+            style="background:#f0f0f0;border:none;border-radius:50%;width:28px;height:28px;cursor:pointer;font-size:14px;line-height:1">−</button>
         </span>
       </div>`
     ).join('') +
-    `<div style="border-top:2px solid #eee;margin-top:8px;padding-top:8px;font-weight:bold;font-size:15px;display:flex;justify-content:space-between">
+    `<div style="border-top:2px solid #eee;margin-top:8px;padding-top:8px;font-weight:bold;font-size:16px;display:flex;justify-content:space-between">
       <span>Gesamt</span><span style="color:#c62828">${total.toFixed(2).replace('.',',')} €</span></div>`;
     document.getElementById('customerForm').style.display = 'block';
     updateBtn();
@@ -858,12 +1027,10 @@ ${itemsList}
 ──────────────
 GESAMT: ${total.toFixed(2).replace('.', ',')} €`;
  
-    // Sende-Button sperren & Ladeanimation zeigen
     const btn = document.getElementById('checkoutBtn');
     btn.textContent = '⏳ Wird gesendet...';
     btn.disabled = true;
  
-    // Formspree – sendet direkt, bleibt auf der Seite
     fetch('https://formspree.io/f/mjgjzkko', {
       method:  'POST',
       headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
@@ -878,14 +1045,7 @@ GESAMT: ${total.toFixed(2).replace('.', ',')} €`;
         Gesamt:       total.toFixed(2).replace('.', ',') + ' €',
       })
     })
-    .then(res => {
-      if (res.ok) {
-        showSuccess(orderNr);
-      } else {
-        // Formspree braucht einmalige Bestätigung – Fallback
-        showSuccess(orderNr);
-      }
-    })
+    .then(res => { showSuccess(orderNr); })
     .catch(() => showSuccess(orderNr))
     .finally(() => { btn.disabled = false; });
   }
@@ -894,16 +1054,17 @@ GESAMT: ${total.toFixed(2).replace('.', ',')} €`;
     cart = []; total = 0; plzValid = false;
     renderCart();
     document.getElementById('customerForm').style.display = 'none';
-    document.getElementById('plzInput') && (document.getElementById('plzInput').value = '');
-    document.getElementById('plzInfo')  && (document.getElementById('plzInfo').style.display = 'none');
+    if (document.getElementById('plzInput')) document.getElementById('plzInput').value = '';
+    if (document.getElementById('plzInfo'))  document.getElementById('plzInfo').style.display = 'none';
     ['custName','custPhone','custEmail','custStreet','custCity','custNote'].forEach(id => {
       const el = document.getElementById(id); if (el) el.value = '';
     });
     const msg = document.getElementById('orderMsg');
     msg.style.cssText = 'display:block;margin-top:12px;padding:16px;border-radius:10px;font-size:14px;text-align:center;background:#dcfce7;color:#166534;border:1px solid #bbf7d0';
     msg.innerHTML = `✅ <strong>Bestellung ${orderNr} erfolgreich aufgegeben!</strong><br>Wir rufen dich bald an. Danke! 🍕`;
-    setTimeout(() => msg.style.display = 'none', 10000);
+    setTimeout(() => { msg.style.display = 'none'; closeCart(); }, 5000);
   }
+ 
   function filterMenu() {
     const q = document.getElementById('searchInput').value.toLowerCase().trim();
     const resultsBox = document.getElementById('searchResults');
@@ -924,16 +1085,16 @@ GESAMT: ${total.toFixed(2).replace('.', ',')} €`;
     });
  
     if (matches.length > 0) {
-      resultsBox.innerHTML = `<div style="padding:8px 14px;font-size:12px;color:#aaa;border-bottom:1px solid #eee">${matches.length} Ergebnis(se) – Klicken zum Hinzufügen</div>` +
+      resultsBox.innerHTML = `<div style="padding:10px 14px;font-size:12px;color:#aaa;border-bottom:1px solid #eee">${matches.length} Ergebnis(se) – Tippen zum Hinzufügen</div>` +
         matches.map(p => {
           const name = p.querySelector('h3').innerText;
           const desc = p.querySelector('p') ? p.querySelector('p').innerText : '';
           const priceRaw = p.querySelector('.price').innerText.replace('ab ','').replace(' €','').replace(',','.');
           const price = parseFloat(priceRaw);
-          return `<div class="search-result-item" onclick="addToCart('${name.replace(/'/g,"\\'")}', ${price}); document.getElementById('searchResults').style.display='none';">
-            <div><div style="font-weight:bold;font-size:14px">${name}</div><div style="color:#aaa;font-size:12px">${desc.substring(0,50)}${desc.length>50?'…':''}</div></div>
-            <div style="display:flex;align-items:center;gap:8px">
-              <span style="color:#c62828;font-weight:bold;white-space:nowrap">${p.querySelector('.price').innerText}</span>
+          return `<div class="search-result-item" onclick="addToCart('${name.replace(/'/g,"\\'")}', ${price}); document.getElementById('searchResults').style.display='none'; document.getElementById('searchInput').value='';">
+            <div style="flex:1;min-width:0"><div style="font-weight:bold;font-size:14px">${name}</div><div style="color:#aaa;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${desc.substring(0,50)}${desc.length>50?'…':''}</div></div>
+            <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
+              <span style="color:#c62828;font-weight:bold;white-space:nowrap;font-size:14px">${p.querySelector('.price').innerText}</span>
               <span style="background:#c62828;color:white;border-radius:6px;padding:3px 10px;font-size:18px;font-weight:bold">+</span>
             </div>
           </div>`;
@@ -960,7 +1121,7 @@ GESAMT: ${total.toFixed(2).replace('.', ',')} €`;
     const el = document.getElementById('openStatus');
     if (!el) return;
     const now = new Date();
-    const day = now.getDay(); // 0=Sun,1=Mon...6=Sat
+    const day = now.getDay();
     const h = now.getHours() + now.getMinutes()/60;
     let open = false;
     if (day >= 1 && day <= 5) open = h >= 17 && h < 22.5;
@@ -971,81 +1132,50 @@ GESAMT: ${total.toFixed(2).replace('.', ',')} €`;
     el.style.color = open ? '#166534' : '#991b1b';
   })();
  
-  // ── Scroll Spy – aktive Kategorie hervorheben ─────────────
+  // Scroll Spy
   const catIds = ['beliebt','vorspeisen','suppe','salate','pizza','pasta',
     'spezialitaeten','ente','lamm','huehnerfleisch','fisch','tofu',
     'tandoori','vegetarisch','biryani','nudeln','reis','brot','desserts',
     'getraenke','alkohol'];
  
+  let scrollSpyTicking = false;
   function onScroll() {
-    // Zurück-nach-oben Button
-    const btt = document.getElementById('backToTop');
-    if (btt) btt.style.display = window.scrollY > 400 ? 'flex' : 'none';
+    if (scrollSpyTicking) return;
+    scrollSpyTicking = true;
+    requestAnimationFrame(() => {
+      const btt = document.getElementById('backToTop');
+      if (btt) btt.classList.toggle('visible', window.scrollY > 400);
  
-    // Aktive Kategorie finden
-    let current = '';
-    for (const id of catIds) {
-      const el = document.getElementById(id);
-      if (el && el.getBoundingClientRect().top <= 140) current = id;
-    }
-    if (!current) return;
- 
-    // Sidebar Links highlighten
-    document.querySelectorAll('.sidebar a').forEach(a => {
-      a.classList.toggle('active-cat', a.getAttribute('href') === '#' + current);
-    });
- 
-    // Mobile Bar Links highlighten + aktiven Chip zentrieren
-    const mbar = document.getElementById('mobileCatBar');
-    if (!mbar) return;
-    mbar.querySelectorAll('a').forEach(a => {
-      const isActive = a.getAttribute('href') === '#' + current;
-      a.classList.toggle('active-cat', isActive);
-      if (isActive) a.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+      let current = '';
+      for (const id of catIds) {
+        const el = document.getElementById(id);
+        if (el && el.getBoundingClientRect().top <= 160) current = id;
+      }
+      if (current) {
+        document.querySelectorAll('.sidebar a').forEach(a => {
+          a.classList.toggle('active-cat', a.getAttribute('href') === '#' + current);
+        });
+        const mbar = document.getElementById('mobileCatBar');
+        if (mbar) {
+          mbar.querySelectorAll('a').forEach(a => {
+            const isActive = a.getAttribute('href') === '#' + current;
+            a.classList.toggle('active-cat', isActive);
+            if (isActive) {
+              const aRect = a.getBoundingClientRect();
+              const barRect = mbar.getBoundingClientRect();
+              if (aRect.left < barRect.left || aRect.right > barRect.right) {
+                mbar.scrollTo({ left: a.offsetLeft - mbar.clientWidth/2 + a.clientWidth/2, behavior: 'smooth' });
+              }
+            }
+          });
+        }
+      }
+      scrollSpyTicking = false;
     });
   }
  
   window.addEventListener('scroll', onScroll, { passive: true });
   onScroll();
-</script>
- 
-<!-- Floating Warenkorb Button -->
-<button id="floatCartBtn" onclick="scrollToCart()" style="
-  display:none;
-  position:fixed;
-  bottom:24px;
-  right:24px;
-  z-index:999;
-  background:#c62828;
-  color:white;
-  border:none;
-  border-radius:50px;
-  padding:14px 22px;
-  font-size:16px;
-  font-weight:bold;
-  cursor:pointer;
-  box-shadow:0 4px 20px rgba(198,40,40,0.45);
-  display:flex;
-  align-items:center;
-  gap:10px;
-  transition:transform 0.15s;
-" onmouseover="this.style.transform='scale(1.07)'" onmouseout="this.style.transform='scale(1)'">
-  🛒 <span id="floatCartLabel">Warenkorb</span>
-  <span id="floatCartBadge" style="
-    background:white;
-    color:#c62828;
-    border-radius:50px;
-    padding:2px 9px;
-    font-size:13px;
-    font-weight:bold;
-    display:none;
-  "></span>
-</button>
- 
-<script>
-  function scrollToCart() {
-    document.querySelector('.cart').scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }
  
   function updateFloatBtn() {
     const btn   = document.getElementById('floatCartBtn');
@@ -1057,11 +1187,15 @@ GESAMT: ${total.toFixed(2).replace('.', ',')} €`;
       badge.textContent    = count;
       badge.style.display  = 'inline-block';
       label.textContent    = total.toFixed(2).replace('.', ',') + ' €';
-      btn.style.display    = 'flex';
+      btn.classList.add('visible');
     } else {
-      btn.style.display    = 'none';
+      btn.classList.remove('visible');
     }
   }
+ 
+  // Initial render
+  renderCart();
 </script>
+ 
 </body>
 </html>
