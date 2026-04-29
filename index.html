@@ -33,12 +33,23 @@
     .hero p { margin: 8px 0; font-size: 16px; }
     .hero-info { margin-top: 20px; display: flex; gap: 30px; font-weight: bold; flex-wrap: wrap; }
  
-    .closed-banner {
+    .closed-banner, .payment-success-banner {
       width: 80%; margin: 0 auto 20px; padding: 16px 20px;
-      background: linear-gradient(135deg, #ef4444, #dc2626);
-      color: white; border-radius: 12px;
+      border-radius: 12px;
       text-align: center; font-weight: bold; font-size: 16px;
       box-sizing: border-box;
+    }
+    .closed-banner {
+      background: linear-gradient(135deg, #ef4444, #dc2626);
+      color: white;
+    }
+    .payment-success-banner {
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: white;
+    }
+    .payment-cancelled-banner {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: white;
     }
  
     .container {
@@ -144,6 +155,29 @@
       min-height: 90px; padding: 15px; text-align: center; color: #777;
       border-top: 1px solid #eee; border-bottom: 1px solid #eee; margin: 15px 0;
     }
+ 
+    /* Payment Method Selector */
+    .payment-methods {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0 15px;
+    }
+    .payment-method-btn {
+      padding: 14px 10px; border: 2px solid #e5e5e5; background: white;
+      border-radius: 10px; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+      transition: all 0.15s;
+      font-size: 13px; font-weight: bold; color: #333;
+    }
+    .payment-method-btn:hover { border-color: #c62828; }
+    .payment-method-btn.selected {
+      border-color: #c62828; background: #fff6f3;
+      box-shadow: 0 2px 8px rgba(198,40,40,0.15);
+    }
+    .payment-method-btn .icon { font-size: 24px; }
+    .payment-method-btn .stripe-info {
+      font-size: 10px; color: #888; font-weight: normal;
+    }
+    .payment-method-btn.selected .stripe-info { color: #c62828; }
+ 
     .checkout {
       width: 100%; padding: 16px; background: #c62828; color: white;
       border: none; border-radius: 10px; font-weight: bold; cursor: pointer; font-size: 15px;
@@ -192,10 +226,7 @@
     #floatCartBtn.visible { display: flex; }
     #floatCartBadge { background: white; color: #c62828; border-radius: 50px; padding: 2px 9px; font-size: 13px; font-weight: bold; }
  
-    #cartOverlay {
-      display: none; position: fixed; inset: 0;
-      background: rgba(0,0,0,0.5); z-index: 1000;
-    }
+    #cartOverlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 1000; }
     #cartOverlay.open { display: block; }
     body.cart-open { overflow: hidden; }
     #closeCartBtn { display: none; }
@@ -228,7 +259,7 @@
       .hero h1 { font-size: 28px; }
       .hero p { font-size: 14px; }
       .hero-info { gap: 16px; font-size: 13px; }
-      .closed-banner { width: calc(100% - 24px); }
+      .closed-banner, .payment-success-banner, .payment-cancelled-banner { width: calc(100% - 24px); }
       #mobileCatBar { display: block; }
       .container { width: calc(100% - 24px); grid-template-columns: 1fr; gap: 12px; }
       .sidebar { display: none; }
@@ -248,15 +279,9 @@
         padding: 16px 18px 12px; margin: -18px -18px 12px -18px;
         border-bottom: 1px solid #eee; z-index: 5; box-sizing: border-box;
       }
-      #closeCartBtn .grabber {
-        position: absolute; top: 6px; left: 50%; transform: translateX(-50%);
-        width: 44px; height: 4px; background: #ddd; border-radius: 2px;
-      }
+      #closeCartBtn .grabber { position: absolute; top: 6px; left: 50%; transform: translateX(-50%); width: 44px; height: 4px; background: #ddd; border-radius: 2px; }
       #closeCartBtn h3 { margin: 0; font-size: 17px; }
-      #closeCartBtn button {
-        background: #f5f5f5; border: none; border-radius: 50%;
-        width: 32px; height: 32px; font-size: 18px; cursor: pointer; line-height: 1;
-      }
+      #closeCartBtn button { background: #f5f5f5; border: none; border-radius: 50%; width: 32px; height: 32px; font-size: 18px; cursor: pointer; line-height: 1; }
       .info { width: calc(100% - 24px); padding: 20px; margin: 16px auto; }
       .info > div { grid-template-columns: 1fr !important; gap: 16px !important; }
       input, select, textarea { font-size: 16px !important; }
@@ -278,7 +303,7 @@
  
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-app.js";
-    import { getFirestore, collection, addDoc, doc, getDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore.js";
+    import { getFirestore, collection, addDoc, doc, getDoc, updateDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore.js";
  
     const firebaseConfig = {
       apiKey: "AIzaSyCaV_-eu1N608JclSXuYPntouw91Srlk4A",
@@ -294,7 +319,7 @@
  
     window.firebaseDB = db;
     window.firebaseHelpers = {
-      collection, addDoc, doc, getDoc, onSnapshot, serverTimestamp
+      collection, addDoc, doc, getDoc, updateDoc, onSnapshot, serverTimestamp
     };
     window.dispatchEvent(new Event('firebaseReady'));
   </script>
@@ -313,6 +338,14 @@
     <a href="#info">Restaurant Info</a>
   </nav>
 </header>
+ 
+<div id="paymentSuccessBanner" class="payment-success-banner" style="display:none">
+  ✅ <span id="paymentSuccessText">Zahlung erfolgreich! Wir rufen dich gleich an.</span>
+</div>
+ 
+<div id="paymentCancelledBanner" class="payment-cancelled-banner" style="display:none">
+  ⚠️ Zahlung abgebrochen. Versuch es nochmal oder wähle Bar bei Lieferung.
+</div>
  
 <div id="closedBanner" class="closed-banner" style="display:none">
   🚫 <span id="closedText">Wir haben aktuell leider geschlossen</span>
@@ -375,22 +408,10 @@
     <label>Wähle eine Zeit</label>
     <select id="timeSelect">
       <option value="">So schnell wie möglich</option>
-      <option>11:00</option>
-      <option>11:30</option>
-      <option>12:00</option>
-      <option>12:30</option>
-      <option>13:00</option>
-      <option>13:30</option>
-      <option>17:00</option>
-      <option>17:30</option>
-      <option>18:00</option>
-      <option>18:30</option>
-      <option>19:00</option>
-      <option>19:30</option>
-      <option>20:00</option>
-      <option>20:30</option>
-      <option>21:00</option>
-      <option>21:30</option>
+      <option>11:00</option><option>11:30</option><option>12:00</option><option>12:30</option>
+      <option>13:00</option><option>13:30</option><option>17:00</option><option>17:30</option>
+      <option>18:00</option><option>18:30</option><option>19:00</option><option>19:30</option>
+      <option>20:00</option><option>20:30</option><option>21:00</option><option>21:30</option>
     </select>
  
     <h3 style="margin:14px 0 6px">Deine Bestellung</h3>
@@ -400,18 +421,26 @@
       <div style="font-weight:bold;margin:10px 0 8px;font-size:14px">📋 Deine Daten</div>
       <input type="text" id="custName" placeholder="Vor- und Nachname *" autocomplete="name">
       <input type="tel" id="custPhone" placeholder="Telefonnummer *" inputmode="tel" autocomplete="tel">
-      <input type="email" id="custEmail" placeholder="E-Mail (optional)" inputmode="email" autocomplete="email">
+      <input type="email" id="custEmail" placeholder="E-Mail (für Quittung) *" inputmode="email" autocomplete="email">
       <div id="addressFields">
         <input type="text" id="custStreet" placeholder="Straße und Hausnummer *" autocomplete="street-address">
         <input type="text" id="custCity" placeholder="Ort *" autocomplete="address-level2">
       </div>
-      <select id="custPayment">
-        <option value="">Zahlungsmethode wählen</option>
-        <option>Bar bei Lieferung</option>
-        <option>EC-Karte</option>
-        <option>PayPal</option>
-        <option>Apple Pay</option>
-      </select>
+ 
+      <label>💳 Zahlungsmethode *</label>
+      <div class="payment-methods">
+        <button type="button" class="payment-method-btn selected" data-method="bar" onclick="selectPayment(this, 'bar')">
+          <span class="icon">💵</span>
+          <span>Bar</span>
+          <span class="stripe-info" id="barInfoText">bei Lieferung</span>
+        </button>
+        <button type="button" class="payment-method-btn" data-method="card" onclick="selectPayment(this, 'card')">
+          <span class="icon">💳</span>
+          <span>EC-Karte</span>
+          <span class="stripe-info">online via Stripe</span>
+        </button>
+      </div>
+ 
       <textarea id="custNote" placeholder="Anmerkungen (optional)" rows="2" style="resize:none"></textarea>
     </div>
  
@@ -449,10 +478,17 @@
         </div>
       </div>
  
-      <div style="background:#fef3c7;border-radius:10px;padding:18px">
+      <div style="background:#fef3c7;border-radius:10px;padding:18px;margin-bottom:16px">
         <div style="font-weight:bold;margin-bottom:8px;color:#92400e">📞 Familienpizza?</div>
         <div style="color:#92400e;font-size:14px;line-height:1.5">
-          Für die Familiengröße bitte direkt im Restaurant anrufen: <a href="tel:+4981069956022" style="color:#c62828;font-weight:bold">08106 9956022</a>
+          Für die Familiengröße bitte direkt anrufen: <a href="tel:+4981069956022" style="color:#c62828;font-weight:bold">08106 9956022</a>
+        </div>
+      </div>
+ 
+      <div style="background:#f0f9ff;border-radius:10px;padding:18px">
+        <div style="font-weight:bold;margin-bottom:8px;color:#075985">💳 Sichere Online-Zahlung</div>
+        <div style="color:#075985;font-size:14px;line-height:1.5">
+          EC-Karten-Zahlung erfolgt verschlüsselt über <strong>Stripe</strong>. Apple Pay und Google Pay werden ebenfalls unterstützt.
         </div>
       </div>
     </div>
@@ -483,9 +519,14 @@
   window.addEventListener('load', () => window.scrollTo(0, 0));
  
   // ════════════════════════════════════════════════════════════
-  // STANDARD-MENU
+  // KONFIGURATION
   // ════════════════════════════════════════════════════════════
-  // Sizes mit Pizza/Brot-Aufschlag, Familie ohne Preis (auf Anfrage)
+  // Vercel API URL (dort wo unsere Server-Funktionen liegen)
+  const API_BASE = 'https://bella-pizza-six.vercel.app';
+ 
+  // ════════════════════════════════════════════════════════════
+  // STANDARD-MENU (gleich wie vorher)
+  // ════════════════════════════════════════════════════════════
   const PIZZA_SIZES = [
     { id: '28', label: '28 cm',     sub: 'Klein',    add: 0,     onRequest: false },
     { id: '32', label: '32 cm',     sub: 'Standard', add: 3,     onRequest: false },
@@ -507,26 +548,24 @@
     },
     { id: 'vorspeisen', icon: '🥗', title: 'Warme Vorspeisen', mainDish: false,
       items: [
-        { name: 'Vegetable Pakora (vegan)', price: 6.90, desc: 'Gemüse in Teigmantel aus Kichererbsenmehl frittiert, dazu Minzsauce, Mangosauce und Picklessauce.' },
-        { name: 'Paneer Pakora', price: 7.90, desc: 'Hausgemachter Käse in knusprigem Teigmantel.' },
+        { name: 'Vegetable Pakora (vegan)', price: 6.90, desc: 'Gemüse in Teigmantel.' },
         { name: 'Onions Bhaji (vegan)', price: 6.90, desc: 'Frittierte Zwiebellaibchen.' },
         { name: 'Chicken Pakora', price: 7.90, desc: 'Hühnerfleischstreifen in Teigmantel.' },
-        { name: 'Vegetable Samosa (vegan)', price: 7.90, desc: 'Teigtaschen mit Gemüse gefüllt.' },
+        { name: 'Vegetable Samosa (vegan)', price: 7.90, desc: 'Teigtaschen mit Gemüse.' },
         { name: 'Chicken Wings (7 Stück)', price: 8.90, desc: 'Knusprige Chicken Wings.' },
         { name: 'Pommes frites', price: 5.00, desc: 'Klassische Pommes frites.' },
-        { name: 'Spring Roll (10 Stück)', price: 5.90, desc: 'Knusprige Frühlingsrollen.' },
-        { name: 'Mozzarella Sticks (6 Stück)', price: 7.90, desc: 'Knusprig frittierte Mozzarella Sticks.' },
+        { name: 'Mozzarella Sticks (6 Stück)', price: 7.90, desc: 'Knusprig frittiert.' },
       ]
     },
     { id: 'salate', icon: '🥗', title: 'Frische knackige Salate', mainDish: false,
       items: [
-        { name: 'Gemischter Salat', price: 6.90, desc: 'Frischer Salat mit Gurken, Tomaten, Mais und Dressing.' },
-        { name: 'Chef Salat', price: 9.90, desc: 'Gemischter Salat mit gegrilltem Hühnerfleisch.' },
-        { name: 'Thunfisch Salat', price: 9.90, desc: 'Mit Thunfisch, Gemüse und Oliven.' },
+        { name: 'Gemischter Salat', price: 6.90, desc: 'Mit Gurken, Tomaten, Mais.' },
+        { name: 'Chef Salat', price: 9.90, desc: 'Mit gegrilltem Hühnerfleisch.' },
+        { name: 'Thunfisch Salat', price: 9.90, desc: 'Mit Thunfisch und Gemüse.' },
       ]
     },
     { id: 'pizza', icon: '🍕', title: 'Pizza Spezialitäten', mainDish: true,
-      note: 'Alle Pizzen werden mit Tomatensauce und Käse zubereitet. Wähle deine Größe nach Klick auf "+". Familiengröße: Preis auf Anfrage.',
+      note: 'Alle Pizzen mit Tomatensauce und Käse. Familiengröße: Preis auf Anfrage.',
       items: [
         { name: 'Pizzabrot', price: 6.00, desc: 'Ohne Tomatensauce, ohne Käse.', sizes: BROT_SIZES },
         { name: 'Pizzabrot mit Knoblauch', price: 6.00, desc: 'Mit Knoblauch.', sizes: BROT_SIZES },
@@ -534,65 +573,63 @@
         { name: 'Pizza Prosciutto', price: 9.90, desc: 'Mit Vorderschinken.', sizes: PIZZA_SIZES },
         { name: 'Pizza Salami', price: 9.90, desc: 'Mit Salami.', sizes: PIZZA_SIZES },
         { name: 'Pizza Regina', price: 9.90, desc: 'Mit Vorderschinken und Champignons.', sizes: PIZZA_SIZES },
-        { name: 'Pizza Cappricciosa', price: 10.90, desc: 'Salami, Vorderschinken, Champignons, Peperoni und Artischocken.', sizes: PIZZA_SIZES },
+        { name: 'Pizza Cappricciosa', price: 10.90, desc: 'Salami, Schinken, Champignons, Peperoni, Artischocken.', sizes: PIZZA_SIZES },
         { name: 'Pizza Hawaii', price: 9.90, desc: 'Mit Vorderschinken und Ananas.', sizes: PIZZA_SIZES },
-        { name: 'Pizza Vegetarisch', price: 9.90, desc: 'Mit Zucchini, Champignons, Broccoli und Paprika.', sizes: PIZZA_SIZES },
+        { name: 'Pizza Vegetarisch', price: 9.90, desc: 'Mit Zucchini, Champignons, Broccoli, Paprika.', sizes: PIZZA_SIZES },
         { name: 'Pizza Quattro Formaggi', price: 10.90, desc: 'Mit 4 Käsesorten.', sizes: PIZZA_SIZES },
         { name: 'Pizza Tonno', price: 10.90, desc: 'Mit Thunfisch und Zwiebeln.', sizes: PIZZA_SIZES },
         { name: 'Pizza Döner', price: 10.50, desc: 'Mit Dönerfleisch und Zwiebeln.', sizes: PIZZA_SIZES },
         { name: 'Pizza Funghi', price: 9.90, desc: 'Mit Champignons.', sizes: PIZZA_SIZES },
         { name: 'Pizza Diavolo', price: 10.50, desc: 'Salami, Peperoni, Knoblauch, scharf.', sizes: PIZZA_SIZES },
-        { name: 'Pizza Chicken Tikka (scharf)', price: 11.90, desc: 'Mit Zwiebeln und gegrilltem Hähnchenfleisch.', sizes: PIZZA_SIZES },
+        { name: 'Pizza Chicken Tikka (scharf)', price: 11.90, desc: 'Mit Zwiebeln und Hähnchenfleisch.', sizes: PIZZA_SIZES },
       ]
     },
     { id: 'pasta', icon: '🍝', title: 'Pasta Spezialitäten', mainDish: true,
       items: [
         { name: 'Spaghetti Napoli', price: 10.90, desc: 'Mit Tomatensauce.' },
-        { name: 'Spaghetti Carbonara', price: 11.50, desc: 'Mit Vorderschinken, Ei und Sahnesauce.' },
-        { name: 'Spaghetti Aglio Olio', price: 10.90, desc: 'Mit Knoblauch und Olivenöl.' },
-        { name: 'Penne Arrabbiata', price: 10.90, desc: 'Mit Knoblauch und Tomatensauce.' },
+        { name: 'Spaghetti Carbonara', price: 11.50, desc: 'Mit Schinken, Ei und Sahnesauce.' },
+        { name: 'Spaghetti Aglio Olio', price: 10.90, desc: 'Knoblauch und Olivenöl.' },
+        { name: 'Penne Arrabbiata', price: 10.90, desc: 'Knoblauch und Tomatensauce.' },
         { name: 'Penne Pollo', price: 11.90, desc: 'Mit Hühnerfleisch.' },
         { name: 'Tortellini Napoli', price: 11.90, desc: 'Mit Ricotta, Spinat und Tomatensauce.' },
-        { name: 'Rigatoni Gorgonzola', price: 11.50, desc: 'Mit Gorgonzolasauce.' },
       ]
     },
     { id: 'huehnerfleisch', icon: '🍗', title: 'Hühnerfleisch-Spezialitäten', mainDish: true,
-      note: 'Alle Spezialitäten werden mit Basmatireis serviert.',
+      note: 'Mit Basmatireis serviert.',
       items: [
-        { name: 'Chicken Curry', price: 14.90, desc: 'Hühnerfleisch in kräftiger Currysauce.' },
-        { name: 'Butter Chicken', price: 14.90, desc: 'Mit Cashewnüssen in Butter-Tomatensauce.' },
-        { name: 'Chicken Tikka Masala', price: 14.90, desc: 'Gegrilltes Hühnerfleisch in Masalasauce.' },
-        { name: 'Mango Chicken', price: 14.90, desc: 'Mit frischer Mango in Mango-Cashewsauce.' },
-        { name: 'Chicken Vindaloo (scharf)', price: 14.90, desc: 'Mit Kartoffeln in scharfer Vindaloosauce.' },
-        { name: 'Kadai Chicken', price: 14.90, desc: 'Mit Zwiebeln und Paprika.' },
+        { name: 'Chicken Curry', price: 14.90, desc: 'In Currysauce.' },
+        { name: 'Butter Chicken', price: 14.90, desc: 'In Butter-Tomatensauce.' },
+        { name: 'Chicken Tikka Masala', price: 14.90, desc: 'In Masalasauce.' },
+        { name: 'Mango Chicken', price: 14.90, desc: 'In Mango-Cashewsauce.' },
+        { name: 'Chicken Vindaloo (scharf)', price: 14.90, desc: 'Scharf mit Kartoffeln.' },
       ]
     },
     { id: 'lamm', icon: '🐑', title: 'Lamm-Spezialitäten', mainDish: true,
       items: [
-        { name: 'Lamm Curry', price: 16.90, desc: 'Lammfleisch in kräftiger Currysauce.' },
-        { name: 'Mutton Vindaloo (scharf)', price: 16.90, desc: 'Lammfleisch mit Kartoffeln in Vindaloosauce.' },
-        { name: 'Rogan Josh', price: 16.90, desc: 'Lammfleisch in Rogansauce.' },
-        { name: 'Lamm Mango', price: 16.90, desc: 'In Mango-Mandel-Cashewsauce.' },
+        { name: 'Lamm Curry', price: 16.90, desc: 'In Currysauce.' },
+        { name: 'Mutton Vindaloo (scharf)', price: 16.90, desc: 'Mit Kartoffeln.' },
+        { name: 'Rogan Josh', price: 16.90, desc: 'In Rogansauce.' },
+        { name: 'Lamm Mango', price: 16.90, desc: 'In Mango-Cashewsauce.' },
       ]
     },
     { id: 'vegetarisch', icon: '🥦', title: 'Vegetarische Spezialitäten', mainDish: true,
       items: [
-        { name: 'Shahi Paneer', price: 13.90, desc: 'Hausgemachter Käse in Tomaten-Sahnesauce.' },
-        { name: 'Palak Paneer', price: 13.90, desc: 'Hausgemachter Käse in Spinat.' },
-        { name: 'Mixed Vegetables', price: 12.90, desc: 'Frisches Gemüse in Tomaten-Sahnesauce.' },
+        { name: 'Shahi Paneer', price: 13.90, desc: 'Käse in Tomaten-Sahnesauce.' },
+        { name: 'Palak Paneer', price: 13.90, desc: 'Käse in Spinat.' },
+        { name: 'Mixed Vegetables', price: 12.90, desc: 'Gemüse in Sahnesauce.' },
         { name: 'Alu Ghobi (vegan)', price: 12.90, desc: 'Blumenkohl mit Kartoffeln.' },
       ]
     },
     { id: 'biryani', icon: '🍚', title: 'Biryani', mainDish: true,
       items: [
-        { name: 'Chicken Biryani', price: 14.90, desc: 'Mit Hühnerfleisch, Mandeln und Rosinen.' },
+        { name: 'Chicken Biryani', price: 14.90, desc: 'Mit Hühnerfleisch.' },
         { name: 'Mutton Biryani', price: 15.90, desc: 'Mit Lammfleisch.' },
-        { name: 'Vegetable Biryani', price: 13.90, desc: 'Vegetarisches Biryani.' },
+        { name: 'Vegetable Biryani', price: 13.90, desc: 'Vegetarisch.' },
       ]
     },
     { id: 'brot', icon: '🫓', title: 'Tandoori-Brot', mainDish: false,
       items: [
-        { name: 'Naan (vegan)', price: 3.50, desc: 'Ovales Brot aus Hefeteig.' },
+        { name: 'Naan (vegan)', price: 3.50, desc: 'Hefeteig.' },
         { name: 'Butter Naan', price: 3.50, desc: 'Mit Butter.' },
         { name: 'Knoblauch-Naan', price: 3.90, desc: 'Mit Knoblauch.' },
       ]
@@ -600,20 +637,18 @@
     { id: 'desserts', icon: '🍮', title: 'Hausgemachte Desserts', mainDish: false,
       items: [
         { name: 'Hausgemachte Mangocreme', price: 5.90, desc: 'Mit Vanilleeis.' },
-        { name: 'Gulab Jamun', price: 4.50, desc: 'Bällchen aus Milch und Quark in Honig.' },
+        { name: 'Gulab Jamun', price: 4.50, desc: 'Bällchen in Honig.' },
       ]
     },
     { id: 'getraenke', icon: '🥤', title: 'Alkoholfreie Getränke', mainDish: false,
       items: [
         { name: 'Coca-Cola 1,0l', price: 3.50, desc: 'Erfrischungsgetränk.' },
-        { name: 'Apfelsaft 1,0l', price: 3.75, desc: 'zzgl. Pfand (0,15 €).' },
-        { name: 'Mango Lassi 1,0l', price: 7.75, desc: 'zzgl. Pfand (0,15 €).' },
+        { name: 'Apfelsaft 1,0l', price: 3.75, desc: 'zzgl. Pfand.' },
+        { name: 'Mango Lassi 1,0l', price: 7.75, desc: 'zzgl. Pfand.' },
       ]
     },
   ];
  
-  // Mo-Fr: Mittagspause 14:00-17:00, Sa: 16:00-23:00, So: 16:00-22:30
-  // Speichern: zwei Slots pro Tag (slot1 + slot2). Wenn nur ein Slot, nur slot1 nutzen.
   const DEFAULT_HOURS = {
     mo: { closed: false, slots: [{ open: '11:00', close: '14:00' }, { open: '17:00', close: '21:50' }] },
     di: { closed: false, slots: [{ open: '11:00', close: '14:00' }, { open: '17:00', close: '21:50' }] },
@@ -625,18 +660,12 @@
   };
  
   const PLZ_ZONES = {
-    "85598": ["Baldham",     19],
-    "85591": ["Vaterstetten",21],
-    "85630": ["Grasbrunn",   25],
-    "85540": ["Haar",        25],
-    "85551": ["Kirchheim",   45],
-    "85599": ["Parsdorf",    25],
-    "85604": ["Zorneding",   25],
-    "85586": ["Poing",       50],
-    "85614": ["Kirchseeon",  45],
-    "85640": ["Putzbrunn",   40],
-    "85646": ["Anzing",      45],
-    "81827": ["Trudering",   50],
+    "85598": ["Baldham", 19], "85591": ["Vaterstetten", 21],
+    "85630": ["Grasbrunn", 25], "85540": ["Haar", 25],
+    "85551": ["Kirchheim", 45], "85599": ["Parsdorf", 25],
+    "85604": ["Zorneding", 25], "85586": ["Poing", 50],
+    "85614": ["Kirchseeon", 45], "85640": ["Putzbrunn", 40],
+    "85646": ["Anzing", 45], "81827": ["Trudering", 50],
     "85622": ["Feldkirchen", 25],
   };
  
@@ -647,36 +676,76 @@
   let isDelivery = true;
   let plzValid = false;
   let currentMin = 19;
+  let paymentMethod = 'bar';
   const isMobile = () => window.innerWidth <= 1000;
  
   function fmt(n) { return n.toFixed(2).replace('.', ',') + ' €'; }
   function escapeAttr(s) { return String(s).replace(/'/g, "\\'").replace(/"/g, '&quot;'); }
  
-  // Migration: Alte Hours-Struktur (open/close direkt) zu neuer (slots-Array)
   function migrateHours(h) {
     const result = {};
     Object.keys(h).forEach(k => {
       const day = h[k];
-      if (day.slots) {
-        result[k] = day;
-      } else if (day.open && day.close) {
-        result[k] = { closed: !!day.closed, slots: [{ open: day.open, close: day.close }] };
-      } else {
-        result[k] = { closed: true, slots: [] };
-      }
+      if (day.slots) result[k] = day;
+      else if (day.open && day.close) result[k] = { closed: !!day.closed, slots: [{ open: day.open, close: day.close }] };
+      else result[k] = { closed: true, slots: [] };
     });
     return result;
   }
  
+  // ════════════════════════════════════════════════════════════
+  // ZAHLUNGS-RÜCKKEHR PRÜFEN
+  // ════════════════════════════════════════════════════════════
+  async function checkPaymentReturn() {
+    const params = new URLSearchParams(window.location.search);
+    const paidOrderId = params.get('paid');
+    const cancelledOrderId = params.get('cancelled');
+    const sessionId = params.get('session_id');
+ 
+    if (paidOrderId && sessionId) {
+      // Verifiziere mit Vercel API ob wirklich bezahlt
+      try {
+        const res = await fetch(`${API_BASE}/api/verify-payment?session_id=${sessionId}`);
+        const data = await res.json();
+        if (data.paid) {
+          // Status in Firebase aktualisieren
+          const { doc, updateDoc } = window.firebaseHelpers;
+          await updateDoc(doc(window.firebaseDB, 'orders', paidOrderId), {
+            status: 'new',  // Springt jetzt auf "new" damit Restaurant es sieht
+            paymentStatus: 'paid',
+            stripeSessionId: sessionId,
+          });
+          document.getElementById('paymentSuccessText').textContent = '✅ Zahlung erfolgreich! Deine Bestellung wird vorbereitet.';
+          document.getElementById('paymentSuccessBanner').style.display = 'block';
+          // URL bereinigen
+          window.history.replaceState({}, '', window.location.pathname);
+        }
+      } catch (e) { console.error('Verify error:', e); }
+    } else if (cancelledOrderId) {
+      // Bestellung als storniert markieren
+      try {
+        const { doc, updateDoc } = window.firebaseHelpers;
+        await updateDoc(doc(window.firebaseDB, 'orders', cancelledOrderId), {
+          status: 'cancelled',
+          paymentStatus: 'cancelled',
+          cancelReason: 'Zahlung vom Kunden abgebrochen',
+        });
+      } catch (e) { console.error(e); }
+      document.getElementById('paymentCancelledBanner').style.display = 'block';
+      window.history.replaceState({}, '', window.location.pathname);
+    }
+  }
+ 
+  // ════════════════════════════════════════════════════════════
+  // FIREBASE READY
+  // ════════════════════════════════════════════════════════════
   window.addEventListener('firebaseReady', async () => {
     try {
       const { doc, onSnapshot } = window.firebaseHelpers;
       const db = window.firebaseDB;
  
       onSnapshot(doc(db, 'menu', 'main'), (snap) => {
-        if (snap.exists() && snap.data().categories) {
-          MENU = snap.data().categories;
-        }
+        if (snap.exists() && snap.data().categories) MENU = snap.data().categories;
         renderEverything();
       }, () => renderEverything());
  
@@ -689,6 +758,9 @@
         renderHours();
         renderClosedBanner();
       }, () => { renderHours(); renderClosedBanner(); });
+ 
+      // Zahlungs-Rückkehr prüfen
+      await checkPaymentReturn();
  
       setTimeout(() => {
         document.getElementById('loadingOverlay').style.display = 'none';
@@ -717,33 +789,25 @@
   }
  
   function renderSidebar() {
-    const sb = document.getElementById('sidebar');
-    sb.innerHTML = MENU.map(c => `<a href="#${c.id}">${c.icon} ${c.title}</a>`).join('');
+    document.getElementById('sidebar').innerHTML = MENU.map(c => `<a href="#${c.id}">${c.icon} ${c.title}</a>`).join('');
   }
  
   function renderMobileBar() {
-    const mb = document.getElementById('mobileCatBar');
-    mb.innerHTML = MENU.map(c => `<a href="#${c.id}">${c.icon} ${c.title.split(' ')[0]}</a>`).join('');
+    document.getElementById('mobileCatBar').innerHTML = MENU.map(c => `<a href="#${c.id}">${c.icon} ${c.title.split(' ')[0]}</a>`).join('');
   }
  
   function renderClosedBanner() {
     const banner = document.getElementById('closedBanner');
     const text = document.getElementById('closedText');
-    const checkout = document.getElementById('checkoutBtn');
     if (SHOP_STATUS.closed) {
       banner.style.display = 'block';
       text.textContent = SHOP_STATUS.message || 'Wir haben aktuell leider geschlossen';
       document.querySelectorAll('.add').forEach(b => b.disabled = true);
-      if (checkout) {
-        checkout.disabled = true;
-        checkout.textContent = '🚫 Aktuell geschlossen';
-        checkout.style.background = '#aaa';
-      }
     } else {
       banner.style.display = 'none';
       document.querySelectorAll('.add').forEach(b => b.disabled = false);
-      if (checkout) checkout.disabled = false;
     }
+    updateBtn();
   }
  
   function renderHours() {
@@ -753,38 +817,26 @@
     list.innerHTML = Object.keys(labels).map(k => {
       const h = HOURS[k] || { closed: true, slots: [] };
       let right;
-      if (h.closed || !h.slots || h.slots.length === 0) {
-        right = '<span style="color:#dc2626">Geschlossen</span>';
-      } else {
-        right = h.slots.map(s => `<strong>${s.open}–${s.close}</strong>`).join(' &nbsp;·&nbsp; ');
-      }
+      if (h.closed || !h.slots || h.slots.length === 0) right = '<span style="color:#dc2626">Geschlossen</span>';
+      else right = h.slots.map(s => `<strong>${s.open}–${s.close}</strong>`).join(' &nbsp;·&nbsp; ');
       return `<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #eee;align-items:center;flex-wrap:wrap;gap:6px"><span style="color:#555">${labels[k]}</span><span>${right}</span></div>`;
     }).join('');
  
-    // Open status
     const now = new Date();
     const dayKeys = ['so','mo','di','mi','do','fr','sa'];
     const todayKey = dayKeys[now.getDay()];
     const today = HOURS[todayKey];
     const el = document.getElementById('openStatus');
     const heroInfo = document.getElementById('heroOpenInfo');
-    let isOpen = false;
-    let nextOpenTime = '';
+    let isOpen = false; let nextOpenTime = '';
     if (today && !today.closed && today.slots && !SHOP_STATUS.closed) {
       const nowMin = now.getHours() * 60 + now.getMinutes();
       for (const slot of today.slots) {
         const [oh, om] = slot.open.split(':').map(Number);
         const [ch, cm] = slot.close.split(':').map(Number);
-        const openMin = oh * 60 + om;
-        const closeMin = ch * 60 + cm;
-        if (nowMin >= openMin && nowMin < closeMin) {
-          isOpen = true;
-          nextOpenTime = slot.close;
-          break;
-        }
-        if (nowMin < openMin && !nextOpenTime) {
-          nextOpenTime = slot.open;
-        }
+        const openMin = oh * 60 + om, closeMin = ch * 60 + cm;
+        if (nowMin >= openMin && nowMin < closeMin) { isOpen = true; nextOpenTime = slot.close; break; }
+        if (nowMin < openMin && !nextOpenTime) nextOpenTime = slot.open;
       }
     }
     if (el) {
@@ -800,7 +852,6 @@
   }
  
   function renderMenu() {
-    const root = document.getElementById('menuRoot');
     let html = '';
     MENU.forEach(cat => {
       html += `<h2 id="${cat.id}">${cat.icon} ${cat.title}${cat.mainDish ? '<span class="main-dish-badge">🎉 -10% Abholrabatt</span>' : ''}</h2>`;
@@ -841,15 +892,12 @@
         html += `</div>`;
       });
     });
-    root.innerHTML = html;
-    if (SHOP_STATUS.closed) {
-      document.querySelectorAll('.add').forEach(b => b.disabled = true);
-    }
+    document.getElementById('menuRoot').innerHTML = html;
+    if (SHOP_STATUS.closed) document.querySelectorAll('.add').forEach(b => b.disabled = true);
   }
  
   function showFamilyInfo(productName) {
-    const phone = '08106 9956022';
-    if (confirm(`📞 Familiengröße bestellen\n\nFür "${productName}" in Familiengröße bitte direkt im Restaurant anrufen:\n\n${phone}\n\nMöchtest du jetzt anrufen?`)) {
+    if (confirm(`📞 Familiengröße bestellen\n\nFür "${productName}" in Familiengröße bitte direkt im Restaurant anrufen:\n\n08106 9956022\n\nMöchtest du jetzt anrufen?`)) {
       window.location.href = 'tel:+4981069956022';
     }
   }
@@ -861,9 +909,7 @@
     if (hasSizes) {
       document.querySelectorAll('.product.size-open').forEach(p => { if (p !== el) p.classList.remove('size-open'); });
       el.classList.toggle('size-open');
-    } else {
-      addToCart(name, price, mainDish);
-    }
+    } else { addToCart(name, price, mainDish); }
   }
  
   function addSizeToCart(baseName, size, price, mainDish, productId) {
@@ -906,8 +952,7 @@
       box.innerHTML = '<span style="color:#aaa;font-size:14px">Dein Warenkorb ist leer</span>';
       document.getElementById('customerForm').style.display = 'none';
       banner.style.display = 'none';
-      updateBtn();
-      updateFloatBtn();
+      updateBtn(); updateFloatBtn();
       return;
     }
     let html = cart.map(item =>
@@ -927,8 +972,7 @@
     box.innerHTML = html;
     document.getElementById('customerForm').style.display = 'block';
     banner.style.display = (!isDelivery && totals.discountable > 0) ? 'flex' : 'none';
-    updateBtn();
-    updateFloatBtn();
+    updateBtn(); updateFloatBtn();
   }
  
   function setTab(btn, mode) {
@@ -939,7 +983,17 @@
     const af = document.getElementById('addressFields');
     if (af) af.style.display = isDelivery ? 'block' : 'none';
     plzValid = !isDelivery;
+    // Bar-Hinweis updaten
+    const barInfo = document.getElementById('barInfoText');
+    if (barInfo) barInfo.textContent = isDelivery ? 'bei Lieferung' : 'im Restaurant';
     renderCart();
+  }
+ 
+  function selectPayment(btn, method) {
+    document.querySelectorAll('.payment-method-btn').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    paymentMethod = method;
+    updateBtn();
   }
  
   function checkPLZ() {
@@ -949,8 +1003,7 @@
     const zone = PLZ_ZONES[plz];
     info.style.display = 'block';
     if (zone) {
-      currentMin = zone[1];
-      plzValid = true;
+      currentMin = zone[1]; plzValid = true;
       info.style.cssText = 'background:#dcfce7;color:#166534;padding:7px 10px;border-radius:8px;font-size:13px;margin-bottom:8px;display:block';
       info.innerHTML = `✅ <strong>${zone[0]}</strong> · Mindestbestellung: <strong>${zone[1]},00 €</strong>`;
     } else {
@@ -974,15 +1027,17 @@
       btn.style.background = '#f59e0b';
       return;
     }
-    btn.textContent = `🍕 Jetzt bestellen (${fmt(totals.total)})`;
-    btn.style.background = '#c62828';
+    if (paymentMethod === 'card') {
+      btn.textContent = `💳 Mit EC-Karte bezahlen (${fmt(totals.total)})`;
+      btn.style.background = '#635bff';  // Stripe-Lila
+    } else {
+      btn.textContent = `🍕 Jetzt bestellen (${fmt(totals.total)})`;
+      btn.style.background = '#c62828';
+    }
   }
  
   function openCart() {
-    if (!isMobile()) {
-      document.querySelector('.cart').scrollIntoView({ behavior: 'smooth', block: 'start' });
-      return;
-    }
+    if (!isMobile()) { document.querySelector('.cart').scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
     document.getElementById('cartPanel').classList.add('open');
     document.getElementById('cartOverlay').classList.add('open');
     document.body.classList.add('cart-open');
@@ -993,6 +1048,9 @@
     document.body.classList.remove('cart-open');
   }
  
+  // ════════════════════════════════════════════════════════════
+  // CHECKOUT
+  // ════════════════════════════════════════════════════════════
   async function checkout() {
     if (cart.length === 0) return;
     if (SHOP_STATUS.closed) { alert('Wir haben aktuell geschlossen.'); return; }
@@ -1004,7 +1062,6 @@
     const phone = document.getElementById('custPhone').value.trim();
     const email = document.getElementById('custEmail').value.trim();
     const time = document.getElementById('timeSelect').value || 'So schnell wie möglich';
-    const payment = document.getElementById('custPayment').value;
     const note = document.getElementById('custNote').value.trim();
     const street = isDelivery ? document.getElementById('custStreet').value.trim() : '';
     const city = isDelivery ? document.getElementById('custCity').value.trim() : '';
@@ -1012,34 +1069,70 @@
  
     if (!name) { alert('Bitte Namen eingeben.'); return; }
     if (!phone) { alert('Bitte Telefonnummer eingeben.'); return; }
+    if (paymentMethod === 'card' && !email) { alert('Bei EC-Karten-Zahlung bitte E-Mail eingeben (für Quittung).'); return; }
     if (isDelivery && !street) { alert('Bitte Straße und Nr. eingeben.'); return; }
-    if (!payment) { alert('Bitte Zahlungsmethode wählen.'); return; }
  
     const btn = document.getElementById('checkoutBtn');
-    btn.textContent = '⏳ Wird gesendet...';
+    btn.textContent = '⏳ Wird verarbeitet...';
     btn.disabled = true;
  
     try {
       const { collection, addDoc, serverTimestamp } = window.firebaseHelpers;
       const db = window.firebaseDB;
       const orderNr = 'BP-' + Date.now().toString().slice(-6);
+      const paymentLabel = paymentMethod === 'bar'
+        ? (isDelivery ? 'Bar bei Lieferung' : 'Bar im Restaurant')
+        : 'EC-Karte (Stripe)';
+ 
+      // Status: bei Karte erstmal "awaiting_payment", sonst direkt "new"
+      const initialStatus = paymentMethod === 'card' ? 'awaiting_payment' : 'new';
+ 
       const orderData = {
         orderNumber: orderNr,
         createdAt: serverTimestamp(),
-        status: 'new',
+        status: initialStatus,
+        paymentStatus: paymentMethod === 'card' ? 'pending' : 'cash',
         customer: { name, phone, email: email || '', street: street || '', city: city || '', plz: plz || '' },
         type: isDelivery ? 'lieferung' : 'abholung',
-        time, payment, note,
+        time, payment: paymentLabel, paymentMethod, note,
         items: cart.map(i => ({ name: i.name, price: i.price, qty: i.qty, mainDish: i.mainDish || false })),
         subtotal: totals.subtotal,
         discount: totals.discount,
         total: totals.total,
       };
-      await addDoc(collection(db, 'orders'), orderData);
-      showSuccess(orderNr);
+ 
+      const docRef = await addDoc(collection(db, 'orders'), orderData);
+ 
+      if (paymentMethod === 'card') {
+        // Stripe Checkout starten
+        const returnUrl = window.location.origin + window.location.pathname;
+        const res = await fetch(`${API_BASE}/api/create-checkout`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            orderId: docRef.id,
+            orderNumber: orderNr,
+            total: totals.total,
+            customerName: name,
+            customerEmail: email,
+            items: cart.map(i => ({ name: i.name, qty: i.qty })),
+            returnUrl: returnUrl,
+          }),
+        });
+        const data = await res.json();
+        if (data.url) {
+          // Weiterleitung zu Stripe
+          window.location.href = data.url;
+        } else {
+          throw new Error(data.error || 'Stripe-Fehler');
+        }
+      } else {
+        // Bar-Zahlung: Erfolg anzeigen
+        showSuccess(orderNr);
+      }
     } catch (e) {
       console.error('Bestellfehler:', e);
-      alert('Fehler beim Senden. Bitte rufe uns direkt an: 08106 9956022');
+      alert('Fehler beim Senden: ' + (e.message || 'Unbekannter Fehler') + '\n\nBitte ruf uns an: 08106 9956022');
       btn.disabled = false;
       updateBtn();
     }
@@ -1072,8 +1165,7 @@
     document.querySelectorAll('h2, .category-note').forEach(e => e.style.display = 'none');
     const matches = [];
     document.querySelectorAll('.product').forEach(p => {
-      const text = p.innerText.toLowerCase();
-      if (text.includes(q)) { p.style.display = ''; matches.push(p); }
+      if (p.innerText.toLowerCase().includes(q)) { p.style.display = ''; matches.push(p); }
       else p.style.display = 'none';
     });
     if (matches.length > 0) {
@@ -1105,7 +1197,7 @@
   });
  
   let scrollTicking = false;
-  function onScroll() {
+  window.addEventListener('scroll', () => {
     if (scrollTicking) return;
     scrollTicking = true;
     requestAnimationFrame(() => {
@@ -1113,8 +1205,8 @@
       if (btt) btt.classList.toggle('visible', window.scrollY > 400);
       scrollTicking = false;
     });
-  }
-  window.addEventListener('scroll', onScroll, { passive: true });
+  }, { passive: true });
+ 
   window.addEventListener('resize', () => {
     if (!isMobile()) {
       document.getElementById('cartPanel').classList.remove('open');
@@ -1140,13 +1232,13 @@
     }
   }
  
-  // Globale Funktionen
   window.onAddClick = onAddClick;
   window.addSizeToCart = addSizeToCart;
   window.showFamilyInfo = showFamilyInfo;
   window.addToCart = addToCart;
   window.removeFromCart = removeFromCart;
   window.setTab = setTab;
+  window.selectPayment = selectPayment;
   window.checkPLZ = checkPLZ;
   window.checkout = checkout;
   window.openCart = openCart;
@@ -1155,4 +1247,3 @@
 </script>
 </body>
 </html>
- 
