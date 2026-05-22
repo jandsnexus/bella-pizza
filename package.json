@@ -1,0 +1,9 @@
+{
+  "name": "bella-pizza",
+  "version": "1.0.0",
+  "description": "Bella Pizza - Online Bestellsystem mit Stripe",
+  "private": true,
+  "engines": {
+    "node": ">=18"
+  }
+}
