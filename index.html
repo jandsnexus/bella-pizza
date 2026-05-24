@@ -18,7 +18,6 @@
     }
     .logo { font-size: 24px; font-weight: bold; color: #c62828; }
     nav a { margin-left: 25px; text-decoration: none; color: #333; font-weight: bold; }
-    .login { background: #eee; padding: 12px 18px; border-radius: 10px; }
  
     .hero {
       width: 80%; margin: 25px auto; height: 280px; border-radius: 12px;
@@ -39,17 +38,12 @@
       text-align: center; font-weight: bold; font-size: 16px;
       box-sizing: border-box;
     }
-    .closed-banner {
-      background: linear-gradient(135deg, #ef4444, #dc2626);
-      color: white;
-    }
-    .payment-success-banner {
-      background: linear-gradient(135deg, #22c55e, #16a34a);
-      color: white;
-    }
+    .closed-banner { background: linear-gradient(135deg, #ef4444, #dc2626); color: white; }
+    .payment-success-banner { background: linear-gradient(135deg, #22c55e, #16a34a); color: white; }
     .payment-cancelled-banner {
-      background: linear-gradient(135deg, #f59e0b, #d97706);
-      color: white;
+      width: 80%; margin: 0 auto 20px; padding: 16px 20px; border-radius: 12px;
+      text-align: center; font-weight: bold; font-size: 16px; box-sizing: border-box;
+      background: linear-gradient(135deg, #f59e0b, #d97706); color: white;
     }
  
     .container {
@@ -67,7 +61,6 @@
       color: #555; border-bottom: 1px solid #eee; font-weight: bold; font-size: 13px;
     }
     .sidebar a:hover { background: #fff1eb; color: #c62828; }
-    .sidebar a.active-cat { background: #fff1eb; color: #c62828; border-left: 3px solid #c62828; }
     .menu { padding: 20px; }
  
     .search { display: flex; gap: 10px; margin-bottom: 25px; }
@@ -123,14 +116,16 @@
       transition: all 0.15s;
     }
     .size-btn:hover, .size-btn:active { border-color: #c62828; background: #fff6f3; }
-    .size-btn.no-price { border-color: #f59e0b; background: #fffbeb; }
-    .size-btn.no-price:hover { background: #fef3c7; }
     .size-btn .size-label { font-weight: bold; font-size: 13px; color: #333; }
     .size-btn .size-price { color: #c62828; font-weight: bold; font-size: 14px; }
-    .size-btn.no-price .size-price { color: #f59e0b; font-size: 12px; }
  
     .main-dish-badge {
       display: inline-block; background: #fef3c7; color: #92400e;
+      padding: 2px 8px; border-radius: 12px; font-size: 11px;
+      font-weight: bold; margin-left: 8px; vertical-align: middle;
+    }
+    .new-badge {
+      display: inline-block; background: #22c55e; color: white;
       padding: 2px 8px; border-radius: 12px; font-size: 11px;
       font-weight: bold; margin-left: 8px; vertical-align: middle;
     }
@@ -156,10 +151,7 @@
       border-top: 1px solid #eee; border-bottom: 1px solid #eee; margin: 15px 0;
     }
  
-    /* Payment Method Selector */
-    .payment-methods {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0 15px;
-    }
+    .payment-methods { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0 15px; }
     .payment-method-btn {
       padding: 14px 10px; border: 2px solid #e5e5e5; background: white;
       border-radius: 10px; cursor: pointer;
@@ -173,9 +165,7 @@
       box-shadow: 0 2px 8px rgba(198,40,40,0.15);
     }
     .payment-method-btn .icon { font-size: 24px; }
-    .payment-method-btn .stripe-info {
-      font-size: 10px; color: #888; font-weight: normal;
-    }
+    .payment-method-btn .stripe-info { font-size: 10px; color: #888; font-weight: normal; }
     .payment-method-btn.selected .stripe-info { color: #c62828; }
  
     .checkout {
@@ -206,7 +196,6 @@
       border-radius: 20px; text-decoration: none; color: #444;
       font-size: 13px; font-weight: bold; white-space: nowrap; margin-right: 6px;
     }
-    #mobileCatBar a.active-cat { background: #c62828; color: white; }
  
     #backToTop {
       display: none; position: fixed; bottom: 90px; right: 20px; z-index: 998;
@@ -253,7 +242,6 @@
     @media (max-width: 1000px) {
       header { padding: 0 16px; }
       nav { display: none; }
-      .login { padding: 10px 14px; font-size: 14px; }
       .logo { font-size: 20px; }
       .hero { width: calc(100% - 24px); margin: 12px auto; padding: 20px; height: 220px; }
       .hero h1 { font-size: 28px; }
@@ -334,17 +322,17 @@
 <header>
   <div class="logo">🍕 Bella Pizza</div>
   <nav>
-    <a href="#speisekarte">Speisekarte anzeigen</a>
+    <a href="#speisekarte">Speisekarte</a>
     <a href="#info">Restaurant Info</a>
   </nav>
 </header>
  
 <div id="paymentSuccessBanner" class="payment-success-banner" style="display:none">
-  ✅ <span id="paymentSuccessText">Zahlung erfolgreich! Wir rufen dich gleich an.</span>
+  ✅ <span id="paymentSuccessText">Zahlung erfolgreich!</span>
 </div>
  
 <div id="paymentCancelledBanner" class="payment-cancelled-banner" style="display:none">
-  ⚠️ Zahlung abgebrochen. Versuch es nochmal oder wähle Bar bei Lieferung.
+  ⚠️ Zahlung abgebrochen. Versuch es nochmal oder wähle Bar.
 </div>
  
 <div id="closedBanner" class="closed-banner" style="display:none">
@@ -478,13 +466,6 @@
         </div>
       </div>
  
-      <div style="background:#fef3c7;border-radius:10px;padding:18px;margin-bottom:16px">
-        <div style="font-weight:bold;margin-bottom:8px;color:#92400e">📞 Familienpizza?</div>
-        <div style="color:#92400e;font-size:14px;line-height:1.5">
-          Für die Familiengröße bitte direkt anrufen: <a href="tel:+4981069956022" style="color:#c62828;font-weight:bold">08106 9956022</a>
-        </div>
-      </div>
- 
       <div style="background:#f0f9ff;border-radius:10px;padding:18px">
         <div style="font-weight:bold;margin-bottom:8px;color:#075985">💳 Sichere Online-Zahlung</div>
         <div style="color:#075985;font-size:14px;line-height:1.5">
@@ -518,133 +499,333 @@
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
   window.addEventListener('load', () => window.scrollTo(0, 0));
  
-  // ════════════════════════════════════════════════════════════
-  // KONFIGURATION
-  // ════════════════════════════════════════════════════════════
-  // Vercel API URL (dort wo unsere Server-Funktionen liegen)
+  // Vercel API URL für Stripe
   const API_BASE = 'https://bella-pizza-six.vercel.app';
  
   // ════════════════════════════════════════════════════════════
-  // STANDARD-MENU (gleich wie vorher)
+  // PIZZA-GRÖSSEN (28cm Basis, 32cm Aufschlag, Familie als fester Aufschlag pro Pizza)
   // ════════════════════════════════════════════════════════════
-  const PIZZA_SIZES = [
-    { id: '28', label: '28 cm',     sub: 'Klein',    add: 0,     onRequest: false },
-    { id: '32', label: '32 cm',     sub: 'Standard', add: 3,     onRequest: false },
-    { id: 'fam',label: 'Familie',   sub: 'Auf Anfrage', add: null, onRequest: true },
-  ];
-  const BROT_SIZES = [
-    { id: '28', label: '28 cm',     sub: 'Klein',    add: 0,     onRequest: false },
-    { id: '32', label: '32 cm',     sub: 'Standard', add: 2,     onRequest: false },
-    { id: 'fam',label: 'Familie',   sub: 'Auf Anfrage', add: null, onRequest: true },
-  ];
+  // Hinweis: Familienpreise sind pro Pizza unterschiedlich, deshalb nutzen wir
+  // jetzt 'sizes' direkt im Item statt PIZZA_SIZES.
+  // PIZZA_SIZES bleibt als Standard-Aufschlag für 28→32 (+2€) erhalten.
+  const PIZZA_AUFSCHLAG_32 = 2;  // 32cm = 28cm + 2€ (laut neuer Karte)
+  const BROT_AUFSCHLAG_32 = 0.90; // Pizzabrot 28cm 6,00 → 32cm 6,90
  
+  // Helper-Funktion: erstellt Sizes-Array für eine Pizza
+  function pSizes(p28, p32, pFam) {
+    return [
+      { id: '28', label: '28 cm',  sub: 'Klein',    price: p28 },
+      { id: '32', label: '32 cm',  sub: 'Standard', price: p32 },
+      { id: 'fam',label: 'Familie',sub: 'Groß',     price: pFam },
+    ];
+  }
+  function bSizes(p28, p32, pFam) {
+    return [
+      { id: '28', label: '28 cm',  sub: 'Klein',    price: p28 },
+      { id: '32', label: '32 cm',  sub: 'Standard', price: p32 },
+      { id: 'fam',label: 'Familie',sub: 'Groß',     price: pFam },
+    ];
+  }
+ 
+  // ════════════════════════════════════════════════════════════
+  // STANDARD-MENU - VOLLSTÄNDIGE NEUE SPEISEKARTE
+  // ════════════════════════════════════════════════════════════
   const DEFAULT_MENU = [
-    { id: 'beliebt', icon: '❤️', title: 'Die beliebtesten Produkte', mainDish: true,
-      items: [
-        { name: 'Pizza Margherita',  price: 8.90,  desc: 'Tomatensauce, Mozzarella und frisches Basilikum.', sizes: PIZZA_SIZES },
-        { name: 'Pizza Salami',      price: 9.90,  desc: 'Tomatensauce, Mozzarella und würzige Salami.', sizes: PIZZA_SIZES },
-        { name: 'Pizza Vegetaria',   price: 10.50, desc: 'Paprika, Champignons, Zwiebeln, Oliven und Mais.', sizes: PIZZA_SIZES },
-      ]
-    },
+    // ═══════ WARME VORSPEISEN ═══════
     { id: 'vorspeisen', icon: '🥗', title: 'Warme Vorspeisen', mainDish: false,
       items: [
-        { name: 'Vegetable Pakora (vegan)', price: 6.90, desc: 'Gemüse in Teigmantel.' },
+        { name: 'Vegetable Pakora (vegan)', price: 6.90, desc: 'Gemüse in Teigmantel aus Kichererbsenmehl, mit Minz-, Mango- und Picklessauce.' },
+        { name: 'Paneer Pakora', price: 7.90, desc: 'Hausgemachter Käse in knusprigem Teigmantel.', isNew: true },
         { name: 'Onions Bhaji (vegan)', price: 6.90, desc: 'Frittierte Zwiebellaibchen.' },
         { name: 'Chicken Pakora', price: 7.90, desc: 'Hühnerfleischstreifen in Teigmantel.' },
-        { name: 'Vegetable Samosa (vegan)', price: 7.90, desc: 'Teigtaschen mit Gemüse.' },
+        { name: 'Vegetable Samosa (vegan)', price: 7.90, desc: 'Teigtaschen mit Gemüse gefüllt.' },
+        { name: 'Crispy Chicken Fingers (4 Stück mit Pommes)', price: 8.90, desc: 'Knusprige Hähnchenstreifen mit Pommes frites.', isNew: true },
         { name: 'Chicken Wings (7 Stück)', price: 8.90, desc: 'Knusprige Chicken Wings.' },
         { name: 'Pommes frites', price: 5.00, desc: 'Klassische Pommes frites.' },
-        { name: 'Mozzarella Sticks (6 Stück)', price: 7.90, desc: 'Knusprig frittiert.' },
+        { name: 'Spring Roll (10 Stück)', price: 5.90, desc: 'Knusprige Frühlingsrollen.', isNew: true },
+        { name: 'Mozzarella Sticks (6 Stück)', price: 7.90, desc: 'Knusprig frittierte Mozzarella Sticks.' },
+        { name: 'Chilli Cheese Nuggets (10 Stück)', price: 8.50, desc: 'Knusprige Käse-Nuggets mit Chilli.', isNew: true },
       ]
     },
+ 
+    // ═══════ SUPPEN (NEU) ═══════
+    { id: 'suppen', icon: '🍲', title: 'Suppen', mainDish: false, isNewCategory: true,
+      items: [
+        { name: 'Dahl Shorba', price: 6.00, desc: 'Kräftige indische Linsensuppe.' },
+        { name: 'Sabzi Shorba', price: 6.00, desc: 'Indische Gemüsesuppe.' },
+        { name: 'Tomatencremesuppe', price: 6.00, desc: 'Mit Sahne verfeinert.' },
+        { name: 'Murg Shorba', price: 6.50, desc: 'Indische Hühnersuppe.' },
+      ]
+    },
+ 
+    // ═══════ SALATE ═══════
     { id: 'salate', icon: '🥗', title: 'Frische knackige Salate', mainDish: false,
       items: [
-        { name: 'Gemischter Salat', price: 6.90, desc: 'Mit Gurken, Tomaten, Mais.' },
-        { name: 'Chef Salat', price: 9.90, desc: 'Mit gegrilltem Hühnerfleisch.' },
-        { name: 'Thunfisch Salat', price: 9.90, desc: 'Mit Thunfisch und Gemüse.' },
+        { name: 'Gemischter Salat', price: 6.90, desc: 'Frischer Salat mit Gurken, Tomaten, Mais und Dressing.' },
+        { name: 'Chef Salat', price: 9.90, desc: 'Gemischter Salat mit gegrilltem Hühnerfleisch.' },
+        { name: 'Thunfisch Salat', price: 9.90, desc: 'Mit Thunfisch, Gemüse und Oliven.' },
       ]
     },
+ 
+    // ═══════ PIZZA SPEZIALITÄTEN ═══════
     { id: 'pizza', icon: '🍕', title: 'Pizza Spezialitäten', mainDish: true,
-      note: 'Alle Pizzen mit Tomatensauce und Käse. Familiengröße: Preis auf Anfrage.',
+      note: 'Alle Pizzen werden mit Tomatensauce und Käse zubereitet. Wähle deine Größe nach Klick auf "+".',
       items: [
-        { name: 'Pizzabrot', price: 6.00, desc: 'Ohne Tomatensauce, ohne Käse.', sizes: BROT_SIZES },
-        { name: 'Pizzabrot mit Knoblauch', price: 6.00, desc: 'Mit Knoblauch.', sizes: BROT_SIZES },
-        { name: 'Pizza Margherita', price: 9.00, desc: 'Tomatensauce und Mozzarella.', sizes: PIZZA_SIZES },
-        { name: 'Pizza Prosciutto', price: 9.90, desc: 'Mit Vorderschinken.', sizes: PIZZA_SIZES },
-        { name: 'Pizza Salami', price: 9.90, desc: 'Mit Salami.', sizes: PIZZA_SIZES },
-        { name: 'Pizza Regina', price: 9.90, desc: 'Mit Vorderschinken und Champignons.', sizes: PIZZA_SIZES },
-        { name: 'Pizza Cappricciosa', price: 10.90, desc: 'Salami, Schinken, Champignons, Peperoni, Artischocken.', sizes: PIZZA_SIZES },
-        { name: 'Pizza Hawaii', price: 9.90, desc: 'Mit Vorderschinken und Ananas.', sizes: PIZZA_SIZES },
-        { name: 'Pizza Vegetarisch', price: 9.90, desc: 'Mit Zucchini, Champignons, Broccoli, Paprika.', sizes: PIZZA_SIZES },
-        { name: 'Pizza Quattro Formaggi', price: 10.90, desc: 'Mit 4 Käsesorten.', sizes: PIZZA_SIZES },
-        { name: 'Pizza Tonno', price: 10.90, desc: 'Mit Thunfisch und Zwiebeln.', sizes: PIZZA_SIZES },
-        { name: 'Pizza Döner', price: 10.50, desc: 'Mit Dönerfleisch und Zwiebeln.', sizes: PIZZA_SIZES },
-        { name: 'Pizza Funghi', price: 9.90, desc: 'Mit Champignons.', sizes: PIZZA_SIZES },
-        { name: 'Pizza Diavolo', price: 10.50, desc: 'Salami, Peperoni, Knoblauch, scharf.', sizes: PIZZA_SIZES },
-        { name: 'Pizza Chicken Tikka (scharf)', price: 11.90, desc: 'Mit Zwiebeln und Hähnchenfleisch.', sizes: PIZZA_SIZES },
+        // Pizzabrot
+        { name: 'Pizzabrot', price: 6.00, desc: 'Ohne Tomatensauce, ohne Käse.', sizes: bSizes(6.00, 6.90, null), familyOnRequest: true },
+        { name: 'Pizzabrot mit Knoblauch', price: 6.00, desc: 'Mit Knoblauch.', sizes: bSizes(6.00, 6.90, null), familyOnRequest: true },
+        // Pizzen
+        { name: 'Pizza Margherita', price: 9.00, desc: 'Käse und Tomatensauce.', sizes: pSizes(9.00, 10.00, 20.90) },
+        { name: 'Pizza Salami', price: 9.90, desc: 'Käse, Tomatensauce, Salami.', sizes: pSizes(9.90, 11.90, 23.90) },
+        { name: 'Pizza Prosciutto', price: 9.90, desc: 'Käse, Tomatensauce, Vorderschinken.', sizes: pSizes(9.90, 11.90, 23.90) },
+        { name: 'Pizza Regina', price: 9.90, desc: 'Käse, Tomatensauce, Vorderschinken, Champignons.', sizes: pSizes(9.90, 11.90, 23.90) },
+        { name: 'Pizza Capricciosa', price: 10.90, desc: 'Käse, Tomatensauce, Salami, Vorderschinken, Champignons, Peperoni, Artischocken.', sizes: pSizes(10.90, 12.90, 24.50) },
+        { name: 'Pizza Salami Schinken', price: 9.90, desc: 'Käse, Tomatensauce, Vorderschinken, Salami.', sizes: pSizes(9.90, 11.90, 23.90) },
+        { name: 'Pizza Vegetarisch', price: 9.90, desc: 'Käse, Tomatensauce, Zucchini, Champignons, Broccoli, Paprika.', sizes: pSizes(9.90, 11.90, 23.90) },
+        { name: 'Pizza Hawaii', price: 9.90, desc: 'Käse, Tomatensauce, Vorderschinken, Ananas.', sizes: pSizes(9.90, 11.90, 23.90) },
+        { name: 'Pizza Quattro Formaggi', price: 10.90, desc: 'Käse, Tomatensauce, mit vier Käsesorten.', sizes: pSizes(10.90, 12.90, 23.90) },
+        { name: 'Pizza Tonno', price: 10.90, desc: 'Käse, Tomatensauce, Thunfisch, Zwiebeln.', sizes: pSizes(10.90, 12.90, 24.50) },
+        { name: 'Pizza Döner', price: 9.90, desc: 'Käse, Tomatensauce, Dönerfleisch.', sizes: pSizes(9.90, 11.90, 23.90) },
+        { name: 'Pizza Parma Rucola', price: 10.90, desc: 'Käse, Tomatensauce, Mozzarella, Parmaschinken, Rucola, frische Tomaten.', sizes: pSizes(10.90, 12.90, 27.00) },
+        { name: 'Pizza Oliven', price: 9.90, desc: 'Mit Käse, Tomatensauce und Oliven.', sizes: pSizes(9.90, 11.90, 23.90) },
+        { name: 'Pizza Bella', price: 9.90, desc: 'Mit Käse, Tomatensauce, Oliven, Champignons und Zwiebeln.', sizes: pSizes(9.90, 11.90, 23.90) },
+        { name: 'Pizza Scampi', price: 11.50, desc: 'Käse, Tomatensauce, Scampis.', sizes: pSizes(11.50, 13.50, 26.90) },
+        { name: 'Pizza Americana', price: 10.90, desc: 'Käse, Tomatensauce, Salami, Champignons, Mais, Zwiebeln.', sizes: pSizes(10.90, 12.50, 23.90) },
+        { name: 'Pizza Meeresfrüchte', price: 11.50, desc: 'Käse, Tomatensauce, Meeresfrüchte, Knoblauch.', sizes: pSizes(11.50, 13.50, 25.90) },
+        { name: 'Pizza Chicken Tikka', price: 11.90, desc: 'Käse, Tomatensauce, Zwiebeln, gegrilltes Hähnchenfleisch.', sizes: pSizes(11.90, 14.90, 27.00) },
+        { name: 'Pizza Kadai Cheese', price: 11.90, desc: 'Käse, Tomatensauce, Zwiebeln, Kadai-Cheese.', sizes: pSizes(11.90, 14.90, 27.00) },
+        { name: 'Pizza Diavolo', price: 9.90, desc: 'Salami, Zwiebeln, Vorderschinken, Peperoni, Chili.', sizes: pSizes(9.90, 11.90, 23.90) },
+        { name: 'Pizza Funghi', price: 9.90, desc: 'Mit Tomatensauce, Käse und Champignons.', sizes: pSizes(9.90, 11.90, 23.90) },
+        { name: 'Pizza Venezia', price: 10.90, desc: 'Mit Thunfisch, Zwiebeln und Paprika.', sizes: pSizes(10.90, 12.90, 24.90) },
+        { name: 'Pizza California', price: 9.90, desc: 'Mit Oliven und Champignons.', sizes: pSizes(9.90, 12.50, 23.90) },
+        { name: 'Pizza Siciliana', price: 9.90, desc: 'Mit Salami und Champignons.', sizes: pSizes(9.90, 11.90, 23.90) },
+        { name: 'Pizza Bologna (scharf)', price: 10.50, desc: 'Mit Paprika, Hähnchenfleisch, Knoblauch und Zwiebeln.', sizes: pSizes(10.50, 12.50, 23.90) },
+        { name: 'Pizza Sucuk', price: 9.90, desc: 'Mit würzigem Sucuk, Funghi, Knoblauch.', sizes: pSizes(9.90, 12.50, 23.90) },
+        { name: 'Pizza Quattro Stagioni', price: 10.90, desc: 'Mit Salami, Vorderschinken, Pilzen, Ei und Peperoni.', sizes: pSizes(10.90, 12.90, 24.90) },
+        { name: 'Pizza Rucola', price: 9.90, desc: 'Mit Tomaten, Mozzarella und Rucola.', sizes: pSizes(9.90, 11.90, 23.90) },
+        { name: 'Pizza Calabrese', price: 9.90, desc: 'Mit scharfer Salami.', sizes: pSizes(9.90, 11.90, 23.90) },
+        { name: 'Pizza Kartoffel', price: 9.90, desc: 'Mit Kartoffeln und Oliven.', sizes: pSizes(9.90, 11.90, 23.90) },
+        { name: 'Pizza Mario', price: 10.90, desc: 'Mit Schinken, Salami, Jalapenos (scharf), Knoblauch und Zwiebeln.', sizes: pSizes(10.90, 12.90, 23.90) },
+        { name: 'Pizza Rocket', price: 9.90, desc: 'Mit Chicken, Ananas und Currypulver.', sizes: pSizes(9.90, 12.90, 24.90) },
+        { name: 'Pizza Salvatore (scharf)', price: 10.90, desc: 'Mit Salami, Chicken, Pilzen, Peperoni und Oliven.', sizes: pSizes(10.90, 12.90, 24.90) },
+        { name: 'Pizza Tofu (vegan)', price: 10.90, desc: 'Mit Tofu und frischem Gemüse.', sizes: pSizes(10.90, 12.90, 25.90) },
       ]
     },
+ 
+    // ═══════ PASTA SPEZIALITÄTEN ═══════
     { id: 'pasta', icon: '🍝', title: 'Pasta Spezialitäten', mainDish: true,
       items: [
         { name: 'Spaghetti Napoli', price: 10.90, desc: 'Mit Tomatensauce.' },
-        { name: 'Spaghetti Carbonara', price: 11.50, desc: 'Mit Schinken, Ei und Sahnesauce.' },
-        { name: 'Spaghetti Aglio Olio', price: 10.90, desc: 'Knoblauch und Olivenöl.' },
-        { name: 'Penne Arrabbiata', price: 10.90, desc: 'Knoblauch und Tomatensauce.' },
+        { name: 'Spaghetti Carbonara', price: 11.50, desc: 'Mit Vorderschinken, Ei und Sahnesauce.' },
+        { name: 'Spaghetti Aglio Olio', price: 10.90, desc: 'Mit Knoblauch und Olivenöl.' },
+        { name: 'Spaghetti Tonno', price: 11.90, desc: 'Mit Thunfisch.', isNew: true },
+        { name: 'Penne Arrabbiata', price: 10.90, desc: 'Mit Knoblauch und Tomatensauce.' },
         { name: 'Penne Pollo', price: 11.90, desc: 'Mit Hühnerfleisch.' },
+        { name: 'Penne Napoli', price: 10.90, desc: 'Mit Tomatensauce.', isNew: true },
         { name: 'Tortellini Napoli', price: 11.90, desc: 'Mit Ricotta, Spinat und Tomatensauce.' },
+        { name: 'Tortellini La Panna', price: 11.90, desc: 'Mit Ricotta, Spinat, Vorderschinken und Sahnesauce.', isNew: true },
+        { name: 'Tortellini Quattro', price: 11.90, desc: 'Mit Ricotta, Spinat und vier Käsesorten.', isNew: true },
+        { name: 'Rigatoni Napoli', price: 10.90, desc: 'Mit Tomatensauce.', isNew: true },
+        { name: 'Rigatoni Quattro', price: 11.90, desc: 'Mit vier Käsesorten.', isNew: true },
+        { name: 'Rigatoni Al Forno', price: 11.90, desc: 'Mit Erbsen, Vorderschinken, Champignons, Tomaten-Sahnesauce, mit Käse überbacken.', isNew: true },
+        { name: 'Rigatoni Tonno', price: 11.90, desc: 'Mit Thunfisch und Aurorasauce.', isNew: true },
+        { name: 'Rigatoni Pesto', price: 11.90, desc: 'Mit Pesto.', isNew: true },
+        { name: 'Rigatoni Gorgonzola', price: 11.90, desc: 'Mit Gorgonzolasauce.', isNew: true },
       ]
     },
+ 
+    // ═══════ HÜHNERFLEISCH-SPEZIALITÄTEN ═══════
     { id: 'huehnerfleisch', icon: '🍗', title: 'Hühnerfleisch-Spezialitäten', mainDish: true,
-      note: 'Mit Basmatireis serviert.',
+      note: 'Alle Spezialitäten werden mit Basmatireis serviert.',
       items: [
-        { name: 'Chicken Curry', price: 14.90, desc: 'In Currysauce.' },
-        { name: 'Butter Chicken', price: 14.90, desc: 'In Butter-Tomatensauce.' },
-        { name: 'Chicken Tikka Masala', price: 14.90, desc: 'In Masalasauce.' },
-        { name: 'Mango Chicken', price: 14.90, desc: 'In Mango-Cashewsauce.' },
-        { name: 'Chicken Vindaloo (scharf)', price: 14.90, desc: 'Scharf mit Kartoffeln.' },
+        { name: 'Chicken Curry', price: 14.90, desc: 'Zartes Hühnerfleisch in kräftiger Currysauce.' },
+        { name: 'Chicken Badam Pasanda', price: 14.90, desc: 'Zartes Hühnerfleisch in Nuss-Safransauce.', isNew: true },
+        { name: 'Kashmiri Chicken Korma', price: 14.90, desc: 'Zartes Hühnerfleisch in Kokosmilch-Safransauce, mit Trockenfrüchten garniert.', isNew: true },
+        { name: 'Kadai Chicken', price: 14.90, desc: 'Zartes Hühnerfleisch, Zwiebeln und Paprika in Currysauce.' },
+        { name: 'Chicken Jalfrezi (scharf)', price: 14.90, desc: 'Hühnerfleisch mit Paprika und Zwiebeln, scharf.', isNew: true },
+        { name: 'Chicken Vindaloo (sehr scharf)', price: 14.90, desc: 'Hühnerfleisch mit Kartoffeln in Vindaloosauce, sehr scharf.' },
+        { name: 'Chili Chicken (scharf)', price: 14.90, desc: 'Hühnerfleisch auf Rajastan-Art in süß-saurer Chilisauce, scharf.', isNew: true },
+        { name: 'Butter Chicken', price: 14.90, desc: 'Hühnerfleisch mit Cashewnüssen in Butter-Tomatensauce.' },
+        { name: 'Chicken Tikka Masala', price: 14.90, desc: 'Zartes gegrilltes Hühnerfleisch in Masalasauce.' },
+        { name: 'Mango Chicken', price: 14.90, desc: 'Zartes Hühnerfleisch mit frischer Mango in Mango-Safran-Cashewnuss-Sauce.' },
+        { name: 'Chicken Palak', price: 14.90, desc: 'Zartes Hühnerfleisch in Spinatcreation.', isNew: true },
       ]
     },
+ 
+    // ═══════ LAMM-SPEZIALITÄTEN ═══════
     { id: 'lamm', icon: '🐑', title: 'Lamm-Spezialitäten', mainDish: true,
+      note: 'Alle Spezialitäten werden mit Basmatireis serviert.',
       items: [
-        { name: 'Lamm Curry', price: 16.90, desc: 'In Currysauce.' },
-        { name: 'Mutton Vindaloo (scharf)', price: 16.90, desc: 'Mit Kartoffeln.' },
-        { name: 'Rogan Josh', price: 16.90, desc: 'In Rogansauce.' },
-        { name: 'Lamm Mango', price: 16.90, desc: 'In Mango-Cashewsauce.' },
+        { name: 'Lamm Curry', price: 16.90, desc: 'Lammfleisch in kräftiger Currysauce.' },
+        { name: 'Kashmiri Muglai Meat', price: 16.90, desc: 'Lammfleisch in Mandel-Safran-Sahnesauce.', isNew: true },
+        { name: 'Bhunna Ghost', price: 16.90, desc: 'Gebratenes Lammfleisch mit Ingwer und Röstzwiebeln in kräftiger Sauce.', isNew: true },
+        { name: 'Mutton Vindaloo (scharf)', price: 16.90, desc: 'Zartes Lammfleisch mit Kartoffeln in Vindaloo-Sauce, scharf.' },
+        { name: 'Kadai Ghost', price: 16.90, desc: 'Gebratenes Lammfleisch mit Zwiebeln und Paprika in Currysauce.', isNew: true },
+        { name: 'Rogan Josh (mittelscharf)', price: 16.90, desc: 'Lammfleisch in Rogansauce, mittelscharf.' },
+        { name: 'Palak Ghost', price: 16.90, desc: 'Lammfleisch mit Spinat in Currysauce, mit Sahne.', isNew: true },
+        { name: 'Bhindi Ghost', price: 16.90, desc: 'Lammfleisch mit Okraschoten in Masalasauce.', isNew: true },
+        { name: 'Lamm Mango', price: 16.90, desc: 'Lammfleisch in Mango-Mandel-Cashew-Sauce.' },
       ]
     },
+ 
+    // ═══════ VEGETARISCHE SPEZIALITÄTEN ═══════
     { id: 'vegetarisch', icon: '🥦', title: 'Vegetarische Spezialitäten', mainDish: true,
+      note: 'Alle Spezialitäten werden mit Basmatireis serviert.',
       items: [
-        { name: 'Shahi Paneer', price: 13.90, desc: 'Käse in Tomaten-Sahnesauce.' },
-        { name: 'Palak Paneer', price: 13.90, desc: 'Käse in Spinat.' },
-        { name: 'Mixed Vegetables', price: 12.90, desc: 'Gemüse in Sahnesauce.' },
-        { name: 'Alu Ghobi (vegan)', price: 12.90, desc: 'Blumenkohl mit Kartoffeln.' },
+        { name: 'Bombay Alu (vegan, scharf)', price: 12.90, desc: 'Kartoffeln in kräftiger Zitronengrassauce, scharf.', isNew: true },
+        { name: 'Alu Ghobi (vegan)', price: 12.90, desc: 'Blumenkohl mit Kartoffeln, nach indischer Art.' },
+        { name: 'Shahi Paneer', price: 13.90, desc: 'Hausgemachter Käse zubereitet in Tomaten-Sahnesauce.' },
+        { name: 'Palak Paneer', price: 13.90, desc: 'Hausgemachter Käse in Spinatcreation.' },
+        { name: 'Channa Masala', price: 12.90, desc: 'Kichererbsen mit frischen Tomaten und Ingwer in Currysauce.', isNew: true },
+        { name: 'Kadai Paneer', price: 13.90, desc: 'Gebratener hausgemachter Käse mit Zwiebeln und Paprika in Currysauce, in der Pfanne serviert.', isNew: true },
+        { name: 'Dal Talka', price: 12.90, desc: 'Indisches Nationalgericht: Linsen mit Butter zubereitet.', isNew: true },
+        { name: 'Navrattan Korma', price: 13.50, desc: 'Frisches Gemüse in Kokos-Safran-Sahnesauce, garniert mit Trockenfrüchten.', isNew: true },
+        { name: 'Bhindi Masala (vegan)', price: 12.90, desc: 'Frische Okraschoten mit Ingwer in kräftiger Sauce.', isNew: true },
+        { name: 'Baingan Ka Bharta (vegan)', price: 12.90, desc: 'Auberginen püriert, mit Zwiebeln, Tomaten und Ingwer, pikant.', isNew: true },
+        { name: 'Mixed Vegetables', price: 12.90, desc: 'Frisches Gemüse zubereitet in Tomaten-Sahnesauce.' },
+        { name: 'Vegetable Mango', price: 12.90, desc: 'Frisches Gemüse und Käse in Mango-Cashew-Sauce.', isNew: true },
+        { name: 'Alu Vindaloo (vegan, scharf)', price: 12.90, desc: 'Kartoffeln in Vindaloosauce, scharf.', isNew: true },
       ]
     },
+ 
+    // ═══════ BIRYANI ═══════
     { id: 'biryani', icon: '🍚', title: 'Biryani', mainDish: true,
       items: [
-        { name: 'Chicken Biryani', price: 14.90, desc: 'Mit Hühnerfleisch.' },
+        { name: 'Chicken Biryani', price: 14.90, desc: 'Mit Hühnerfleisch, Mandeln und Rosinen.' },
         { name: 'Mutton Biryani', price: 15.90, desc: 'Mit Lammfleisch.' },
-        { name: 'Vegetable Biryani', price: 13.90, desc: 'Vegetarisch.' },
+        { name: 'Vegetable Biryani', price: 13.90, desc: 'Vegetarisches Biryani.' },
       ]
     },
+ 
+    // ═══════ ASIATISCHE NUDELN & REIS (NEUE KATEGORIE) ═══════
+    { id: 'asia', icon: '🍜', title: 'Asiatische Nudeln & Reisgerichte', mainDish: true, isNewCategory: true,
+      items: [
+        { name: 'Gebratene Nudeln mit Gemüse', price: 10.90, desc: 'Wok-gebratene Nudeln mit frischem Gemüse.' },
+        { name: 'Gebratene Nudeln mit Hühnerfleisch', price: 10.90, desc: 'Wok-gebratene Nudeln mit Hühnerfleisch.' },
+        { name: 'Gebratene Nudeln Spezial', price: 12.90, desc: 'Mit Gemüse, Hummerkrabben und Hühnerfleisch.' },
+        { name: 'Gebratener Eierreis mit Hühnerfleisch', price: 11.90, desc: 'Wok-gebratener Eierreis mit Hühnerfleisch.' },
+        { name: 'Curryreis Spezial', price: 12.90, desc: 'Mit Hummerkrabben, Hühnerfleisch und Gemüse.' },
+      ]
+    },
+ 
+    // ═══════ FISCH-SPEZIALITÄTEN (NEUE KATEGORIE) ═══════
+    { id: 'fisch', icon: '🐟', title: 'Fisch-Spezialitäten', mainDish: true, isNewCategory: true,
+      note: 'Alle Spezialitäten werden mit Basmatireis serviert.',
+      items: [
+        { name: 'Fisch Chili', price: 15.90, desc: 'Fischfilet in Paprika.' },
+        { name: 'Fisch Jalfrezi (scharf)', price: 15.90, desc: 'Gebratenes Fischfilet mit Paprika und Zwiebeln, scharf.' },
+        { name: 'Fisch Mango', price: 15.90, desc: 'Fischfilet mit frischer Mango, in Mango-Safran-Cashewnuss-Sauce.' },
+        { name: 'Bengali Shrimps Curry', price: 15.90, desc: 'Krabben in kräftiger Currysauce.' },
+        { name: 'Jheenga Khumb Wala', price: 19.90, desc: 'Riesengarnelen mit Champignons, Knoblauch und Ingwer in Mandelsauce.' },
+        { name: 'Jheenga Jalfrezi (scharf)', price: 19.90, desc: 'Riesengarnelen mit Paprika und Zwiebeln, scharf.' },
+        { name: 'Jheenga Chili', price: 19.90, desc: 'Riesengarnelen auf Rajastan-Art, in süß-saurer Chilisauce.' },
+        { name: 'Fisch Badam Pasanda', price: 15.90, desc: 'Fischfilet in Mandel-Cashewnuss-Sauce.' },
+      ]
+    },
+ 
+    // ═══════ ENTENFLEISCH-SPEZIALITÄTEN (NEUE KATEGORIE) ═══════
+    { id: 'ente', icon: '🦆', title: 'Entenfleisch-Spezialitäten', mainDish: true, isNewCategory: true,
+      note: 'Alle Spezialitäten werden mit Basmatireis serviert.',
+      items: [
+        { name: 'Ente Mango', price: 17.90, desc: 'Gebratenes Entenfleisch in Mango-Mandel-Sahnesauce.' },
+        { name: 'Ente Jalfrezi (scharf)', price: 17.90, desc: 'Gebratenes Entenfleisch, Zwiebeln und Paprika, scharf.' },
+        { name: 'Ente Curry', price: 17.90, desc: 'Gebratenes Entenfleisch in Currysauce.' },
+        { name: 'Ente Kadai', price: 17.90, desc: 'Gebratenes Entenfleisch, Zwiebeln und Paprika in Currysauce.' },
+        { name: 'Ente Masala', price: 17.90, desc: 'Gebratenes Entenfleisch in Masalasauce.' },
+      ]
+    },
+ 
+    // ═══════ TOFU- UND SOJASPEZIALITÄTEN (NEUE KATEGORIE) ═══════
+    { id: 'tofusoja', icon: '🌱', title: 'Tofu- und Sojaspezialitäten', mainDish: true, isNewCategory: true,
+      note: 'Alle Spezialitäten werden mit Basmatireis serviert.',
+      items: [
+        { name: 'Tofu Curry (vegan)', price: 12.90, desc: 'Tofu in Currysauce.' },
+        { name: 'Tofu Masala (vegan)', price: 12.90, desc: 'Tofu in Masalasauce.' },
+        { name: 'Tofu Chili (vegan)', price: 12.90, desc: 'Tofu in süß-saurer Chilisauce.' },
+        { name: 'Tofu Jalfrezi (vegan)', price: 12.90, desc: 'Tofu mit Zwiebeln und Paprika.' },
+        { name: 'Tofu Erdnuss (vegan)', price: 12.90, desc: 'Tofu in Erdnuss-Sauce.' },
+        { name: 'Tofu Thai Curry (vegan)', price: 12.90, desc: 'Tofu mit rotem Curry und Kokosmilch.' },
+        { name: 'Soya Chaap Masala (vegan)', price: 13.90, desc: 'Soja-Chaap in Masalasauce.' },
+        { name: 'Soya Chaap Curry (vegan)', price: 13.90, desc: 'Soja-Chaap in kräftiger Currysauce.' },
+        { name: 'Makhani Soya Chaap (vegetarisch)', price: 13.90, desc: 'Soja-Chaap mit Cashewnüssen in Butter-Tomatensauce.' },
+      ]
+    },
+ 
+    // ═══════ SPEZIALITÄTEN DES HAUSES (NEUE KATEGORIE) ═══════
+    { id: 'hausspez', icon: '⭐', title: 'Spezialitäten des Hauses', mainDish: true, isNewCategory: true,
+      note: 'Alle Spezialitäten werden mit Basmatireis serviert.',
+      items: [
+        { name: 'Thai Gemüse-Curry (vegan)', price: 12.90, desc: 'Gemüse und Kokosmilch mit rotem Curry.' },
+        { name: 'Thai Curry Chicken (scharf)', price: 12.90, desc: 'Hühnerfleisch gebraten mit rotem Curry, Kokosmilch und Gemüse, scharf.' },
+        { name: 'Gong Bao (scharf)', price: 12.90, desc: 'Hühnerfleisch gebraten mit versch. Gemüse, Erdnüssen in dunkler würzig-pikanter Sauce, scharf.' },
+        { name: 'Thai Hummerkrabben-Curry', price: 16.90, desc: 'Hummerkrabben mit Gemüse und Kokosmilch.' },
+        { name: 'Knusprige Ente Suan Yon Art', price: 17.90, desc: 'Mit verschiedenem Gemüse und Knoblauch, leicht scharf.' },
+        { name: 'Knusprige Ente süß-sauer', price: 17.90, desc: 'Mit Ananas und Gemüse.' },
+        { name: 'Knusprige Ente Thai-Curry', price: 17.90, desc: 'Mit rotem Thai-Curry, Kokosmilch und Gemüse.' },
+        { name: 'Knusprige Ente Erdnuss', price: 17.90, desc: 'Mit Erdnuss-Sauce, leicht scharf.' },
+      ]
+    },
+ 
+    // ═══════ UNSERE SPEZIALITÄTEN (NEUE KATEGORIE - TANDOORI) ═══════
+    { id: 'unsspez', icon: '🔥', title: 'Unsere Spezialitäten (Tandoori)', mainDish: true, isNewCategory: true,
+      note: 'Alle Spezialitäten werden mit Basmatireis serviert.',
+      items: [
+        { name: 'Shahi Kalmi Kabab', price: 15.50, desc: 'Hühnerfleisch mit speziellen Gewürzen.' },
+        { name: 'Chicken Tikka', price: 15.50, desc: 'Zarte marinierte Hühnerfleischstücke, gegrillt.' },
+        { name: 'Haryali Malai Kabab', price: 15.50, desc: 'Hühnerfleisch in Spinat-, Minze- und Koriandersauce.' },
+        { name: 'Bombay Tandoori', price: 15.50, desc: 'Hühnerfleisch mariniert.' },
+      ]
+    },
+ 
+    // ═══════ TANDOORI BROT ═══════
     { id: 'brot', icon: '🫓', title: 'Tandoori-Brot', mainDish: false,
       items: [
-        { name: 'Naan (vegan)', price: 3.50, desc: 'Hefeteig.' },
-        { name: 'Butter Naan', price: 3.50, desc: 'Mit Butter.' },
-        { name: 'Knoblauch-Naan', price: 3.90, desc: 'Mit Knoblauch.' },
+        { name: 'Naan (vegan)', price: 3.50, desc: 'Ovales Brot aus Hefeteig.' },
+        { name: 'Butter Naan', price: 3.90, desc: 'Mit Butter.' },
+        { name: 'Knoblauch Naan', price: 3.50, desc: 'Mit Knoblauch.' },
+        { name: 'Rosinen Naan', price: 3.90, desc: 'Mit Rosinen.', isNew: true },
+        { name: 'Pappadam', price: 3.90, desc: 'Knusprige Linsen-Cracker.', isNew: true },
       ]
     },
+ 
+    // ═══════ JOGHURT-SPEISEN (NEUE KATEGORIE) ═══════
+    { id: 'joghurt', icon: '🥛', title: 'Joghurtspeisen', mainDish: false, isNewCategory: true,
+      items: [
+        { name: 'Plain Dahi', price: 3.90, desc: 'Einfacher Joghurt.' },
+        { name: 'Khere ka Raita', price: 4.50, desc: 'Joghurt mit Gurken, fein gewürzt.' },
+        { name: 'Alu ka Raita', price: 4.50, desc: 'Joghurt mit Kartoffeln, fein gewürzt.' },
+      ]
+    },
+ 
+    // ═══════ DESSERTS ═══════
     { id: 'desserts', icon: '🍮', title: 'Hausgemachte Desserts', mainDish: false,
       items: [
         { name: 'Hausgemachte Mangocreme', price: 5.90, desc: 'Mit Vanilleeis.' },
-        { name: 'Gulab Jamun', price: 4.50, desc: 'Bällchen in Honig.' },
+        { name: 'Gulab Jamun', price: 4.50, desc: 'Bällchen aus Milch und Quark in Honig.' },
       ]
     },
+ 
+    // ═══════ ALKOHOLFREIE GETRÄNKE ═══════
     { id: 'getraenke', icon: '🥤', title: 'Alkoholfreie Getränke', mainDish: false,
       items: [
         { name: 'Coca-Cola 1,0l', price: 3.50, desc: 'Erfrischungsgetränk.' },
-        { name: 'Apfelsaft 1,0l', price: 3.75, desc: 'zzgl. Pfand.' },
-        { name: 'Mango Lassi 1,0l', price: 7.75, desc: 'zzgl. Pfand.' },
+        { name: 'Apfelsaft 1,0l', price: 3.90, desc: 'Apfelsaft (zzgl. Pfand 0,15 €).' },
+        { name: 'Orangensaft 1,0l', price: 3.90, desc: 'Orangensaft (zzgl. Pfand 0,15 €).' },
+        { name: 'Lycheenektar 1,0l', price: 3.90, desc: 'Lycheenektar (zzgl. Pfand 0,15 €).', isNew: true },
+        { name: 'Mangonektar 1,0l', price: 3.90, desc: 'Mangonektar (zzgl. Pfand 0,15 €).', isNew: true },
+        { name: 'Mango Lassi 1,0l', price: 7.90, desc: 'Indisches Joghurtgetränk mit Mango (zzgl. Pfand 0,15 €).' },
+      ]
+    },
+ 
+    // ═══════ BIERE & WEIN (NEUE KATEGORIE) ═══════
+    { id: 'alkoholisch', icon: '🍷', title: 'Biere & Wein', mainDish: false, isNewCategory: true, ageRestricted: true,
+      items: [
+        { name: 'Helle Augustiner', price: 3.00, desc: 'Münchner Helles Bier.' },
+        { name: 'Pinot Grigio 0,75l', price: 9.90, desc: 'Italienischer Weißwein.' },
+        { name: 'Chardonnay 0,75l', price: 9.90, desc: 'Weißwein.' },
+        { name: 'Chianti 0,75l', price: 9.90, desc: 'Italienischer Rotwein.' },
+        { name: 'Merlot 0,75l', price: 9.90, desc: 'Roter Wein.' },
+        { name: 'Lambrusco 0,75l', price: 9.90, desc: 'Italienischer Schaumwein.' },
       ]
     },
   ];
@@ -694,7 +875,7 @@
   }
  
   // ════════════════════════════════════════════════════════════
-  // ZAHLUNGS-RÜCKKEHR PRÜFEN
+  // ZAHLUNGS-RÜCKKEHR (STRIPE)
   // ════════════════════════════════════════════════════════════
   async function checkPaymentReturn() {
     const params = new URLSearchParams(window.location.search);
@@ -703,26 +884,22 @@
     const sessionId = params.get('session_id');
  
     if (paidOrderId && sessionId) {
-      // Verifiziere mit Vercel API ob wirklich bezahlt
       try {
         const res = await fetch(`${API_BASE}/api/verify-payment?session_id=${sessionId}`);
         const data = await res.json();
         if (data.paid) {
-          // Status in Firebase aktualisieren
           const { doc, updateDoc } = window.firebaseHelpers;
           await updateDoc(doc(window.firebaseDB, 'orders', paidOrderId), {
-            status: 'new',  // Springt jetzt auf "new" damit Restaurant es sieht
+            status: 'new',
             paymentStatus: 'paid',
             stripeSessionId: sessionId,
           });
           document.getElementById('paymentSuccessText').textContent = '✅ Zahlung erfolgreich! Deine Bestellung wird vorbereitet.';
           document.getElementById('paymentSuccessBanner').style.display = 'block';
-          // URL bereinigen
           window.history.replaceState({}, '', window.location.pathname);
         }
       } catch (e) { console.error('Verify error:', e); }
     } else if (cancelledOrderId) {
-      // Bestellung als storniert markieren
       try {
         const { doc, updateDoc } = window.firebaseHelpers;
         await updateDoc(doc(window.firebaseDB, 'orders', cancelledOrderId), {
@@ -736,9 +913,6 @@
     }
   }
  
-  // ════════════════════════════════════════════════════════════
-  // FIREBASE READY
-  // ════════════════════════════════════════════════════════════
   window.addEventListener('firebaseReady', async () => {
     try {
       const { doc, onSnapshot } = window.firebaseHelpers;
@@ -759,7 +933,6 @@
         renderClosedBanner();
       }, () => { renderHours(); renderClosedBanner(); });
  
-      // Zahlungs-Rückkehr prüfen
       await checkPaymentReturn();
  
       setTimeout(() => {
@@ -854,16 +1027,20 @@
   function renderMenu() {
     let html = '';
     MENU.forEach(cat => {
-      html += `<h2 id="${cat.id}">${cat.icon} ${cat.title}${cat.mainDish ? '<span class="main-dish-badge">🎉 -10% Abholrabatt</span>' : ''}</h2>`;
+      const newBadge = cat.isNewCategory ? '<span class="new-badge">NEU</span>' : '';
+      const mainBadge = cat.mainDish ? '<span class="main-dish-badge">🎉 -10% Abholrabatt</span>' : '';
+      html += `<h2 id="${cat.id}">${cat.icon} ${cat.title}${mainBadge}${newBadge}</h2>`;
       if (cat.note) html += `<p class="category-note">${cat.note}</p>`;
+      if (cat.ageRestricted) html += `<p class="category-note" style="color:#dc2626">⚠️ Abgabe nur an Personen ab 18 Jahren.</p>`;
       cat.items.forEach((item, i) => {
         const productId = `${cat.id}-${i}`;
         const hasSizes = !!item.sizes;
         const priceLabel = hasSizes ? 'ab ' + fmt(item.price) : fmt(item.price);
+        const itemNewBadge = item.isNew ? '<span class="new-badge">NEU</span>' : '';
         html += `<div class="product" data-cat="${cat.id}" data-id="${productId}">
           <div class="product-row">
             <div class="product-info">
-              <h3>${item.name}</h3>
+              <h3>${item.name}${itemNewBadge}</h3>
               <p>${item.desc || ''}</p>
               <div class="price">${priceLabel}</div>
             </div>
@@ -872,18 +1049,18 @@
         if (hasSizes) {
           html += `<div class="size-options">`;
           item.sizes.forEach(s => {
-            if (s.onRequest) {
-              html += `<button class="size-btn no-price" onclick="showFamilyInfo('${escapeAttr(item.name)}')">
+            // Familie ohne Preis = Anfrage
+            if (s.price === null || s.price === undefined) {
+              html += `<button class="size-btn" style="border-color:#f59e0b;background:#fffbeb" onclick="showFamilyInfo('${escapeAttr(item.name)}')">
                 <span class="size-label">${s.label}</span>
                 <span style="font-size:11px;color:#92400e">${s.sub}</span>
-                <span class="size-price">📞 Anrufen</span>
+                <span class="size-price" style="color:#f59e0b;font-size:12px">📞 Anrufen</span>
               </button>`;
             } else {
-              const p = item.price + s.add;
-              html += `<button class="size-btn" onclick="addSizeToCart('${escapeAttr(item.name)}', '${s.label}', ${p}, ${cat.mainDish}, '${productId}')">
+              html += `<button class="size-btn" onclick="addSizeToCart('${escapeAttr(item.name)}', '${s.label}', ${s.price}, ${cat.mainDish}, '${productId}')">
                 <span class="size-label">${s.label}</span>
                 <span style="font-size:11px;color:#888">${s.sub}</span>
-                <span class="size-price">${fmt(p)}</span>
+                <span class="size-price">${fmt(s.price)}</span>
               </button>`;
             }
           });
@@ -983,7 +1160,6 @@
     const af = document.getElementById('addressFields');
     if (af) af.style.display = isDelivery ? 'block' : 'none';
     plzValid = !isDelivery;
-    // Bar-Hinweis updaten
     const barInfo = document.getElementById('barInfoText');
     if (barInfo) barInfo.textContent = isDelivery ? 'bei Lieferung' : 'im Restaurant';
     renderCart();
@@ -1029,7 +1205,7 @@
     }
     if (paymentMethod === 'card') {
       btn.textContent = `💳 Mit EC-Karte bezahlen (${fmt(totals.total)})`;
-      btn.style.background = '#635bff';  // Stripe-Lila
+      btn.style.background = '#635bff';
     } else {
       btn.textContent = `🍕 Jetzt bestellen (${fmt(totals.total)})`;
       btn.style.background = '#c62828';
@@ -1048,9 +1224,6 @@
     document.body.classList.remove('cart-open');
   }
  
-  // ════════════════════════════════════════════════════════════
-  // CHECKOUT
-  // ════════════════════════════════════════════════════════════
   async function checkout() {
     if (cart.length === 0) return;
     if (SHOP_STATUS.closed) { alert('Wir haben aktuell geschlossen.'); return; }
@@ -1070,6 +1243,7 @@
     if (!name) { alert('Bitte Namen eingeben.'); return; }
     if (!phone) { alert('Bitte Telefonnummer eingeben.'); return; }
     if (paymentMethod === 'card' && !email) { alert('Bei EC-Karten-Zahlung bitte E-Mail eingeben (für Quittung).'); return; }
+    if (paymentMethod === 'card' && !email.includes('@')) { alert('Bitte gültige E-Mail-Adresse eingeben.'); return; }
     if (isDelivery && !street) { alert('Bitte Straße und Nr. eingeben.'); return; }
  
     const btn = document.getElementById('checkoutBtn');
@@ -1084,7 +1258,6 @@
         ? (isDelivery ? 'Bar bei Lieferung' : 'Bar im Restaurant')
         : 'EC-Karte (Stripe)';
  
-      // Status: bei Karte erstmal "awaiting_payment", sonst direkt "new"
       const initialStatus = paymentMethod === 'card' ? 'awaiting_payment' : 'new';
  
       const orderData = {
@@ -1104,7 +1277,6 @@
       const docRef = await addDoc(collection(db, 'orders'), orderData);
  
       if (paymentMethod === 'card') {
-        // Stripe Checkout starten
         const returnUrl = window.location.origin + window.location.pathname;
         const res = await fetch(`${API_BASE}/api/create-checkout`, {
           method: 'POST',
@@ -1121,13 +1293,11 @@
         });
         const data = await res.json();
         if (data.url) {
-          // Weiterleitung zu Stripe
           window.location.href = data.url;
         } else {
           throw new Error(data.error || 'Stripe-Fehler');
         }
       } else {
-        // Bar-Zahlung: Erfolg anzeigen
         showSuccess(orderNr);
       }
     } catch (e) {
@@ -1247,4 +1417,3 @@
 </script>
 </body>
 </html>
- 
