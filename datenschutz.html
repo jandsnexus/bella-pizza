@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>Datenschutzerklärung – Bella Pizza</title>
+  <meta name="description" content="Datenschutzerklärung gemäß DSGVO für Bella Pizza, Vaterstetten.">
+  <meta name="robots" content="index, follow">
+  <style>
+    * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; max-width: 100%; overflow-x: hidden; }
+    body { 
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif; 
+      background: #f7f3ee; color: #333; line-height: 1.7;
+      -webkit-text-size-adjust: 100%; 
+    }
+ 
+    header {
+      background: white; height: 70px;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 0 8%; box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+      position: sticky; top: 0; z-index: 100;
+    }
+    .logo { 
+      font-size: 24px; font-weight: bold; color: #c62828; 
+      text-decoration: none; cursor: pointer;
+    }
+    .logo:hover { opacity: 0.85; }
+    nav a { 
+      margin-left: 25px; text-decoration: none; color: #333; 
+      font-weight: bold; font-size: 14px;
+    }
+    nav a:hover { color: #c62828; }
+ 
+    .breadcrumb {
+      width: 80%; margin: 20px auto 0;
+      color: #888; font-size: 13px;
+    }
+    .breadcrumb a { color: #c62828; text-decoration: none; }
+    .breadcrumb a:hover { text-decoration: underline; }
+ 
+    .container {
+      width: 80%; max-width: 900px; margin: 25px auto 50px;
+      background: white; padding: 50px 60px;
+      border-radius: 12px; box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+    }
+ 
+    h1 {
+      margin: 0 0 8px; font-size: 32px; color: #c62828;
+      border-bottom: 3px solid #c62828; padding-bottom: 12px;
+    }
+    .subtitle {
+      color: #888; font-size: 14px; font-style: italic;
+      margin-bottom: 30px;
+    }
+ 
+    h2 {
+      margin-top: 38px; margin-bottom: 12px;
+      font-size: 20px; color: #c62828; 
+      padding-bottom: 6px; border-bottom: 1px solid #f0e8e0;
+    }
+    h3 {
+      margin-top: 24px; margin-bottom: 8px;
+      font-size: 16px; color: #444;
+    }
+    h4 {
+      margin-top: 18px; margin-bottom: 6px;
+      font-size: 14px; color: #c62828;
+    }
+ 
+    p { margin: 0 0 14px; font-size: 15px; }
+    
+    .data-block {
+      background: #f9f6f2; padding: 20px 24px;
+      border-radius: 10px; border-left: 4px solid #c62828;
+      margin: 16px 0; font-size: 15px;
+    }
+    .data-block strong { color: #222; }
+ 
+    .info-box {
+      background: #f0f9ff; padding: 16px 20px;
+      border-radius: 10px; border-left: 4px solid #0284c7;
+      margin: 16px 0; font-size: 14px;
+    }
+    .info-box strong { color: #0c4a6e; }
+ 
+    .warning-box {
+      background: #fef3c7; padding: 16px 20px;
+      border-radius: 10px; border-left: 4px solid #f59e0b;
+      margin: 16px 0; font-size: 14px;
+    }
+    .warning-box strong { color: #92400e; }
+ 
+    .rights-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 12px; margin: 16px 0;
+    }
+    .right-card {
+      background: #fff6f3; padding: 14px 16px;
+      border-radius: 10px; border: 1px solid #f0d8d0;
+    }
+    .right-card strong {
+      color: #c62828; display: block; margin-bottom: 4px;
+      font-size: 14px;
+    }
+    .right-card .article { 
+      color: #888; font-size: 11px; 
+      font-weight: normal;
+    }
+    .right-card span { font-size: 13px; color: #555; }
+ 
+    a { color: #c62828; }
+    a:hover { text-decoration: underline; }
+ 
+    ul { padding-left: 22px; margin: 10px 0 16px; }
+    ul li { margin: 6px 0; font-size: 14px; }
+ 
+    .legal-text { font-size: 14px; color: #555; line-height: 1.7; }
+ 
+    .toc {
+      background: #f9f6f2; padding: 20px 24px;
+      border-radius: 10px; margin-bottom: 30px;
+    }
+    .toc strong { display: block; margin-bottom: 10px; color: #c62828; }
+    .toc ol { padding-left: 22px; margin: 0; }
+    .toc li { 
+      font-size: 14px; margin: 4px 0;
+      list-style: decimal;
+    }
+    .toc a { 
+      text-decoration: none; color: #555;
+    }
+    .toc a:hover { color: #c62828; text-decoration: underline; }
+ 
+    footer {
+      text-align: center; padding: 30px;
+      color: #777; font-size: 13px;
+      border-top: 1px solid #e8e0d8;
+    }
+    footer a { 
+      color: #c62828; text-decoration: none; 
+      margin: 0 8px;
+    }
+    footer a:hover { text-decoration: underline; }
+ 
+    @media (max-width: 1000px) {
+      header { padding: 0 16px; }
+      .logo { font-size: 20px; }
+      nav a { margin-left: 14px; font-size: 13px; }
+      .breadcrumb { width: calc(100% - 24px); }
+      .container { 
+        width: calc(100% - 24px); 
+        padding: 25px 22px; 
+        margin: 12px auto 30px;
+      }
+      h1 { font-size: 24px; }
+      h2 { font-size: 17px; margin-top: 28px; }
+      h3 { font-size: 15px; }
+      h4 { font-size: 13px; }
+      p, .data-block, .info-box { font-size: 14px; }
+      .data-block { padding: 14px 16px; }
+      .rights-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+ 
+<header>
+  <a class="logo" href="index.html">🍕 Bella Pizza</a>
+  <nav>
+    <a href="index.html">Speisekarte</a>
+    <a href="index.html#info">Kontakt</a>
+  </nav>
+</header>
+ 
+<div class="breadcrumb">
+  <a href="index.html">Startseite</a> &rsaquo; Datenschutzerklärung
+</div>
+ 
+<main class="container">
+  <h1>Datenschutzerklärung</h1>
+  <p class="subtitle">Datenschutzinformationen gemäß Art. 13 und 14 DSGVO (Datenschutz-Grundverordnung)</p>
+ 
+  <div class="info-box">
+    <strong>🛡️ Ihre Privatsphäre ist uns wichtig.</strong><br>
+    In dieser Erklärung informieren wir Sie transparent darüber, welche personenbezogenen Daten 
+    wir verarbeiten, zu welchen Zwecken dies geschieht und welche Rechte Ihnen zustehen.
+  </div>
+ 
+  <div class="toc">
+    <strong>📋 Inhaltsverzeichnis</strong>
+    <ol>
+      <li><a href="#section-1">Verantwortlicher</a></li>
+      <li><a href="#section-2">Allgemeine Hinweise zur Datenverarbeitung</a></li>
+      <li><a href="#section-3">Erhebung und Verarbeitung von Daten</a></li>
+      <li><a href="#section-4">Online-Bestellsystem</a></li>
+      <li><a href="#section-5">Zahlungsabwicklung (Stripe)</a></li>
+      <li><a href="#section-6">Hosting (Vercel)</a></li>
+      <li><a href="#section-7">Datenbank (Firebase / Google)</a></li>
+      <li><a href="#section-8">Cookies und lokale Speicherung</a></li>
+      <li><a href="#section-9">Server-Logfiles</a></li>
+      <li><a href="#section-10">SSL-Verschlüsselung</a></li>
+      <li><a href="#section-11">Speicherdauer</a></li>
+      <li><a href="#section-12">Ihre Rechte</a></li>
+      <li><a href="#section-13">Beschwerderecht</a></li>
+      <li><a href="#section-14">Datenübermittlung in Drittländer</a></li>
+      <li><a href="#section-15">Änderungen dieser Erklärung</a></li>
+    </ol>
+  </div>
+ 
+  <h2 id="section-1">1. Verantwortlicher</h2>
+  <p class="legal-text">
+    Verantwortlich für die Verarbeitung personenbezogener Daten im Sinne von Art. 4 Nr. 7 DSGVO ist:
+  </p>
+  <div class="data-block">
+    <p><strong>Bella Pizza</strong><br>
+    Inhaber: Jasdeep Singh<br>
+    Rossinistraße 15<br>
+    85598 Vaterstetten<br>
+    Deutschland</p>
+    <p>
+      Telefon: <a href="tel:+4981069956022">+49 8106 99 56 022</a><br>
+      E-Mail: <a href="mailto:1974jassi@gmail.com">1974jassi@gmail.com</a>
+    </p>
+  </div>
+  <p class="legal-text">
+    Bei Fragen oder Anliegen zum Datenschutz können Sie uns jederzeit unter den oben genannten 
+    Kontaktdaten erreichen.
+  </p>
+ 
+  <h2 id="section-2">2. Allgemeine Hinweise zur Datenverarbeitung</h2>
+  
+  <h3>2.1 Was sind personenbezogene Daten?</h3>
+  <p class="legal-text">
+    Personenbezogene Daten sind alle Informationen, die sich auf eine identifizierte oder 
+    identifizierbare natürliche Person beziehen (Art. 4 Nr. 1 DSGVO). Dazu gehören insbesondere 
+    Ihr Name, Ihre Anschrift, Telefonnummer, E-Mail-Adresse sowie Bestellangaben.
+  </p>
+ 
+  <h3>2.2 Rechtsgrundlagen</h3>
+  <p class="legal-text">
+    Wir verarbeiten Ihre personenbezogenen Daten ausschließlich auf Grundlage geltender 
+    Rechtsvorschriften, insbesondere:
+  </p>
+  <ul class="legal-text">
+    <li><strong>Art. 6 Abs. 1 lit. a DSGVO</strong> – Einwilligung</li>
+    <li><strong>Art. 6 Abs. 1 lit. b DSGVO</strong> – Vertragserfüllung und vorvertragliche Maßnahmen</li>
+    <li><strong>Art. 6 Abs. 1 lit. c DSGVO</strong> – Erfüllung rechtlicher Verpflichtungen (insb. Steuerrecht)</li>
+    <li><strong>Art. 6 Abs. 1 lit. f DSGVO</strong> – Berechtigte Interessen</li>
+  </ul>
+ 
+  <h2 id="section-3">3. Erhebung und Verarbeitung von Daten</h2>
+  
+  <p class="legal-text">
+    Beim bloßen Besuch unserer Webseite erheben wir keine personenbezogenen Daten, die über die 
+    von Ihrem Browser automatisch übermittelten Informationen hinausgehen (siehe Abschnitt 9 – Server-Logfiles).
+  </p>
+  <p class="legal-text">
+    Sobald Sie eine Bestellung aufgeben, eine Anfrage stellen oder unsere Dienste anderweitig in 
+    Anspruch nehmen, werden die hierfür erforderlichen personenbezogenen Daten erhoben und verarbeitet.
+  </p>
+ 
+  <h2 id="section-4">4. Online-Bestellsystem</h2>
+  
+  <h3>4.1 Welche Daten erheben wir?</h3>
+  <p class="legal-text">Im Rahmen unseres Online-Bestellsystems erheben wir folgende Daten:</p>
+  <ul class="legal-text">
+    <li><strong>Pflichtangaben:</strong> Vor- und Nachname, Telefonnummer, Lieferadresse (bei Lieferung) bzw. Abholzeit (bei Abholung)</li>
+    <li><strong>Bei EC-Karten-Zahlung zusätzlich:</strong> E-Mail-Adresse (für Quittung)</li>
+    <li><strong>Bestelldaten:</strong> Ausgewählte Speisen und Getränke, Bestellnummer, Bestellzeitpunkt, Gesamtbetrag</li>
+    <li><strong>Optional:</strong> Ihre Anmerkungen zur Bestellung</li>
+  </ul>
+ 
+  <h3>4.2 Zweck der Verarbeitung</h3>
+  <p class="legal-text">Die Verarbeitung dieser Daten erfolgt zu folgenden Zwecken:</p>
+  <ul class="legal-text">
+    <li>Abwicklung Ihrer Bestellung und Lieferung bzw. Bereitstellung zur Abholung</li>
+    <li>Kontaktaufnahme bei Rückfragen zur Bestellung</li>
+    <li>Erfüllung steuer- und handelsrechtlicher Aufbewahrungspflichten</li>
+    <li>Bei Bedarf: Rechnungsstellung</li>
+  </ul>
+ 
+  <h3>4.3 Rechtsgrundlage</h3>
+  <p class="legal-text">
+    Die Verarbeitung erfolgt auf Grundlage von <strong>Art. 6 Abs. 1 lit. b DSGVO</strong> 
+    (Vertragserfüllung) sowie zur Erfüllung rechtlicher Verpflichtungen 
+    nach <strong>Art. 6 Abs. 1 lit. c DSGVO</strong> (insbesondere § 147 AO und § 257 HGB).
+  </p>
+ 
+  <h2 id="section-5">5. Zahlungsabwicklung (Stripe)</h2>
+  
+  <p class="legal-text">
+    Wenn Sie sich bei der Bestellung für die Zahlungsart „EC-Karte" oder elektronische 
+    Bezahlmethoden (z. B. Apple Pay, Google Pay) entscheiden, wird die Zahlung über den 
+    externen Zahlungsdienstleister <strong>Stripe</strong> abgewickelt.
+  </p>
+ 
+  <h3>5.1 Anbieter</h3>
+  <div class="data-block">
+    <p><strong>Stripe Payments Europe Limited</strong><br>
+    1 Grand Canal Street Lower<br>
+    Grand Canal Dock<br>
+    Dublin, D02 H210<br>
+    Irland</p>
+    <p>
+      Datenschutzerklärung von Stripe: 
+      <a href="https://stripe.com/de/privacy" target="_blank" rel="noopener noreferrer">https://stripe.com/de/privacy</a>
+    </p>
+  </div>
+ 
+  <h3>5.2 Welche Daten werden übermittelt?</h3>
+  <ul class="legal-text">
+    <li>Ihr Name und Ihre E-Mail-Adresse</li>
+    <li>Bestellnummer und Bestellbetrag</li>
+    <li>Liste der bestellten Artikel</li>
+    <li>Zahlungsdaten (Kartennummer, Ablaufdatum etc. – diese werden ausschließlich durch Stripe verarbeitet und sind für uns nicht einsehbar)</li>
+  </ul>
+ 
+  <h3>5.3 Zweck und Rechtsgrundlage</h3>
+  <p class="legal-text">
+    Die Übermittlung erfolgt ausschließlich zur Abwicklung Ihrer Zahlung auf Grundlage von 
+    <strong>Art. 6 Abs. 1 lit. b DSGVO</strong> (Vertragserfüllung). 
+    Stripe ist gemäß PCI-DSS-Standard zertifiziert und garantiert höchste Sicherheitsstandards 
+    bei der Verarbeitung von Kreditkartendaten.
+  </p>
+ 
+  <div class="info-box">
+    <strong>🔒 Wichtig:</strong> Ihre Kreditkartendaten werden zu <u>keinem Zeitpunkt</u> auf 
+    unseren Servern gespeichert. Die gesamte Zahlungsabwicklung erfolgt verschlüsselt direkt 
+    zwischen Ihnen und Stripe.
+  </div>
+ 
+  <h2 id="section-6">6. Hosting (Vercel)</h2>
+  
+  <p class="legal-text">
+    Diese Webseite wird auf den Servern des Anbieters Vercel gehostet. Dabei werden technische 
+    Daten wie IP-Adresse, Zugriffszeitpunkt und Browsertyp automatisch erfasst, um die 
+    Webseite stabil bereitstellen und vor Missbrauch schützen zu können.
+  </p>
+ 
+  <h3>6.1 Anbieter</h3>
+  <div class="data-block">
+    <p><strong>Vercel Inc.</strong><br>
+    340 S Lemon Ave #4133<br>
+    Walnut, CA 91789<br>
+    USA</p>
+    <p>
+      Datenschutzerklärung von Vercel: 
+      <a href="https://vercel.com/legal/privacy-policy" target="_blank" rel="noopener noreferrer">https://vercel.com/legal/privacy-policy</a>
+    </p>
+  </div>
+ 
+  <h3>6.2 Rechtsgrundlage</h3>
+  <p class="legal-text">
+    Die Nutzung von Vercel erfolgt auf Grundlage unseres berechtigten Interesses an einer 
+    zuverlässigen und sicheren Bereitstellung unserer Webseite gemäß 
+    <strong>Art. 6 Abs. 1 lit. f DSGVO</strong>.
+  </p>
+ 
+  <h2 id="section-7">7. Datenbank (Firebase / Google)</h2>
+  
+  <p class="legal-text">
+    Zur Speicherung und Verwaltung Ihrer Bestellungen nutzen wir den Dienst 
+    <strong>Firebase Firestore</strong> der Google Ireland Limited.
+  </p>
+ 
+  <h3>7.1 Anbieter</h3>
+  <div class="data-block">
+    <p><strong>Google Ireland Limited</strong><br>
+    Gordon House, Barrow Street<br>
+    Dublin 4<br>
+    Irland</p>
+    <p>
+      Datenschutzerklärung von Google: 
+      <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">https://policies.google.com/privacy</a>
+    </p>
+  </div>
+ 
+  <h3>7.2 Was wird gespeichert?</h3>
+  <p class="legal-text">In der Firebase-Datenbank werden gespeichert:</p>
+  <ul class="legal-text">
+    <li>Ihre Bestelldaten (Name, Telefon, Adresse, E-Mail bei EC-Zahlung)</li>
+    <li>Bestellinhalt und Bestellnummer</li>
+    <li>Zahlungsmethode und Zahlungsstatus</li>
+    <li>Bestellzeitpunkt</li>
+  </ul>
+ 
+  <h3>7.3 Speicherort</h3>
+  <p class="legal-text">
+    Die Daten werden auf Servern in der Europäischen Union (Region 
+    <strong>europe-west / eur3</strong>) gespeichert. Eine Übermittlung in Drittländer findet 
+    grundsätzlich nicht statt.
+  </p>
+ 
+  <h3>7.4 Rechtsgrundlage</h3>
+  <p class="legal-text">
+    Die Nutzung erfolgt auf Grundlage von <strong>Art. 6 Abs. 1 lit. b DSGVO</strong> 
+    (Vertragserfüllung). Mit Google haben wir einen Vertrag zur Auftragsverarbeitung gemäß 
+    Art. 28 DSGVO abgeschlossen.
+  </p>
+ 
+  <h2 id="section-8">8. Cookies und lokale Speicherung</h2>
+  
+  <h3>8.1 Allgemeines</h3>
+  <p class="legal-text">
+    Unsere Webseite verwendet ausschließlich <strong>technisch notwendige Cookies</strong>, 
+    die für den Betrieb der Webseite und die Abwicklung Ihrer Bestellung erforderlich sind. 
+    Es werden keine Cookies zu Werbe-, Tracking- oder Analysezwecken eingesetzt.
+  </p>
+ 
+  <h3>8.2 Eingesetzte Cookies</h3>
+  <ul class="legal-text">
+    <li><strong>Session-Cookies (Stripe):</strong> Zur sicheren Abwicklung Ihrer Zahlung – werden nach Beendigung des Bezahlvorgangs automatisch gelöscht.</li>
+    <li><strong>Firebase Authentication (nur Admin-Bereich):</strong> Zur Anmeldung im internen Dashboard – wird nicht für Kunden verwendet.</li>
+  </ul>
+ 
+  <h3>8.3 Rechtsgrundlage</h3>
+  <p class="legal-text">
+    Die Verwendung technisch notwendiger Cookies erfolgt auf Grundlage von 
+    <strong>§ 25 Abs. 2 Nr. 2 TTDSG</strong> sowie <strong>Art. 6 Abs. 1 lit. f DSGVO</strong>. 
+    Eine Einwilligung ist hierfür nicht erforderlich, da diese Cookies für die Bereitstellung 
+    der von Ihnen ausdrücklich gewünschten Dienste unbedingt erforderlich sind.
+  </p>
+ 
+  <h2 id="section-9">9. Server-Logfiles</h2>
+  
+  <p class="legal-text">
+    Beim Aufruf unserer Webseite werden durch unseren Hosting-Anbieter (Vercel) automatisch 
+    Informationen erhoben, die Ihr Browser an uns übermittelt:
+  </p>
+  <ul class="legal-text">
+    <li>Anonymisierte IP-Adresse</li>
+    <li>Datum und Uhrzeit des Zugriffs</li>
+    <li>Aufgerufene Seite/Datei</li>
+    <li>Browsertyp und Browserversion</li>
+    <li>Verwendetes Betriebssystem</li>
+    <li>Referrer-URL (zuvor besuchte Seite)</li>
+  </ul>
+  <p class="legal-text">
+    Eine Zusammenführung dieser Daten mit anderen Datenquellen findet nicht statt. 
+    Die Verarbeitung erfolgt auf Grundlage unseres berechtigten Interesses an der 
+    Sicherheit und Stabilität der Webseite gemäß <strong>Art. 6 Abs. 1 lit. f DSGVO</strong>.
+  </p>
+ 
+  <h2 id="section-10">10. SSL-/TLS-Verschlüsselung</h2>
+  
+  <p class="legal-text">
+    Diese Webseite nutzt aus Sicherheitsgründen und zum Schutz der Übertragung vertraulicher 
+    Inhalte eine SSL- bzw. TLS-Verschlüsselung. Eine verschlüsselte Verbindung erkennen 
+    Sie daran, dass die Adresszeile des Browsers von „http://" auf „https://" wechselt und 
+    am Schloss-Symbol in Ihrer Browserzeile.
+  </p>
+  <p class="legal-text">
+    Wenn die SSL-/TLS-Verschlüsselung aktiviert ist, können die Daten, die Sie an uns 
+    übermitteln, nicht von Dritten mitgelesen werden.
+  </p>
+ 
+  <h2 id="section-11">11. Speicherdauer</h2>
+  
+  <p class="legal-text">
+    Personenbezogene Daten werden nur so lange gespeichert, wie dies für die jeweiligen 
+    Zwecke erforderlich ist:
+  </p>
+  <ul class="legal-text">
+    <li><strong>Bestelldaten:</strong> 10 Jahre (gemäß § 147 AO und § 257 HGB)</li>
+    <li><strong>Server-Logfiles:</strong> max. 30 Tage</li>
+    <li><strong>Session-Cookies:</strong> bis zum Ende der Browser-Sitzung</li>
+    <li><strong>E-Mail-Korrespondenz:</strong> bis zur Erledigung des Anliegens, sofern keine gesetzlichen Aufbewahrungspflichten bestehen</li>
+  </ul>
+  <p class="legal-text">
+    Nach Ablauf der gesetzlichen Aufbewahrungsfristen werden die Daten routinemäßig gelöscht.
+  </p>
+ 
+  <h2 id="section-12">12. Ihre Rechte als betroffene Person</h2>
+  
+  <p class="legal-text">
+    Nach der Datenschutz-Grundverordnung stehen Ihnen umfangreiche Rechte zu:
+  </p>
+ 
+  <div class="rights-grid">
+    <div class="right-card">
+      <strong>📋 Auskunftsrecht <span class="article">(Art. 15 DSGVO)</span></strong>
+      <span>Sie können Auskunft über die zu Ihnen gespeicherten Daten verlangen.</span>
+    </div>
+    <div class="right-card">
+      <strong>✏️ Berichtigung <span class="article">(Art. 16 DSGVO)</span></strong>
+      <span>Sie haben das Recht, unrichtige Daten korrigieren zu lassen.</span>
+    </div>
+    <div class="right-card">
+      <strong>🗑️ Löschung <span class="article">(Art. 17 DSGVO)</span></strong>
+      <span>Sie können die Löschung Ihrer Daten verlangen („Recht auf Vergessenwerden").</span>
+    </div>
+    <div class="right-card">
+      <strong>⏸️ Einschränkung <span class="article">(Art. 18 DSGVO)</span></strong>
+      <span>Sie haben das Recht, die Verarbeitung einschränken zu lassen.</span>
+    </div>
+    <div class="right-card">
+      <strong>📦 Datenübertragbarkeit <span class="article">(Art. 20 DSGVO)</span></strong>
+      <span>Sie können Ihre Daten in einem strukturierten Format erhalten.</span>
+    </div>
+    <div class="right-card">
+      <strong>🚫 Widerspruch <span class="article">(Art. 21 DSGVO)</span></strong>
+      <span>Sie haben das Recht, der Verarbeitung zu widersprechen.</span>
+    </div>
+    <div class="right-card">
+      <strong>↩️ Widerruf <span class="article">(Art. 7 Abs. 3 DSGVO)</span></strong>
+      <span>Eine erteilte Einwilligung können Sie jederzeit widerrufen.</span>
+    </div>
+    <div class="right-card">
+      <strong>⚖️ Beschwerde <span class="article">(Art. 77 DSGVO)</span></strong>
+      <span>Sie können sich bei einer Aufsichtsbehörde beschweren.</span>
+    </div>
+  </div>
+ 
+  <p class="legal-text">
+    Zur Ausübung Ihrer Rechte wenden Sie sich bitte formlos an die im Impressum bzw. unter 
+    „Verantwortlicher" angegebenen Kontaktdaten. Wir werden Ihre Anfrage unverzüglich, 
+    spätestens jedoch innerhalb eines Monats, bearbeiten.
+  </p>
+ 
+  <h2 id="section-13">13. Beschwerderecht bei der Aufsichtsbehörde</h2>
+  
+  <p class="legal-text">
+    Unbeschadet eines anderweitigen verwaltungsrechtlichen oder gerichtlichen Rechtsbehelfs 
+    steht Ihnen das Recht auf Beschwerde bei einer Aufsichtsbehörde zu, insbesondere in 
+    dem Mitgliedstaat Ihres Aufenthaltsorts, Ihres Arbeitsplatzes oder des Orts des 
+    mutmaßlichen Verstoßes.
+  </p>
+  <p class="legal-text">
+    Die für uns zuständige Aufsichtsbehörde ist:
+  </p>
+  <div class="data-block">
+    <p><strong>Bayerisches Landesamt für Datenschutzaufsicht (BayLDA)</strong><br>
+    Promenade 18<br>
+    91522 Ansbach<br>
+    Deutschland</p>
+    <p>
+      Telefon: +49 (0) 981 180093-0<br>
+      E-Mail: <a href="mailto:poststelle@lda.bayern.de">poststelle@lda.bayern.de</a><br>
+      Webseite: <a href="https://www.lda.bayern.de" target="_blank" rel="noopener noreferrer">www.lda.bayern.de</a>
+    </p>
+  </div>
+ 
+  <h2 id="section-14">14. Datenübermittlung in Drittländer</h2>
+  
+  <p class="legal-text">
+    Soweit personenbezogene Daten an Anbieter mit Sitz außerhalb der Europäischen Union 
+    übermittelt werden (insbesondere Vercel, USA), erfolgt dies ausschließlich unter Einhaltung 
+    eines angemessenen Datenschutzniveaus. Hierzu nutzen wir:
+  </p>
+  <ul class="legal-text">
+    <li>EU-Standardvertragsklauseln (Art. 46 Abs. 2 lit. c DSGVO)</li>
+    <li>EU-US Data Privacy Framework (sofern der Anbieter zertifiziert ist)</li>
+    <li>Zusätzliche technische und organisatorische Maßnahmen zur Datensicherheit</li>
+  </ul>
+ 
+  <h2 id="section-15">15. Änderungen dieser Datenschutzerklärung</h2>
+  
+  <p class="legal-text">
+    Wir behalten uns vor, diese Datenschutzerklärung anzupassen, damit sie stets den aktuellen 
+    rechtlichen Anforderungen entspricht oder um Änderungen unserer Leistungen in der 
+    Datenschutzerklärung umzusetzen. Für Ihren erneuten Besuch gilt dann die neue 
+    Datenschutzerklärung.
+  </p>
+ 
+  <div class="info-box">
+    <strong>📅 Stand dieser Datenschutzerklärung:</strong> Mai 2026<br>
+    <strong>Version:</strong> 1.0
+  </div>
+ 
+  <div class="warning-box">
+    <strong>⚠️ Fragen oder Anliegen?</strong><br>
+    Bei Fragen zum Datenschutz oder zur Ausübung Ihrer Rechte können Sie uns jederzeit 
+    kontaktieren unter <a href="mailto:1974jassi@gmail.com">1974jassi@gmail.com</a> 
+    oder telefonisch unter <a href="tel:+4981069956022">+49 8106 99 56 022</a>.
+  </div>
+ 
+</main>
+ 
+<footer>
+  © 2026 Bella Pizza · Inh. Jasdeep Singh · Vaterstetten<br><br>
+  <a href="index.html">Startseite</a> ·
+  <a href="impressum.html">Impressum</a> ·
+  <a href="datenschutz.html">Datenschutz</a>
+</footer>
+ 
+</body>
+</html>
+ 
