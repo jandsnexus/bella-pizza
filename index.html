@@ -526,6 +526,11 @@
       </div>
  
       <textarea id="custNote" placeholder="Anmerkungen (optional)" rows="2" style="resize:none"></textarea>
+ 
+      <label style="display:flex;align-items:flex-start;gap:8px;margin:8px 0 4px;cursor:pointer;font-weight:normal;color:#555;font-size:12px;line-height:1.5">
+        <input type="checkbox" id="dsgvoCheck" style="margin:3px 0 0 0;width:auto;flex-shrink:0;cursor:pointer" onchange="updateBtn()">
+        <span>Ich habe die <a href="datenschutz.html" target="_blank" style="color:#c62828;text-decoration:underline">Datenschutzerklärung</a> gelesen und akzeptiere sie. Mit dem Klick auf "Bestellen" willige ich in die Verarbeitung meiner Daten zur Abwicklung der Bestellung ein.</span>
+      </label>
     </div>
  
     <button class="checkout" id="checkoutBtn" onclick="checkout()">Artikel hinzufügen</button>
@@ -581,8 +586,11 @@
 </section>
  
 <footer>
-  © 2026 Bella Pizza · Frisch gebacken und schnell geliefert
+  © 2026 Bella Pizza · Inh. Jasdeep Singh · Vaterstetten
+  <br>Italienisch · Indisch · Asiatisch · Frisch gebacken und schnell geliefert
   <br><br>
+  <a href="impressum.html">Impressum</a> ·
+  <a href="datenschutz.html">Datenschutz</a> ·
   <a href="admin.html">🔐 Admin-Login</a>
 </footer>
  
@@ -1384,6 +1392,14 @@
       btn.style.background = '#f59e0b';
       return;
     }
+    // DSGVO-Check prüfen (nur wenn Formular sichtbar ist)
+    const dsgvoCheck = document.getElementById('dsgvoCheck');
+    const customerForm = document.getElementById('customerForm');
+    if (customerForm && customerForm.style.display !== 'none' && dsgvoCheck && !dsgvoCheck.checked) {
+      btn.textContent = '☑️ Datenschutz akzeptieren ↑';
+      btn.style.background = '#f59e0b';
+      return;
+    }
     if (paymentMethod === 'card') {
       btn.textContent = `💳 Mit EC-Karte bezahlen (${fmt(totals.total)})`;
       btn.style.background = '#635bff';
@@ -1422,6 +1438,13 @@
     if (paymentMethod === 'card' && !email) { alert('Bei EC-Karten-Zahlung bitte E-Mail eingeben (für Quittung).'); return; }
     if (paymentMethod === 'card' && !email.includes('@')) { alert('Bitte gültige E-Mail-Adresse eingeben.'); return; }
     if (isDelivery && !street) { alert('Bitte Straße und Nr. eingeben.'); return; }
+ 
+    // DSGVO-Einwilligung prüfen
+    const dsgvoCheck = document.getElementById('dsgvoCheck');
+    if (!dsgvoCheck || !dsgvoCheck.checked) {
+      alert('Bitte akzeptiere die Datenschutzerklärung, um fortzufahren.');
+      return;
+    }
  
     // ════════════════════════════════════════════════════════════
     // PIZZA-EXTRAS POP-UP zeigen wenn Pizzen im Warenkorb sind
@@ -1658,6 +1681,9 @@
     ['custName','custPhone','custEmail','custStreet','custCity','custNote'].forEach(id => {
       const el = document.getElementById(id); if (el) el.value = '';
     });
+    // DSGVO-Checkbox zurücksetzen
+    const dsgvoCheck = document.getElementById('dsgvoCheck');
+    if (dsgvoCheck) dsgvoCheck.checked = false;
     const msg = document.getElementById('orderMsg');
     msg.style.cssText = 'display:block;margin-top:12px;padding:16px;border-radius:10px;font-size:14px;text-align:center;background:#dcfce7;color:#166534;border:1px solid #bbf7d0';
     msg.innerHTML = `✅ <strong>Bestellung ${orderNr} erfolgreich aufgegeben!</strong><br>Wir rufen dich bald an. Danke! 🍕`;
