@@ -416,6 +416,8 @@
     `;
   }
  
+  let activeUnsubscribe = null; // Listener-Verwaltung
+ 
   async function loadOrder() {
     const params = new URLSearchParams(window.location.search);
     const orderId = params.get('id');
@@ -428,42 +430,90 @@
       return;
     }
  
+    console.log('[Status] Suche Bestellung:', orderId);
+ 
     const { doc, onSnapshot, collection, query, where, getDocs } = window.firebaseHelpers;
     const db = window.firebaseDB;
  
-    // Versuche orderId als Document-ID
-    try {
-      const docRef = doc(db, 'orders', orderId);
-      onSnapshot(docRef, (snap) => {
-        if (snap.exists()) {
-          renderOrder(snap.data());
-        } else {
-          // Vielleicht ist es eine orderNumber statt ID? Suche danach!
+    // Beende alten Listener falls vorhanden
+    if (activeUnsubscribe) {
+      activeUnsubscribe();
+      activeUnsubscribe = null;
+    }
+ 
+    // Strategie:
+    // 1. Falls "id" wie "BP-xxxxxx" aussieht → suche per orderNumber
+    // 2. Sonst → versuche als Document-ID
+    if (orderId.startsWith('BP-')) {
+      await searchByOrderNumber(orderId);
+    } else {
+      // Document-ID Versuch (z.B. lange Firebase-IDs)
+      try {
+        const docRef = doc(db, 'orders', orderId);
+        activeUnsubscribe = onSnapshot(docRef, (snap) => {
+          console.log('[Status] Document-ID Update:', snap.exists());
+          if (snap.exists()) {
+            renderOrder(snap.data());
+          } else {
+            // Fallback: versuche als orderNumber
+            if (activeUnsubscribe) { activeUnsubscribe(); activeUnsubscribe = null; }
+            searchByOrderNumber(orderId);
+          }
+        }, (err) => {
+          console.error('[Status] Document-ID Fehler:', err);
           searchByOrderNumber(orderId);
-        }
-      }, () => searchByOrderNumber(orderId));
-    } catch (e) {
-      searchByOrderNumber(orderId);
+        });
+      } catch (e) {
+        console.error('[Status] Document-ID Exception:', e);
+        searchByOrderNumber(orderId);
+      }
     }
   }
  
+  let retryCount = 0;
+  const MAX_RETRIES = 5; // 5 Versuche × 2 Sek = 10 Sekunden warten
+ 
   async function searchByOrderNumber(orderNumber) {
+    console.log('[Status] Suche per orderNumber:', orderNumber, '(Versuch', retryCount + 1, '/', MAX_RETRIES + 1 + ')');
     try {
       const { collection, query, where, getDocs, doc, onSnapshot } = window.firebaseHelpers;
       const db = window.firebaseDB;
       const q = query(collection(db, 'orders'), where('orderNumber', '==', orderNumber));
       const snapshot = await getDocs(q);
+      console.log('[Status] Suchergebnis - gefunden:', snapshot.size);
       if (!snapshot.empty) {
+        retryCount = 0; // Reset
         const docRef = snapshot.docs[0].ref;
-        onSnapshot(docRef, (snap) => {
-          if (snap.exists()) renderOrder(snap.data());
-          else renderOrder(null);
+        // Live-Listener auf das gefundene Dokument
+        activeUnsubscribe = onSnapshot(docRef, (snap) => {
+          console.log('[Status] Live-Update:', snap.exists(), 'Status:', snap.data() && snap.data().status);
+          if (snap.exists()) {
+            renderOrder(snap.data());
+          } else {
+            renderOrder(null);
+          }
+        }, (err) => {
+          console.error('[Status] Live-Listener Fehler:', err);
         });
       } else {
-        renderOrder(null);
+        // Bestellung noch nicht in Firebase? Bei frischen Bestellungen kann das passieren
+        if (retryCount < MAX_RETRIES) {
+          retryCount++;
+          // Zeige Lade-Status während Wartezeit
+          document.getElementById('mainContent').innerHTML = `
+            <div class="loading">
+              <div class="spinner"></div>
+              <div>Lade Bestellung...</div>
+              <div style="font-size:12px;color:#aaa;margin-top:8px">Versuch ${retryCount}/${MAX_RETRIES + 1}</div>
+            </div>
+          `;
+          setTimeout(() => searchByOrderNumber(orderNumber), 2000);
+        } else {
+          renderOrder(null);
+        }
       }
     } catch (e) {
-      console.error(e);
+      console.error('[Status] Search-Fehler:', e);
       renderOrder(null);
     }
   }
