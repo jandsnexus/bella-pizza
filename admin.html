@@ -295,6 +295,15 @@
  
     .actions-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
  
+    .time-btn {
+      padding: 12px 6px; background: rgba(245,158,11,0.15); 
+      color: #fbbf24; border: 1px solid rgba(245,158,11,0.3);
+      border-radius: 10px; cursor: pointer; font-weight: 700;
+      font-size: 13px; transition: all 0.15s;
+    }
+    .time-btn:hover { background: rgba(245,158,11,0.25); transform: translateY(-1px); }
+    .time-btn:active { transform: translateY(0); }
+ 
     /* OVERVIEW STATS */
     .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 20px; }
     .stat-card { background: var(--panel); border-radius: 16px; padding: 22px; border: 1px solid var(--border); position: relative; overflow: hidden; }
@@ -1250,6 +1259,7 @@
         <button class="action-btn btn-cancel" onclick="cancelOrder('${o.id}')">❌ Bestellung stornieren</button>`;
     } else if (o.status === 'new') {
       actions = `
+        ${renderTimeSelector(o.id)}
         <button class="action-btn btn-confirm" onclick="updateOrderStatus('${o.id}', 'confirmed')">✅ Bestellung bestätigen</button>
         <div class="actions-row">
           <button class="action-btn btn-print" onclick="printOrder('${o.id}')">🖨️ Drucken</button>
@@ -1257,6 +1267,7 @@
         </div>`;
     } else if (o.status === 'confirmed') {
       actions = `
+        ${renderTimeSelector(o.id)}
         <button class="action-btn btn-prepare" onclick="updateOrderStatus('${o.id}', 'preparing')">🔥 In Zubereitung</button>
         <div class="actions-row">
           <button class="action-btn btn-print" onclick="printOrder('${o.id}')">🖨️ Drucken</button>
@@ -1362,6 +1373,59 @@
       await updateDoc(doc(window.firebaseDB, 'orders', orderId), { status });
       showToast(`Status: ${STATUS_LABELS[status].label}`, 'success');
     } catch (e) { showToast('Fehler beim Speichern', 'error'); }
+  }
+ 
+  // ════════════════════════════════════════════════════════════
+  // ZEIT-AUSWAHL für Bestellungen (20/40/60 Min oder eigene)
+  // ════════════════════════════════════════════════════════════
+  function renderTimeSelector(orderId) {
+    const o = allOrders.find(x => x.id === orderId);
+    let currentTimeHtml = '';
+    if (o && o.estimatedReadyAt) {
+      const readyDate = o.estimatedReadyAt.toDate ? o.estimatedReadyAt.toDate() : new Date(o.estimatedReadyAt);
+      const now = new Date();
+      const diff = Math.round((readyDate - now) / 60000);
+      const timeStr = readyDate.getHours().toString().padStart(2,'0') + ':' + readyDate.getMinutes().toString().padStart(2,'0');
+      currentTimeHtml = `<div style="background:rgba(34,197,94,0.1);border:1px solid rgba(34,197,94,0.3);border-radius:10px;padding:10px;margin-bottom:10px;color:#86efac;font-size:13px;text-align:center">✅ Zeit gesetzt: <strong>${timeStr} Uhr</strong> (in ${diff} Min)</div>`;
+    }
+    return `
+      <div style="background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:10px">
+        <div style="font-size:12px;color:var(--text-dim);margin-bottom:10px;text-transform:uppercase;letter-spacing:0.5px;font-weight:600">⏱️ Lieferzeit setzen</div>
+        ${currentTimeHtml}
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:6px">
+          <button class="time-btn" onclick="setEstimatedTime('${orderId}', 20)">20 Min</button>
+          <button class="time-btn" onclick="setEstimatedTime('${orderId}', 40)">40 Min</button>
+          <button class="time-btn" onclick="setEstimatedTime('${orderId}', 60)">60 Min</button>
+          <button class="time-btn" onclick="setCustomTime('${orderId}')">✏️ Andere</button>
+        </div>
+      </div>`;
+  }
+ 
+  async function setEstimatedTime(orderId, minutes) {
+    try {
+      const { doc, updateDoc } = window.firebaseHelpers;
+      const readyAt = new Date(Date.now() + minutes * 60000);
+      await updateDoc(doc(window.firebaseDB, 'orders', orderId), {
+        estimatedReadyAt: readyAt,
+        estimatedMinutes: minutes
+      });
+      const timeStr = readyAt.getHours().toString().padStart(2,'0') + ':' + readyAt.getMinutes().toString().padStart(2,'0');
+      showToast(`Zeit: ${timeStr} Uhr (in ${minutes} Min)`, 'success');
+    } catch (e) {
+      console.error(e);
+      showToast('Fehler beim Speichern', 'error');
+    }
+  }
+ 
+  function setCustomTime(orderId) {
+    const input = prompt('Wie viele Minuten bis die Bestellung fertig ist?', '30');
+    if (input === null) return;
+    const min = parseInt(input, 10);
+    if (isNaN(min) || min < 1 || min > 300) {
+      showToast('Bitte Zahl zwischen 1 und 300 eingeben', 'error');
+      return;
+    }
+    setEstimatedTime(orderId, min);
   }
  
   async function cancelOrder(orderId) {
@@ -1680,6 +1744,8 @@
   window.updateOrderStatus = updateOrderStatus;
   window.cancelOrder = cancelOrder;
   window.printOrder = printOrder;
+  window.setEstimatedTime = setEstimatedTime;
+  window.setCustomTime = setCustomTime;
   window.onPriceChange = onPriceChange;
   window.discardChanges = discardChanges;
   window.saveAllPrices = saveAllPrices;
