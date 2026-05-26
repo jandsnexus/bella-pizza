@@ -620,8 +620,8 @@
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
   window.addEventListener('load', () => window.scrollTo(0, 0));
  
-  // Vercel API URL für Stripe
-  const API_BASE = 'https://bella-pizza-six.vercel.app';
+  // Vercel API URL für Stripe - LEER = relative URL = funktioniert mit jeder Domain (.com, .vercel.app etc.)
+  const API_BASE = '';
  
   // ════════════════════════════════════════════════════════════
   // PIZZA-GRÖSSEN (28cm Basis, 32cm Aufschlag, Familie als fester Aufschlag pro Pizza)
