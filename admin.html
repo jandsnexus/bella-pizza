@@ -494,6 +494,11 @@
     <div class="clock" id="clock">--:--</div>
  
     <div class="top-actions">
+      <button onclick="testSound()" 
+        style="background:rgba(99,102,241,0.15);color:#a5b4fc;border:1px solid rgba(99,102,241,0.3);border-radius:10px;padding:8px 14px;font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap"
+        title="Sound-Test - so klingt der Alarm bei neuer Bestellung">
+        🔊 Sound-Test
+      </button>
       <button id="reminderToggle" onclick="toggleReminder()" 
         style="background:rgba(34,197,94,0.15);color:#86efac;border:1px solid rgba(34,197,94,0.3);border-radius:10px;padding:8px 14px;font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap"
         title="Bei neuen Bestellungen alle 30 Sek erinnern">
@@ -1721,21 +1726,71 @@
  
   function playNewOrderSound() {
     try {
+      // iPad/iPhone: AudioContext "wecken" falls suspendiert
       if (!audioContext) audioContext = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioContext.state === 'suspended') {
+        audioContext.resume();
+      }
       const ctx = audioContext;
-      const playTone = (freq, when, duration = 0.4) => {
+      const playTone = (freq, when, duration = 0.5) => {
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         osc.connect(gain); gain.connect(ctx.destination);
         osc.frequency.value = freq;
         osc.type = 'sine';
         gain.gain.setValueAtTime(0, ctx.currentTime + when);
-        gain.gain.linearRampToValueAtTime(0.4, ctx.currentTime + when + 0.05);
+        gain.gain.linearRampToValueAtTime(0.6, ctx.currentTime + when + 0.05); // Lauter
         gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + when + duration);
         osc.start(ctx.currentTime + when); osc.stop(ctx.currentTime + when + duration);
       };
-      playTone(880, 0); playTone(1108, 0.15); playTone(1318, 0.3);
+      // 3 aufsteigende Töne + 1 lauter Schluss-Ton
+      playTone(880, 0);
+      playTone(1108, 0.2);
+      playTone(1318, 0.4);
+      playTone(1567, 0.6, 0.7); // Lauter Endton
+    } catch (e) { console.warn('[Sound] Fehler:', e); }
+ 
+    // Vibration (iPhone/iPad/Android)
+    try {
+      if (navigator.vibrate) navigator.vibrate([200, 100, 200, 100, 400]);
     } catch (e) {}
+ 
+    // Browser-Tab-Titel blinken lassen (funktioniert IMMER, auch wenn Tab im Hintergrund)
+    startTitleBlink();
+  }
+ 
+  // ════════════════════════════════════════════════════════════
+  // TAB-TITEL BLINKEN (visueller Alarm wenn Sound nicht geht)
+  // ════════════════════════════════════════════════════════════
+  let titleBlinkInterval = null;
+  let originalTitle = document.title;
+ 
+  function startTitleBlink() {
+    if (titleBlinkInterval) return;
+    let toggle = false;
+    titleBlinkInterval = setInterval(() => {
+      const newCount = allOrders.filter(o => o.status === 'new').length;
+      if (newCount === 0) {
+        stopTitleBlink();
+        return;
+      }
+      document.title = toggle ? `🔔 ${newCount} NEUE BESTELLUNG!` : originalTitle;
+      toggle = !toggle;
+    }, 1000);
+  }
+ 
+  function stopTitleBlink() {
+    if (titleBlinkInterval) {
+      clearInterval(titleBlinkInterval);
+      titleBlinkInterval = null;
+      document.title = originalTitle;
+    }
+  }
+ 
+  // Sound-Test-Funktion (Button im Dashboard)
+  function testSound() {
+    playNewOrderSound();
+    showToast('🔊 Sound-Test abgespielt', 'success');
   }
  
   // ════════════════════════════════════════════════════════════
@@ -1777,8 +1832,12 @@
  
   function checkReminderLoop() {
     const hasNew = allOrders.some(o => o.status === 'new');
-    if (hasNew) startReminderLoop();
-    else stopReminderLoop();
+    if (hasNew) {
+      startReminderLoop();
+    } else {
+      stopReminderLoop();
+      stopTitleBlink(); // Tab-Titel zurücksetzen
+    }
   }
  
   function toggleReminder() {
@@ -1800,11 +1859,37 @@
     if (saved === '0') reminderEnabled = false;
   } catch(e) {}
  
+  // AudioContext bei JEDEM Klick wachhalten (iPad-Fix)
+  // Apple suspendiert Audio nach Inaktivität - wir resume bei jedem Tap
   document.addEventListener('click', () => {
-    if (!audioContext) {
-      try { audioContext = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {}
+    try {
+      if (!audioContext) {
+        audioContext = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioContext.state === 'suspended') {
+        audioContext.resume();
+      }
+    } catch (e) {}
+  });
+ 
+  // Auch bei Touch (iPad spezifisch)
+  document.addEventListener('touchstart', () => {
+    try {
+      if (!audioContext) {
+        audioContext = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioContext.state === 'suspended') {
+        audioContext.resume();
+      }
+    } catch (e) {}
+  }, { passive: true });
+ 
+  // Wenn Tab wieder aktiv wird → AudioContext wecken
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && audioContext && audioContext.state === 'suspended') {
+      try { audioContext.resume(); } catch (e) {}
     }
-  }, { once: true });
+  });
  
   window.doLogin = doLogin;
   window.doLogout = doLogout;
@@ -1828,6 +1913,7 @@
   window.quickToggleShop = quickToggleShop;
   window.saveClosedMessage = saveClosedMessage;
   window.toggleReminder = toggleReminder;
+  window.testSound = testSound;
  
   // Initialer Button-State für Reminder (falls vorher ausgeschaltet)
   window.addEventListener('DOMContentLoaded', () => {
