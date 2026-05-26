@@ -1059,13 +1059,20 @@
         const res = await fetch(`${API_BASE}/api/verify-payment?session_id=${sessionId}`);
         const data = await res.json();
         if (data.paid) {
-          const { doc, updateDoc } = window.firebaseHelpers;
+          const { doc, updateDoc, getDoc } = window.firebaseHelpers;
           await updateDoc(doc(window.firebaseDB, 'orders', paidOrderId), {
             status: 'new',
             paymentStatus: 'paid',
             stripeSessionId: sessionId,
           });
-          document.getElementById('paymentSuccessText').textContent = '✅ Zahlung erfolgreich! Deine Bestellung wird vorbereitet.';
+          // Bestellnummer holen für Tracking-Link
+          let orderNumber = paidOrderId;
+          try {
+            const snap = await getDoc(doc(window.firebaseDB, 'orders', paidOrderId));
+            if (snap.exists() && snap.data().orderNumber) orderNumber = snap.data().orderNumber;
+          } catch(e) {}
+          const statusUrl = window.location.origin + window.location.pathname.replace(/[^/]*$/, '') + 'status.html?id=' + orderNumber;
+          document.getElementById('paymentSuccessText').innerHTML = `Zahlung erfolgreich! Deine Bestellung wird vorbereitet. <a href="${statusUrl}" target="_blank" style="color:white;text-decoration:underline;margin-left:6px">📱 Status verfolgen</a>`;
           document.getElementById('paymentSuccessBanner').style.display = 'block';
           window.history.replaceState({}, '', window.location.pathname);
         }
@@ -1685,9 +1692,16 @@
     const dsgvoCheck = document.getElementById('dsgvoCheck');
     if (dsgvoCheck) dsgvoCheck.checked = false;
     const msg = document.getElementById('orderMsg');
+    const statusUrl = window.location.origin + window.location.pathname.replace(/[^/]*$/, '') + 'status.html?id=' + orderNr;
     msg.style.cssText = 'display:block;margin-top:12px;padding:16px;border-radius:10px;font-size:14px;text-align:center;background:#dcfce7;color:#166534;border:1px solid #bbf7d0';
-    msg.innerHTML = `✅ <strong>Bestellung ${orderNr} erfolgreich aufgegeben!</strong><br>Wir rufen dich bald an. Danke! 🍕`;
-    setTimeout(() => { msg.style.display = 'none'; closeCart(); }, 6000);
+    msg.innerHTML = `
+      ✅ <strong>Bestellung ${orderNr} erfolgreich!</strong><br>
+      <span style="font-size:13px">Wir rufen dich bald an. Danke! 🍕</span><br><br>
+      <a href="${statusUrl}" target="_blank" style="display:inline-block;background:#c62828;color:white;padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:bold;font-size:13px;margin-top:4px">📱 Bestellstatus live verfolgen</a><br>
+      <span style="font-size:11px;color:#666;margin-top:8px;display:block">Speichere diesen Link, um den Lieferstatus zu sehen.</span>
+    `;
+    // Banner bleibt 15 Sekunden sichtbar (mehr Zeit für Link)
+    setTimeout(() => { msg.style.display = 'none'; closeCart(); }, 15000);
   }
  
   function filterMenu() {
