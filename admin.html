@@ -494,6 +494,11 @@
     <div class="clock" id="clock">--:--</div>
  
     <div class="top-actions">
+      <button id="reminderToggle" onclick="toggleReminder()" 
+        style="background:rgba(34,197,94,0.15);color:#86efac;border:1px solid rgba(34,197,94,0.3);border-radius:10px;padding:8px 14px;font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap"
+        title="Bei neuen Bestellungen alle 30 Sek erinnern">
+        🔔 Erinnerung an
+      </button>
       <div class="shop-status-pill open" id="shopStatusPill" onclick="quickToggleShop()">
         <span class="dot"></span>
         <span id="shopStatusText">Geöffnet</span>
@@ -504,6 +509,9 @@
       </div>
     </div>
   </header>
+ 
+  <!-- Reminder-Toast (oben rechts) -->
+  <div id="reminderToast" style="display:none;position:fixed;top:80px;right:20px;background:#f59e0b;color:white;padding:12px 18px;border-radius:10px;font-weight:600;font-size:14px;z-index:9999;box-shadow:0 4px 16px rgba(245,158,11,0.4)"></div>
  
   <div class="main">
  
@@ -1119,6 +1127,7 @@
       renderOrders();
       renderStats();
       updateNewOrdersBadge();
+      checkReminderLoop(); // Reminder-Loop bei Status-Änderungen prüfen
       if (selectedOrderId) renderOrderDetail();
     });
  
@@ -1729,6 +1738,68 @@
     } catch (e) {}
   }
  
+  // ════════════════════════════════════════════════════════════
+  // WIEDERHOLUNGS-ALARM: Erinnert alle 30 Sek wenn neue Bestellungen warten
+  // ════════════════════════════════════════════════════════════
+  let reminderInterval = null;
+  let reminderEnabled = true; // User kann ausschalten
+ 
+  function startReminderLoop() {
+    if (reminderInterval) return; // Schon aktiv
+    reminderInterval = setInterval(() => {
+      if (!reminderEnabled) return;
+      const newCount = allOrders.filter(o => o.status === 'new').length;
+      if (newCount > 0) {
+        playNewOrderSound();
+        // Toast nur dezent zeigen (nicht jedes Mal)
+        const toastEl = document.getElementById('reminderToast');
+        if (toastEl) {
+          toastEl.textContent = `🔔 ${newCount} unbestätigte Bestellung${newCount > 1 ? 'en' : ''}`;
+          toastEl.style.display = 'block';
+          clearTimeout(toastEl._timer);
+          toastEl._timer = setTimeout(() => { toastEl.style.display = 'none'; }, 3500);
+        }
+      } else {
+        // Keine neuen Bestellungen → Loop stoppen
+        stopReminderLoop();
+      }
+    }, 30000); // Alle 30 Sekunden
+    console.log('[Reminder] Alarm-Loop gestartet (alle 30 Sek)');
+  }
+ 
+  function stopReminderLoop() {
+    if (reminderInterval) {
+      clearInterval(reminderInterval);
+      reminderInterval = null;
+      console.log('[Reminder] Alarm-Loop gestoppt');
+    }
+  }
+ 
+  function checkReminderLoop() {
+    const hasNew = allOrders.some(o => o.status === 'new');
+    if (hasNew) startReminderLoop();
+    else stopReminderLoop();
+  }
+ 
+  function toggleReminder() {
+    reminderEnabled = !reminderEnabled;
+    const btn = document.getElementById('reminderToggle');
+    if (btn) {
+      btn.textContent = reminderEnabled ? '🔔 Erinnerung an' : '🔕 Erinnerung aus';
+      btn.style.background = reminderEnabled ? 'rgba(34,197,94,0.15)' : 'rgba(239,68,68,0.15)';
+      btn.style.color = reminderEnabled ? '#86efac' : '#fca5a5';
+    }
+    if (reminderEnabled) checkReminderLoop();
+    else stopReminderLoop();
+    try { localStorage.setItem('reminderEnabled', reminderEnabled ? '1' : '0'); } catch(e) {}
+  }
+ 
+  // Beim Laden: gespeicherten Status wiederherstellen
+  try {
+    const saved = localStorage.getItem('reminderEnabled');
+    if (saved === '0') reminderEnabled = false;
+  } catch(e) {}
+ 
   document.addEventListener('click', () => {
     if (!audioContext) {
       try { audioContext = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {}
@@ -1756,6 +1827,17 @@
   window.toggleShopClosed = toggleShopClosed;
   window.quickToggleShop = quickToggleShop;
   window.saveClosedMessage = saveClosedMessage;
+  window.toggleReminder = toggleReminder;
+ 
+  // Initialer Button-State für Reminder (falls vorher ausgeschaltet)
+  window.addEventListener('DOMContentLoaded', () => {
+    const btn = document.getElementById('reminderToggle');
+    if (btn && !reminderEnabled) {
+      btn.textContent = '🔕 Erinnerung aus';
+      btn.style.background = 'rgba(239,68,68,0.15)';
+      btn.style.color = '#fca5a5';
+    }
+  });
 </script>
  
 </body>
