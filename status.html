@@ -248,37 +248,37 @@
     },
     new: { 
       icon: '🆕', label: 'Bestellung eingegangen', 
-      detail: 'Wir bestätigen sie gleich.',
+      detail: 'Wir prüfen deine Bestellung und melden uns gleich mit der Lieferzeit.',
       cssClass: 'status-new'
     },
     confirmed: { 
       icon: '✅', label: 'Bestellung bestätigt', 
-      detail: 'Deine Bestellung wurde angenommen.',
+      detail: 'Wir haben deine Bestellung angenommen und beginnen gleich mit der Zubereitung.',
       cssClass: 'status-confirmed'
     },
     preparing: { 
-      icon: '🔥', label: 'Wird zubereitet', 
-      detail: 'Unsere Köche sind dran!',
+      icon: '🔥', label: 'Wird gerade zubereitet', 
+      detail: 'Unsere Köche sind dran! Frisch und lecker für dich.',
       cssClass: 'status-preparing'
     },
     ready: { 
       icon: '📦', label: 'Fertig zur Abholung', 
-      detail: 'Du kannst sie jetzt abholen.',
+      detail: 'Deine Bestellung ist fertig. Du kannst sie jetzt abholen.',
       cssClass: 'status-ready'
     },
     delivering: { 
       icon: '🚴', label: 'Unterwegs zu dir', 
-      detail: 'Der Fahrer ist losgefahren.',
+      detail: 'Der Fahrer ist losgefahren und kommt gleich bei dir an!',
       cssClass: 'status-delivering'
     },
     completed: { 
       icon: '✔️', label: 'Bestellung abgeschlossen', 
-      detail: 'Vielen Dank! Lass es dir schmecken!',
+      detail: 'Vielen Dank! Wir hoffen es hat dir geschmeckt! 🍕',
       cssClass: 'status-completed'
     },
     cancelled: { 
       icon: '❌', label: 'Bestellung storniert', 
-      detail: 'Diese Bestellung wurde storniert.',
+      detail: 'Diese Bestellung wurde leider storniert.',
       cssClass: 'status-cancelled'
     },
   };
@@ -333,12 +333,13 @@
           <div class="countdown">${countdown}</div>
         </div>
       `;
-    } else if (order.status === 'new') {
+    } else if (['new', 'confirmed', 'preparing'].includes(order.status)) {
+      // Wenn noch keine Zeit gesetzt aber aktiv → Hinweis dass Zeit gleich kommt
       timeBoxHtml = `
         <div class="time-box" style="background:linear-gradient(135deg,#f59e0b,#d97706)">
-          <div class="label">⏳ Wir prüfen deine Bestellung</div>
-          <div class="time" style="font-size:20px">Bitte warte einen Moment</div>
-          <div class="countdown">Die Zeitangabe folgt gleich.</div>
+          <div class="label">⏳ Lieferzeit wird gleich gesetzt</div>
+          <div class="time" style="font-size:18px;line-height:1.3">Wir melden uns gleich</div>
+          <div class="countdown">Schau später nochmal vorbei oder ruf uns an.</div>
         </div>
       `;
     }
@@ -406,7 +407,7 @@
       </div>
  
       <div class="refresh-info">
-        <span class="dot"></span>Status aktualisiert sich automatisch
+        <span class="dot"></span>Live-Status · Letzte Aktualisierung: ${new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
       </div>
  
       <div class="help-box">
