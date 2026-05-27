@@ -36,26 +36,31 @@ export default async function handler(req, res) {
     params.append('mode', 'payment');
     
     // ════════════════════════════════════════════════════════════
-    // ZAHLUNGSMETHODEN - alle deutschen Optionen
+    // ZAHLUNGSMETHODEN - automatisch von Stripe gesteuert
     // ════════════════════════════════════════════════════════════
-    // card = Kreditkarte (Visa, Mastercard, Amex) + Apple Pay + Google Pay
-    // sepa_debit = SEPA-Lastschrift (für Girokarten/EC-Karten via Online-Banking)
-    // giropay = Direkt-Überweisung mit Online-Banking (typisch deutsch!)
-    // sofort = Sofortüberweisung (Klarna Sofort)
-    // klarna = Rechnung / Ratenzahlung
-    // eps = Österreichische Bank-Überweisung
-    params.append('payment_method_types[0]', 'card');
-    params.append('payment_method_types[1]', 'sepa_debit');
-    params.append('payment_method_types[2]', 'giropay');
-    params.append('payment_method_types[3]', 'sofort');
-    params.append('payment_method_types[4]', 'klarna');
+    // automatic_payment_methods = Stripe zeigt automatisch die Methoden an,
+    // die im Stripe-Dashboard aktiviert sind UND zur Kundenregion passen.
+    // 
+    // Du musst nur im Stripe-Dashboard aktivieren was du willst:
+    // - Karten (Visa/Mastercard/Amex) - immer empfohlen
+    // - SEPA-Lastschrift (Girokarte via IBAN)
+    // - Sofortüberweisung (Klarna)
+    // - Klarna (Rechnung/Ratenkauf)
+    // - Apple Pay / Google Pay (automatisch wenn Karten aktiv)
+    //
+    // Hinweis: Giropay wurde Ende 2024 in Deutschland abgeschaltet.
+    params.append('automatic_payment_methods[enabled]', 'true');
+    params.append('automatic_payment_methods[allow_redirects]', 'always');
  
     // Item: EIN Item mit Gesamtbetrag
     const totalCents = Math.round(total * 100);
+    // Schönere Produkt-Darstellung in Stripe
+    const itemsList = (items || []).slice(0, 5).map(i => `${i.qty}× ${i.name}`).join(', ').substring(0, 500) || 'Pizza-Bestellung';
     params.append('line_items[0][price_data][currency]', 'eur');
-    params.append('line_items[0][price_data][product_data][name]', `Bella Pizza Bestellung ${orderNumber || orderId}`);
-    params.append('line_items[0][price_data][product_data][description]',
-      (items || []).slice(0, 5).map(i => `${i.qty}× ${i.name}`).join(', ').substring(0, 500) || 'Pizza-Bestellung');
+    params.append('line_items[0][price_data][product_data][name]', `🍕 Bella Pizza - Bestellung ${orderNumber || orderId}`);
+    params.append('line_items[0][price_data][product_data][description]', itemsList);
+    // Pizza-Bild für Stripe (vertrauenswürdiger)
+    params.append('line_items[0][price_data][product_data][images][0]', 'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=400');
     params.append('line_items[0][price_data][unit_amount]', String(totalCents));
     params.append('line_items[0][quantity]', '1');
  
