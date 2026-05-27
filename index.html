@@ -1712,24 +1712,44 @@
           }
           return { name, qty: i.qty };
         });
-        const res = await fetch(`${API_BASE}/api/create-checkout`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            orderId: docRef.id,
-            orderNumber: orderNr,
-            total: totals.total,
-            customerName: name,
-            customerEmail: email,
-            items: stripeItems,
-            returnUrl: returnUrl,
-          }),
-        });
-        const data = await res.json();
-        if (data.url) {
-          window.location.href = data.url;
-        } else {
-          throw new Error(data.error || 'Stripe-Fehler');
+        try {
+          console.log('[Stripe] Erstelle Checkout-Session...');
+          const res = await fetch(`${API_BASE}/api/create-checkout`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              orderId: docRef.id,
+              orderNumber: orderNr,
+              total: totals.total,
+              customerName: name,
+              customerEmail: email,
+              items: stripeItems,
+              returnUrl: returnUrl,
+            }),
+          });
+          const data = await res.json();
+          console.log('[Stripe] Antwort:', data);
+          if (data.url) {
+            window.location.href = data.url;
+          } else {
+            // Genauere Fehlermeldung
+            const errMsg = data.error || 'Unbekannter Stripe-Fehler';
+            const errCode = data.code ? ' (Code: ' + data.code + ')' : '';
+            const errParam = data.param ? ' (Param: ' + data.param + ')' : '';
+            throw new Error(errMsg + errCode + errParam);
+          }
+        } catch (stripeErr) {
+          // Stripe fehlgeschlagen - Bestellung in Firebase stornieren
+          console.error('[Stripe] Fehler:', stripeErr);
+          try {
+            const { doc, updateDoc } = window.firebaseHelpers;
+            await updateDoc(doc(window.firebaseDB, 'orders', docRef.id), {
+              status: 'cancelled',
+              paymentStatus: 'failed',
+              cancelReason: 'Stripe-Fehler: ' + stripeErr.message
+            });
+          } catch(e) { console.error('[Cleanup] Fehler:', e); }
+          throw stripeErr;
         }
       } else {
         showSuccess(orderNr);
