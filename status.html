@@ -13,7 +13,7 @@
       background: #f7f3ee; color: #333; line-height: 1.6;
       -webkit-text-size-adjust: 100%; min-height: 100vh;
     }
- 
+
     header {
       background: white; height: 70px;
       display: flex; justify-content: space-between; align-items: center;
@@ -28,19 +28,19 @@
       margin-left: 20px; text-decoration: none; color: #333; 
       font-weight: bold; font-size: 14px;
     }
- 
+
     .container {
       width: 90%; max-width: 600px; margin: 30px auto;
       background: white; padding: 30px;
       border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.08);
     }
- 
+
     .order-number {
       font-size: 14px; color: #888; margin-bottom: 8px;
       text-transform: uppercase; letter-spacing: 1px;
     }
     h1 { margin: 0 0 24px; font-size: 26px; color: #c62828; }
- 
+
     .status-card {
       padding: 24px; border-radius: 12px;
       margin: 16px 0; text-align: center;
@@ -49,31 +49,31 @@
     .status-icon { font-size: 64px; margin-bottom: 12px; line-height: 1; }
     .status-label { font-size: 20px; font-weight: bold; margin-bottom: 8px; }
     .status-detail { color: #666; font-size: 15px; }
- 
+
     .status-new { background: linear-gradient(135deg, #dbeafe, #bfdbfe); }
     .status-new .status-label { color: #1e40af; }
- 
+
     .status-awaiting { background: linear-gradient(135deg, #fef3c7, #fde68a); }
     .status-awaiting .status-label { color: #92400e; }
- 
+
     .status-confirmed { background: linear-gradient(135deg, #dcfce7, #bbf7d0); }
     .status-confirmed .status-label { color: #166534; }
- 
+
     .status-preparing { background: linear-gradient(135deg, #fed7aa, #fdba74); }
     .status-preparing .status-label { color: #9a3412; }
- 
+
     .status-ready { background: linear-gradient(135deg, #ddd6fe, #c4b5fd); }
     .status-ready .status-label { color: #5b21b6; }
- 
+
     .status-delivering { background: linear-gradient(135deg, #fbcfe8, #f9a8d4); }
     .status-delivering .status-label { color: #9d174d; }
- 
+
     .status-completed { background: linear-gradient(135deg, #dcfce7, #86efac); }
     .status-completed .status-label { color: #166534; }
- 
+
     .status-cancelled { background: linear-gradient(135deg, #fecaca, #fca5a5); }
     .status-cancelled .status-label { color: #991b1b; }
- 
+
     .time-box {
       background: linear-gradient(135deg, #c62828, #a81f1f);
       color: white; padding: 24px;
@@ -91,7 +91,7 @@
     .time-box .countdown {
       font-size: 14px; opacity: 0.95;
     }
- 
+
     .progress-bar {
       display: flex; justify-content: space-between;
       padding: 0; margin: 24px 0; gap: 4px;
@@ -106,7 +106,7 @@
       font-size: 10px; color: #888; margin-top: 6px;
     }
     .progress-label { flex: 1; text-align: center; }
- 
+
     .order-details {
       margin-top: 24px; padding-top: 20px;
       border-top: 1px solid #eee;
@@ -132,13 +132,13 @@
       font-weight: bold; font-size: 16px;
     }
     .total-row .price { color: #c62828; }
- 
+
     .customer-box {
       background: #f9f6f2; padding: 16px; border-radius: 10px;
       margin: 16px 0; font-size: 14px;
     }
     .customer-box strong { color: #555; }
- 
+
     .help-box {
       background: #f0f9ff; padding: 16px; border-radius: 10px;
       margin: 16px 0; font-size: 14px; color: #075985;
@@ -147,7 +147,7 @@
     .help-box a {
       color: #c62828; text-decoration: none; font-weight: bold;
     }
- 
+
     .loading {
       text-align: center; padding: 40px;
       color: #888; font-size: 16px;
@@ -159,7 +159,7 @@
       margin-bottom: 16px;
     }
     @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
- 
+
     .refresh-info {
       text-align: center; color: #aaa;
       font-size: 12px; margin: 16px 0;
@@ -174,13 +174,13 @@
       0%, 100% { opacity: 1; }
       50% { opacity: 0.3; }
     }
- 
+
     footer {
       text-align: center; padding: 30px;
       color: #777; font-size: 13px;
     }
     footer a { color: #c62828; text-decoration: none; margin: 0 8px; }
- 
+
     @media (max-width: 600px) {
       header { padding: 0 16px; }
       .logo { font-size: 20px; }
@@ -192,11 +192,11 @@
       .progress-labels { font-size: 9px; }
     }
   </style>
- 
+
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-app.js";
     import { getFirestore, doc, getDoc, onSnapshot, collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore.js";
- 
+
     const firebaseConfig = {
       apiKey: "AIzaSyCaV_-eu1N608JclSXuYPntouw91Srlk4A",
       authDomain: "bella-pizza-78df6.firebaseapp.com",
@@ -205,17 +205,17 @@
       messagingSenderId: "490312892942",
       appId: "1:490312892942:web:e7517ca046539b5b81b25f"
     };
- 
+
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
- 
+
     window.firebaseDB = db;
     window.firebaseHelpers = { doc, getDoc, onSnapshot, collection, query, where, getDocs };
     window.dispatchEvent(new Event('firebaseReady'));
   </script>
 </head>
 <body>
- 
+
 <header>
   <a class="logo" href="index.html">🍕 Bella Pizza</a>
   <nav>
@@ -223,14 +223,14 @@
     <a href="index.html#info">Kontakt</a>
   </nav>
 </header>
- 
+
 <main class="container" id="mainContent">
   <div class="loading">
     <div class="spinner"></div>
     <div>Lade Bestellung...</div>
   </div>
 </main>
- 
+
 <footer>
   © 2026 Bella Pizza · Inh. Jasdeep Singh
   <br><br>
@@ -238,7 +238,7 @@
   <a href="impressum.html">Impressum</a> ·
   <a href="datenschutz.html">Datenschutz</a>
 </footer>
- 
+
 <script>
   const STATUS_INFO = {
     awaiting_payment: { 
@@ -282,27 +282,27 @@
       cssClass: 'status-cancelled'
     },
   };
- 
+
   function fmt(n) { return Number(n).toFixed(2).replace('.', ',') + ' €'; }
   function fmtTime(date) {
     if (!date) return '';
     const d = date instanceof Date ? date : new Date(date);
     return d.getHours().toString().padStart(2,'0') + ':' + d.getMinutes().toString().padStart(2,'0');
   }
- 
+
   function getProgress(status) {
     const order = ['new', 'confirmed', 'preparing', 'ready', 'delivering', 'completed'];
     const idx = order.indexOf(status);
     return idx;
   }
- 
+
   function renderOrder(order) {
     const main = document.getElementById('mainContent');
     
     if (!order) {
       main.innerHTML = `
         <h1>❌ Bestellung nicht gefunden</h1>
-        <p>Die Bestellung konnte leider nicht gefunden werden.</p>
+        <p>Die Bestellung <strong>${searchedOrderId || 'unbekannt'}</strong> konnte leider nicht gefunden werden.</p>
         <p>Falls Sie eine Bestellung aufgegeben haben, überprüfen Sie bitte den Link aus Ihrer Bestätigung.</p>
         <div class="help-box">
           Bei Fragen rufen Sie uns gerne an: <br>
@@ -311,7 +311,7 @@
       `;
       return;
     }
- 
+
     const statusInfo = STATUS_INFO[order.status] || STATUS_INFO.new;
     const progress = getProgress(order.status);
     
@@ -343,7 +343,7 @@
         </div>
       `;
     }
- 
+
     // Progress Bar
     let progressHtml = '';
     if (!['cancelled','awaiting_payment'].includes(order.status)) {
@@ -357,7 +357,7 @@
         </div>
       `;
     }
- 
+
     // Bestellung Items
     const itemsHtml = (order.items || []).map(item => {
       let extrasHtml = '';
@@ -375,27 +375,27 @@
         </div>
       `;
     }).join('');
- 
+
     main.innerHTML = `
       <div class="order-number">Bestellung ${order.orderNumber}</div>
       <h1>Status deiner Bestellung</h1>
- 
+
       <div class="status-card ${statusInfo.cssClass}">
         <div class="status-icon">${statusInfo.icon}</div>
         <div class="status-label">${statusInfo.label}</div>
         <div class="status-detail">${statusInfo.detail}</div>
       </div>
- 
+
       ${timeBoxHtml}
       ${progressHtml}
- 
+
       <div class="customer-box">
         <strong>👤 ${order.customer ? order.customer.name : '—'}</strong><br>
         ${order.type === 'lieferung' ? '🚴 Lieferung' : '📦 Selbstabholung'}
         ${order.customer && order.customer.street ? '<br>📍 ' + order.customer.street + ', ' + (order.customer.plz || '') + ' ' + (order.customer.city || '') : ''}
         ${order.payment ? '<br>💳 ' + order.payment : ''}
       </div>
- 
+
       <div class="order-details">
         <h3>📋 Deine Bestellung</h3>
         ${itemsHtml}
@@ -405,24 +405,24 @@
           <span class="price">${fmt(order.total)}</span>
         </div>
       </div>
- 
+
       <div class="refresh-info">
         <span class="dot"></span>Live-Status · Letzte Aktualisierung: ${new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
       </div>
- 
+
       <div class="help-box">
         Fragen zur Bestellung? <br>
         <a href="tel:+4981069956022">📞 08106 9956022</a>
       </div>
     `;
   }
- 
+
   let activeUnsubscribe = null; // Listener-Verwaltung
- 
+
   async function loadOrder() {
     const params = new URLSearchParams(window.location.search);
     const orderId = params.get('id');
- 
+
     if (!orderId) {
       document.getElementById('mainContent').innerHTML = `
         <h1>❌ Kein Bestellcode</h1>
@@ -430,25 +430,30 @@
       `;
       return;
     }
- 
+
+    searchedOrderId = orderId; // Für Fehlermeldungen
     console.log('[Status] Suche Bestellung:', orderId);
- 
+
     const { doc, onSnapshot, collection, query, where, getDocs } = window.firebaseHelpers;
     const db = window.firebaseDB;
- 
+
     // Beende alten Listener falls vorhanden
     if (activeUnsubscribe) {
       activeUnsubscribe();
       activeUnsubscribe = null;
     }
- 
+
+    // Reset retry counter
+    retryCount = 0;
+
     // Strategie:
     // 1. Falls "id" wie "BP-xxxxxx" aussieht → suche per orderNumber
-    // 2. Sonst → versuche als Document-ID
+    // 2. Falls "id" lang ist (Firebase doc-id) → versuche als Document-ID
+    // 3. Bei Fehler → Fallback auf orderNumber-Suche
     if (orderId.startsWith('BP-')) {
       await searchByOrderNumber(orderId);
     } else {
-      // Document-ID Versuch (z.B. lange Firebase-IDs)
+      // Vermutlich Firebase Document-ID
       try {
         const docRef = doc(db, 'orders', orderId);
         activeUnsubscribe = onSnapshot(docRef, (snap) => {
@@ -456,12 +461,13 @@
           if (snap.exists()) {
             renderOrder(snap.data());
           } else {
-            // Fallback: versuche als orderNumber
+            // Fallback: vielleicht orderNumber
             if (activeUnsubscribe) { activeUnsubscribe(); activeUnsubscribe = null; }
             searchByOrderNumber(orderId);
           }
         }, (err) => {
           console.error('[Status] Document-ID Fehler:', err);
+          if (activeUnsubscribe) { activeUnsubscribe(); activeUnsubscribe = null; }
           searchByOrderNumber(orderId);
         });
       } catch (e) {
@@ -470,55 +476,56 @@
       }
     }
   }
- 
+
   let retryCount = 0;
   const MAX_RETRIES = 5; // 5 Versuche × 2 Sek = 10 Sekunden warten
- 
+  let searchedOrderId = '';
+
   async function searchByOrderNumber(orderNumber) {
+    searchedOrderId = orderNumber;
     console.log('[Status] Suche per orderNumber:', orderNumber, '(Versuch', retryCount + 1, '/', MAX_RETRIES + 1 + ')');
     try {
-      const { collection, query, where, getDocs, doc, onSnapshot } = window.firebaseHelpers;
+      const { collection, query, where, onSnapshot } = window.firebaseHelpers;
       const db = window.firebaseDB;
       const q = query(collection(db, 'orders'), where('orderNumber', '==', orderNumber));
-      const snapshot = await getDocs(q);
-      console.log('[Status] Suchergebnis - gefunden:', snapshot.size);
-      if (!snapshot.empty) {
-        retryCount = 0; // Reset
-        const docRef = snapshot.docs[0].ref;
-        // Live-Listener auf das gefundene Dokument
-        activeUnsubscribe = onSnapshot(docRef, (snap) => {
-          console.log('[Status] Live-Update:', snap.exists(), 'Status:', snap.data() && snap.data().status);
-          if (snap.exists()) {
-            renderOrder(snap.data());
+      
+      // LIVE-Listener auf die Query (nicht einmalig!)
+      // So bekommen wir auch frische Bestellungen sofort
+      activeUnsubscribe = onSnapshot(q, (snapshot) => {
+        console.log('[Status] Query-Update - gefunden:', snapshot.size);
+        if (!snapshot.empty) {
+          retryCount = 0; // Reset
+          const data = snapshot.docs[0].data();
+          console.log('[Status] Bestellung gefunden! Status:', data.status);
+          renderOrder(data);
+        } else {
+          // Bei erstem Mal: Retry
+          if (retryCount < MAX_RETRIES) {
+            retryCount++;
+            document.getElementById('mainContent').innerHTML = `
+              <div class="loading">
+                <div class="spinner"></div>
+                <div>Lade Bestellung <strong>${orderNumber}</strong>...</div>
+                <div style="font-size:12px;color:#aaa;margin-top:8px">Versuch ${retryCount}/${MAX_RETRIES + 1}</div>
+              </div>
+            `;
+            // Listener beenden und nach Wartezeit nochmal suchen
+            if (activeUnsubscribe) { activeUnsubscribe(); activeUnsubscribe = null; }
+            setTimeout(() => searchByOrderNumber(orderNumber), 2000);
           } else {
             renderOrder(null);
           }
-        }, (err) => {
-          console.error('[Status] Live-Listener Fehler:', err);
-        });
-      } else {
-        // Bestellung noch nicht in Firebase? Bei frischen Bestellungen kann das passieren
-        if (retryCount < MAX_RETRIES) {
-          retryCount++;
-          // Zeige Lade-Status während Wartezeit
-          document.getElementById('mainContent').innerHTML = `
-            <div class="loading">
-              <div class="spinner"></div>
-              <div>Lade Bestellung...</div>
-              <div style="font-size:12px;color:#aaa;margin-top:8px">Versuch ${retryCount}/${MAX_RETRIES + 1}</div>
-            </div>
-          `;
-          setTimeout(() => searchByOrderNumber(orderNumber), 2000);
-        } else {
-          renderOrder(null);
         }
-      }
+      }, (err) => {
+        console.error('[Status] Live-Listener Fehler:', err);
+        renderOrder(null);
+      });
     } catch (e) {
       console.error('[Status] Search-Fehler:', e);
       renderOrder(null);
     }
   }
- 
+
   window.addEventListener('firebaseReady', loadOrder);
   setTimeout(() => {
     if (document.querySelector('.loading')) {
@@ -534,4 +541,3 @@
 </script>
 </body>
 </html>
- 
