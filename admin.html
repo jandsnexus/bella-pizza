@@ -27,7 +27,7 @@
       background: var(--bg); color: var(--text);
       min-height: 100vh;
     }
- 
+
     /* LOGIN */
     .login-screen {
       min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px;
@@ -63,11 +63,11 @@
     .login-box button:hover { transform: translateY(-2px); box-shadow: 0 12px 32px rgba(198, 40, 40, 0.5); }
     .login-box button:disabled { background: #555; cursor: not-allowed; transform: none; box-shadow: none; }
     .login-error { color: #fca5a5; font-size: 13px; text-align: center; margin-top: 14px; min-height: 18px; }
- 
+
     /* DASHBOARD */
     .dashboard { display: none; height: 100vh; overflow: hidden; }
     .dashboard.active { display: grid; grid-template-rows: auto 1fr; }
- 
+
     .top-bar {
       background: var(--panel); padding: 12px 20px;
       display: flex; justify-content: space-between; align-items: center;
@@ -84,7 +84,7 @@
     .brand-text { display: flex; flex-direction: column; }
     .brand-name { font-weight: 800; font-size: 17px; letter-spacing: -0.3px; }
     .brand-sub { font-size: 11px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 1px; }
- 
+
     .clock {
       font-family: 'SF Mono', Monaco, monospace;
       font-size: 18px; font-weight: 700; color: var(--accent);
@@ -92,7 +92,7 @@
       padding: 8px 16px; border-radius: 10px;
       border: 1px solid rgba(245, 158, 11, 0.2);
     }
- 
+
     .top-actions { display: flex; gap: 10px; align-items: center; }
     .shop-status-pill {
       padding: 8px 14px; border-radius: 20px; font-size: 12px; font-weight: bold;
@@ -103,7 +103,7 @@
     .shop-status-pill.closed { background: rgba(239, 68, 68, 0.15); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.3); }
     .shop-status-pill .dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; animation: pulse 2s ease-in-out infinite; }
     @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
- 
+
     .user-pill {
       display: flex; align-items: center; gap: 8px;
       padding: 6px 8px 6px 14px;
@@ -117,9 +117,9 @@
       transition: all 0.15s;
     }
     .logout-btn:hover { background: rgba(255,255,255,0.1); }
- 
+
     .main { display: grid; grid-template-columns: 220px 1fr; overflow: hidden; }
- 
+
     .nav-sidebar {
       background: var(--panel); border-right: 1px solid var(--border);
       padding: 16px 12px;
@@ -150,23 +150,23 @@
     .nav-item .badge.show { display: inline-block; animation: bounce 0.5s ease; }
     .nav-item.active .badge { background: white; color: var(--pizza-red); }
     @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
- 
+
     .nav-divider { height: 1px; background: var(--border); margin: 8px 0; }
- 
+
     .content { overflow-y: auto; padding: 20px; background: var(--bg); }
     .tab-content { display: none; }
     .tab-content.active { display: block; animation: fadeIn 0.3s ease; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
- 
+
     .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px; }
     .page-title { font-size: 24px; font-weight: 800; letter-spacing: -0.5px; margin: 0; }
     .page-subtitle { color: var(--text-dim); font-size: 14px; margin-top: 4px; }
- 
+
     /* ORDERS */
     .orders-layout { display: grid; grid-template-columns: 1fr 380px; gap: 16px; height: calc(100vh - 140px); }
     .orders-list-panel { background: var(--panel); border-radius: 16px; padding: 16px; overflow-y: auto; border: 1px solid var(--border); }
     .order-detail-panel { background: var(--panel); border-radius: 16px; padding: 20px; overflow-y: auto; border: 1px solid var(--border); display: flex; flex-direction: column; }
- 
+
     .filter-tabs {
       display: flex; gap: 6px; margin-bottom: 14px;
       background: rgba(0,0,0,0.2); padding: 4px; border-radius: 12px;
@@ -181,7 +181,7 @@
       transition: all 0.15s; min-width: 70px;
     }
     .filter-tabs button.active { background: var(--pizza-red); color: white; box-shadow: 0 4px 12px rgba(198,40,40,0.3); }
- 
+
     .orders-grid { display: grid; gap: 10px; }
     .order-card {
       background: var(--panel-light);
@@ -202,7 +202,7 @@
     .order-card.status-delivering { border-left-color: var(--cyan); }
     .order-card.status-completed { border-left-color: #64748b; opacity: 0.55; }
     .order-card.status-cancelled { border-left-color: #ef4444; opacity: 0.45; }
- 
+
     .order-card-top { display: flex; justify-content: space-between; align-items: start; margin-bottom: 8px; }
     .order-card .nr { font-weight: 800; font-size: 16px; color: white; font-family: 'SF Mono', Monaco, monospace; }
     .order-card .time { font-size: 11px; color: var(--text-dim); }
@@ -215,7 +215,7 @@
     .badge-delivering { background: rgba(6,182,212,0.2); color: var(--cyan); }
     .badge-completed { background: rgba(100,116,139,0.2); color: #94a3b8; }
     .badge-cancelled { background: rgba(239,68,68,0.2); color: #f87171; }
- 
+
     .order-card .customer { font-size: 13px; color: var(--text); margin-top: 4px; display: flex; align-items: center; gap: 8px; }
     .order-card .meta { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
     .order-card .type-icon { font-size: 11px; color: var(--text-dim); background: rgba(0,0,0,0.2); padding: 2px 8px; border-radius: 6px; }
@@ -227,28 +227,28 @@
     .pay-icon.cash { background: rgba(34,197,94,0.15); color: var(--green); }
     .pay-icon.paid { background: rgba(34,197,94,0.2); color: var(--green); }
     .pay-icon.pending { background: rgba(99,91,255,0.2); color: #8b85ff; }
- 
+
     .empty-state { text-align: center; padding: 60px 20px; color: var(--text-dim); }
     .empty-state .emoji { font-size: 64px; margin-bottom: 12px; opacity: 0.5; }
- 
+
     .detail-empty { flex: 1; display: flex; align-items: center; justify-content: center; flex-direction: column; color: var(--text-dim); text-align: center; }
     .detail-empty .emoji { font-size: 80px; opacity: 0.3; margin-bottom: 12px; }
- 
+
     .detail-header { display: flex; justify-content: space-between; align-items: start; padding-bottom: 16px; border-bottom: 1px solid var(--border); margin-bottom: 16px; }
     .detail-nr { font-family: 'SF Mono', Monaco, monospace; font-size: 22px; font-weight: 800; color: white; }
     .detail-time { font-size: 12px; color: var(--text-dim); margin-top: 2px; }
     .detail-status { padding: 6px 12px; border-radius: 12px; font-size: 11px; font-weight: bold; text-transform: uppercase; }
- 
+
     .detail-section { margin-bottom: 16px; }
     .detail-section-title { font-size: 11px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; font-weight: 700; }
- 
+
     .customer-card { background: rgba(0,0,0,0.2); border-radius: 12px; padding: 14px; font-size: 14px; }
     .customer-card .row { display: flex; align-items: center; gap: 10px; margin: 4px 0; }
     .customer-card .name { font-weight: 700; font-size: 16px; color: white; margin-bottom: 8px; }
     .customer-card a { color: var(--accent); text-decoration: none; font-weight: 600; }
     .call-btn { display: inline-flex; align-items: center; gap: 6px; background: var(--green); color: white; padding: 6px 12px; border-radius: 8px; text-decoration: none; font-size: 13px; font-weight: bold; margin-top: 6px; }
     .call-btn:hover { background: #16a34a; }
- 
+
     .payment-info-box {
       padding: 10px 14px; border-radius: 10px;
       margin-top: 8px; font-size: 13px; font-weight: 600;
@@ -258,20 +258,20 @@
     .payment-info-box.pending { background: rgba(99,91,255,0.1); color: #a8a3ff; border: 1px solid rgba(99,91,255,0.3); }
     .payment-info-box.cash { background: rgba(245,158,11,0.1); color: var(--accent); border: 1px solid rgba(245,158,11,0.3); }
     .payment-info-box.cancelled { background: rgba(239,68,68,0.1); color: #fca5a5; border: 1px solid rgba(239,68,68,0.3); }
- 
+
     .items-list { background: rgba(0,0,0,0.2); border-radius: 12px; padding: 12px 14px; }
     .items-list .item { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; font-size: 14px; border-bottom: 1px dashed rgba(255,255,255,0.05); }
     .items-list .item:last-child { border: none; }
     .item-qty { background: var(--pizza-red); color: white; padding: 2px 8px; border-radius: 8px; font-size: 12px; font-weight: bold; margin-right: 8px; min-width: 28px; text-align: center; }
     .item-name { flex: 1; }
     .item-price { color: var(--accent); font-weight: 600; }
- 
+
     .totals-section { background: rgba(0,0,0,0.3); border-radius: 12px; padding: 14px; font-size: 14px; }
     .totals-section .row { display: flex; justify-content: space-between; padding: 4px 0; }
     .totals-section .row.discount { color: var(--green); }
     .totals-section .row.total { border-top: 1px solid rgba(255,255,255,0.1); margin-top: 8px; padding-top: 12px; font-size: 20px; font-weight: 800; }
     .totals-section .row.total .price { color: var(--accent); }
- 
+
     .actions-section { display: grid; gap: 8px; margin-top: 16px; }
     .action-btn {
       padding: 14px;
@@ -292,9 +292,9 @@
     .btn-cancel:hover { background: rgba(239,68,68,0.25); }
     .btn-print { background: rgba(255,255,255,0.08); color: var(--text); }
     .btn-stripe { background: var(--stripe); color: white; }
- 
+
     .actions-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
- 
+
     .time-btn {
       padding: 12px 6px; background: rgba(245,158,11,0.15); 
       color: #fbbf24; border: 1px solid rgba(245,158,11,0.3);
@@ -303,7 +303,7 @@
     }
     .time-btn:hover { background: rgba(245,158,11,0.25); transform: translateY(-1px); }
     .time-btn:active { transform: translateY(0); }
- 
+
     /* OVERVIEW STATS */
     .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 20px; }
     .stat-card { background: var(--panel); border-radius: 16px; padding: 22px; border: 1px solid var(--border); position: relative; overflow: hidden; }
@@ -312,7 +312,7 @@
     .stat-card.green::before { background: var(--green); }
     .stat-card.blue::before { background: var(--blue); }
     .stat-card.amber::before { background: var(--accent); }
- 
+
     .stat-icon { font-size: 28px; margin-bottom: 10px; }
     .stat-label { color: var(--text-dim); font-size: 12px; text-transform: uppercase; letter-spacing: 1px; font-weight: 700; }
     .stat-value { font-size: 32px; font-weight: 800; letter-spacing: -1px; margin-top: 4px; }
@@ -320,10 +320,10 @@
     .stat-card.green .stat-value { color: var(--green); }
     .stat-card.blue .stat-value { color: var(--blue); }
     .stat-card.amber .stat-value { color: var(--accent); }
- 
+
     .panel-card { background: var(--panel); border-radius: 16px; padding: 22px; border: 1px solid var(--border); margin-bottom: 16px; }
     .panel-card h3 { margin: 0 0 14px; font-size: 15px; }
- 
+
     .top-list .row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); }
     .top-list .row:last-child { border: none; }
     .rank { width: 28px; height: 28px; background: var(--panel-light); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; }
@@ -332,7 +332,7 @@
     .rank.bronze { background: linear-gradient(135deg, #f97316, #ea580c); color: white; }
     .top-list .name { flex: 1; }
     .top-list .count { background: rgba(0,0,0,0.3); padding: 4px 12px; border-radius: 8px; font-weight: 700; color: var(--accent); font-size: 13px; }
- 
+
     /* PRICES */
     .price-category { background: var(--panel); border-radius: 16px; padding: 20px; margin-bottom: 14px; border: 1px solid var(--border); }
     .price-category h3 { margin: 0 0 14px; font-size: 16px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
@@ -349,7 +349,7 @@
     }
     .price-input-wrap input.changed { border-color: var(--accent); background: rgba(245,158,11,0.1); box-shadow: 0 0 0 3px rgba(245,158,11,0.1); }
     .price-input-wrap::after { content: '€'; position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: var(--text-dim); pointer-events: none; }
- 
+
     .save-bar {
       position: sticky; bottom: 16px; margin-top: 16px;
       background: var(--panel); padding: 14px;
@@ -363,7 +363,7 @@
     .save-bar button { padding: 12px 22px; border: none; border-radius: 10px; cursor: pointer; font-size: 14px; font-weight: 700; transition: all 0.15s; }
     .btn-save { background: linear-gradient(135deg, var(--green), #16a34a); color: white; box-shadow: 0 4px 12px rgba(34,197,94,0.3); }
     .btn-discard { background: rgba(255,255,255,0.05); color: var(--text); }
- 
+
     /* HOURS */
     .closed-banner { padding: 24px; border-radius: 16px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; gap: 16px; transition: all 0.3s; }
     .closed-banner.is-open { background: linear-gradient(135deg, rgba(34,197,94,0.2), rgba(34,197,94,0.05)); border: 1px solid rgba(34,197,94,0.3); }
@@ -371,14 +371,14 @@
     .closed-banner-text { flex: 1; }
     .closed-banner-title { font-weight: 800; font-size: 18px; }
     .closed-banner-sub { font-size: 13px; color: var(--text-dim); margin-top: 4px; }
- 
+
     .switch { position: relative; display: inline-block; width: 56px; height: 32px; }
     .switch input { opacity: 0; width: 0; height: 0; }
     .slider { position: absolute; cursor: pointer; inset: 0; background: #475569; transition: .3s; border-radius: 32px; }
     .slider:before { position: absolute; content: ""; height: 24px; width: 24px; left: 4px; top: 4px; background: white; transition: .3s; border-radius: 50%; box-shadow: 0 2px 4px rgba(0,0,0,0.3); }
     input:checked + .slider { background: var(--green); }
     input:checked + .slider:before { transform: translateX(24px); }
- 
+
     .hours-day { background: var(--panel-light); border-radius: 12px; padding: 16px; margin-bottom: 8px; }
     .hours-day-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
     .hours-day-name { font-weight: 700; font-size: 15px; }
@@ -390,9 +390,9 @@
     .hours-slot button.remove-slot:hover { background: rgba(239,68,68,0.4); }
     .hours-day .add-slot-btn { padding: 8px 14px; background: rgba(255,255,255,0.05); color: var(--text); border: 1px dashed var(--border); border-radius: 8px; cursor: pointer; font-size: 13px; width: 100%; margin-top: 6px; }
     .hours-day .add-slot-btn:hover { background: rgba(255,255,255,0.1); }
- 
+
     .closed-message-input { width: 100%; padding: 14px; background: rgba(0,0,0,0.3); border: 1px solid var(--border); color: white; border-radius: 10px; font-size: 14px; }
- 
+
     #toast {
       position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%) translateY(20px);
       background: var(--panel); color: white; padding: 14px 24px;
@@ -405,14 +405,14 @@
     #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
     #toast.success { border-color: rgba(34,197,94,0.5); background: linear-gradient(135deg, var(--panel), rgba(34,197,94,0.1)); }
     #toast.error { border-color: rgba(239,68,68,0.5); background: linear-gradient(135deg, var(--panel), rgba(239,68,68,0.1)); }
- 
+
     @media print {
       body * { visibility: hidden; }
       .print-area, .print-area * { visibility: visible; color: black !important; }
       .print-area { position: absolute; left: 0; top: 0; width: 100%; background: white; }
     }
     .print-area { display: none; }
- 
+
     @media (max-width: 1100px) {
       .orders-layout { grid-template-columns: 1fr; height: auto; }
       .order-detail-panel { display: none; }
@@ -420,7 +420,7 @@
       .order-detail-panel .mobile-back { display: block !important; position: absolute; top: 16px; left: 16px; background: rgba(255,255,255,0.1); border: none; color: white; padding: 8px 16px; border-radius: 10px; cursor: pointer; font-weight: 600; }
     }
     .mobile-back { display: none; }
- 
+
     @media (max-width: 768px) {
       .main { grid-template-columns: 1fr; }
       .nav-sidebar { position: fixed; bottom: 0; left: 0; right: 0; flex-direction: row; padding: 8px; border-right: none; border-top: 1px solid var(--border); z-index: 50; overflow-x: auto; overflow-y: hidden; }
@@ -438,12 +438,12 @@
       .stat-value { font-size: 24px; }
     }
   </style>
- 
+
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-app.js";
     import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-auth.js";
     import { getFirestore, collection, doc, getDoc, setDoc, updateDoc, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore.js";
- 
+
     const firebaseConfig = {
       apiKey: "AIzaSyCaV_-eu1N608JclSXuYPntouw91Srlk4A",
       authDomain: "bella-pizza-78df6.firebaseapp.com",
@@ -452,11 +452,11 @@
       messagingSenderId: "490312892942",
       appId: "1:490312892942:web:e7517ca046539b5b81b25f"
     };
- 
+
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
- 
+
     window.firebaseAuth = auth;
     window.firebaseDB = db;
     window.firebaseHelpers = {
@@ -467,7 +467,7 @@
   </script>
 </head>
 <body>
- 
+
 <div class="login-screen" id="loginScreen">
   <div class="login-box">
     <div class="login-logo">🍕</div>
@@ -479,9 +479,9 @@
     <div class="login-error" id="loginError"></div>
   </div>
 </div>
- 
+
 <div class="dashboard" id="dashboard">
- 
+
   <header class="top-bar">
     <div class="brand">
       <div class="brand-logo">🍕</div>
@@ -490,9 +490,9 @@
         <span class="brand-sub">Kassensystem</span>
       </div>
     </div>
- 
+
     <div class="clock" id="clock">--:--</div>
- 
+
     <div class="top-actions">
       <button onclick="testSound()" 
         style="background:rgba(99,102,241,0.15);color:#a5b4fc;border:1px solid rgba(99,102,241,0.3);border-radius:10px;padding:8px 14px;font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap"
@@ -514,12 +514,12 @@
       </div>
     </div>
   </header>
- 
+
   <!-- Reminder-Toast (oben rechts) -->
   <div id="reminderToast" style="display:none;position:fixed;top:80px;right:20px;background:#f59e0b;color:white;padding:12px 18px;border-radius:10px;font-weight:600;font-size:14px;z-index:9999;box-shadow:0 4px 16px rgba(245,158,11,0.4)"></div>
- 
+
   <div class="main">
- 
+
     <nav class="nav-sidebar">
       <button class="nav-item active" onclick="showTab('orders', this)">
         <span class="icon">📋</span><span>Bestellungen</span>
@@ -536,9 +536,9 @@
         <span class="icon">🕐</span><span>Öffnungszeiten</span>
       </button>
     </nav>
- 
+
     <main class="content">
- 
+
       <div class="tab-content active" id="tab-orders">
         <div class="page-header">
           <div>
@@ -546,7 +546,7 @@
             <p class="page-subtitle" id="ordersSubtitle">Live-Übersicht aller Bestellungen</p>
           </div>
         </div>
- 
+
         <div class="orders-layout">
           <div class="orders-list-panel">
             <div class="filter-tabs">
@@ -557,7 +557,7 @@
             </div>
             <div class="orders-grid" id="ordersList"></div>
           </div>
- 
+
           <div class="order-detail-panel" id="orderDetailPanel">
             <button class="mobile-back" onclick="closeOrderDetail()">← Zurück</button>
             <div class="detail-empty" id="detailEmpty">
@@ -568,7 +568,7 @@
           </div>
         </div>
       </div>
- 
+
       <div class="tab-content" id="tab-overview">
         <div class="page-header">
           <div>
@@ -576,7 +576,7 @@
             <p class="page-subtitle">Statistiken und Top-Verkäufe</p>
           </div>
         </div>
- 
+
         <div class="stats-grid">
           <div class="stat-card red">
             <div class="stat-icon">📋</div>
@@ -599,13 +599,13 @@
             <div class="stat-value" id="statRevenueWeek">0 €</div>
           </div>
         </div>
- 
+
         <div class="panel-card">
           <h3>🏆 Top-Gerichte (letzte 7 Tage)</h3>
           <div class="top-list" id="topItems"></div>
         </div>
       </div>
- 
+
       <div class="tab-content" id="tab-prices">
         <div class="page-header">
           <div>
@@ -613,9 +613,9 @@
             <p class="page-subtitle">Änderungen sind sofort online sichtbar</p>
           </div>
         </div>
- 
+
         <div id="pricesList"></div>
- 
+
         <div class="save-bar" id="saveAllBar">
           <div class="save-bar-info">
             <strong id="changeCount">0</strong> Änderung(en)
@@ -624,7 +624,7 @@
           <button class="btn-save" onclick="saveAllPrices()">💾 Speichern</button>
         </div>
       </div>
- 
+
       <div class="tab-content" id="tab-hours">
         <div class="page-header">
           <div>
@@ -632,7 +632,7 @@
             <p class="page-subtitle">Reguläre Zeiten und Ausnahmen</p>
           </div>
         </div>
- 
+
         <div class="closed-banner is-open" id="closedBanner">
           <div class="closed-banner-text">
             <div class="closed-banner-title" id="closedTitle">🟢 Restaurant ist geöffnet</div>
@@ -643,14 +643,14 @@
             <span class="slider"></span>
           </label>
         </div>
- 
+
         <div class="panel-card">
           <h3>📝 Geschlossen-Nachricht</h3>
           <p style="color:var(--text-dim);font-size:13px;margin:0 0 12px">Wird Kunden gezeigt wenn Restaurant geschlossen ist.</p>
           <input type="text" id="closedMessage" placeholder="z.B. Wir sind im Urlaub bis 5. Mai" class="closed-message-input" style="margin-bottom:12px">
           <button class="action-btn btn-primary" style="width:auto;padding:10px 18px" onclick="saveClosedMessage()">💾 Nachricht speichern</button>
         </div>
- 
+
         <div class="panel-card">
           <h3>🕐 Reguläre Öffnungszeiten</h3>
           <p style="color:var(--text-dim);font-size:13px;margin:0 0 16px">Mo–Fr: Mittagspause möglich (zwei Zeiträume).</p>
@@ -658,14 +658,14 @@
           <button class="action-btn btn-primary" style="width:100%;margin-top:14px" onclick="saveHours()">💾 Öffnungszeiten speichern</button>
         </div>
       </div>
- 
+
     </main>
   </div>
 </div>
- 
+
 <div id="toast"></div>
 <div class="print-area" id="printArea"></div>
- 
+
 <script>
   let currentUser = null;
   let allOrders = [];
@@ -673,7 +673,7 @@
   let selectedOrderId = null;
   const PIZZA_AUFSCHLAG_32 = 2;  // 32cm = 28cm + 2€ (laut neuer Karte)
   const BROT_AUFSCHLAG_32 = 0.90; // Pizzabrot 28cm 6,00 → 32cm 6,90
- 
+
   // Helper-Funktion: erstellt Sizes-Array für eine Pizza
   function pSizes(p28, p32, pFam) {
     return [
@@ -689,7 +689,7 @@
       { id: 'fam',label: 'Familie',sub: 'Groß',     price: pFam },
     ];
   }
- 
+
   // ════════════════════════════════════════════════════════════
   // STANDARD-MENU - VOLLSTÄNDIGE NEUE SPEISEKARTE
   // ════════════════════════════════════════════════════════════
@@ -712,7 +712,7 @@
         { name: '#208 Chilli Cheese Nuggets (10 Stück)', price: 8.50, desc: 'Knusprige Käse-Nuggets mit Chilli.', isNew: true },
       ]
     },
- 
+
     // ═══════ SUPPEN (NEU) ═══════
     { id: 'suppen', icon: '🍲', title: 'Suppen', mainDish: false, isNewCategory: true,
       items: [
@@ -722,7 +722,7 @@
         { name: '#4 Murg Shorba', price: 6.50, desc: 'Indische Hühnersuppe.' },
       ]
     },
- 
+
     // ═══════ SALATE ═══════
     { id: 'salate', icon: '🥗', title: 'Frische knackige Salate', mainDish: false,
       note: 'Auf Wunsch mit hausgemachtem Joghurt oder Essig & Öl-Dressing.',
@@ -736,7 +736,7 @@
         { name: 'Thunfisch Salat', price: 9.90, desc: 'Mit Thunfisch, Gemüse und Oliven.' },
       ]
     },
- 
+
     // ═══════ PIZZA SPEZIALITÄTEN ═══════
     { id: 'pizza', icon: '🍕', title: 'Pizza Spezialitäten', mainDish: true,
       note: 'Alle Pizzen werden mit Tomatensauce und Käse zubereitet. Wähle deine Größe nach Klick auf "+".',
@@ -781,7 +781,7 @@
         { name: '#269 Pizza Tofu (vegan)', price: 10.90, desc: 'Mit Tofu und frischem Gemüse.', sizes: pSizes(10.90, 12.90, 25.90) },
       ]
     },
- 
+
     // ═══════ PASTA SPEZIALITÄTEN ═══════
     { id: 'pasta', icon: '🍝', title: 'Pasta Spezialitäten', mainDish: true,
       items: [
@@ -806,7 +806,7 @@
         { name: '#221 Rigatoni Gorgonzola', price: 11.90, desc: 'Mit Gorgonzolasauce.', isNew: true },
       ]
     },
- 
+
     // ═══════ HÜHNERFLEISCH-SPEZIALITÄTEN ═══════
     { id: 'huehnerfleisch', icon: '🍗', title: 'Hühnerfleisch-Spezialitäten', mainDish: true,
       note: 'Alle Spezialitäten werden mit Basmatireis serviert.',
@@ -824,7 +824,7 @@
         { name: '#80 Chicken Palak', price: 14.90, desc: 'Zartes Hühnerfleisch in Spinatcreation.', isNew: true },
       ]
     },
- 
+
     // ═══════ LAMM-SPEZIALITÄTEN ═══════
     { id: 'lamm', icon: '🐑', title: 'Lamm-Spezialitäten', mainDish: true,
       note: 'Alle Spezialitäten werden mit Basmatireis serviert.',
@@ -840,7 +840,7 @@
         { name: '#89 Lamm Mango', price: 16.90, desc: 'Lammfleisch in Mango-Mandel-Cashew-Sauce.' },
       ]
     },
- 
+
     // ═══════ VEGETARISCHE SPEZIALITÄTEN ═══════
     { id: 'vegetarisch', icon: '🥦', title: 'Vegetarische Spezialitäten', mainDish: true,
       note: 'Alle Spezialitäten werden mit Basmatireis serviert.',
@@ -860,7 +860,7 @@
         { name: '#94 Alu Vindaloo (vegan, scharf)', price: 12.90, desc: 'Kartoffeln in Vindaloosauce, scharf.', isNew: true },
       ]
     },
- 
+
     // ═══════ BIRYANI ═══════
     { id: 'biryani', icon: '🍚', title: 'Biryani', mainDish: true,
       items: [
@@ -869,7 +869,7 @@
         { name: '#25 Vegetable Biryani', price: 13.90, desc: 'Vegetarisches Biryani.' },
       ]
     },
- 
+
     // ═══════ ASIATISCHE NUDELN & REIS (NEUE KATEGORIE) ═══════
     { id: 'asia', icon: '🍜', title: 'Asiatische Nudeln & Reisgerichte', mainDish: true, isNewCategory: true,
       items: [
@@ -880,7 +880,7 @@
         { name: '#61 Curryreis Spezial', price: 12.90, desc: 'Mit Hummerkrabben, Hühnerfleisch und Gemüse.' },
       ]
     },
- 
+
     // ═══════ FISCH-SPEZIALITÄTEN (NEUE KATEGORIE) ═══════
     { id: 'fisch', icon: '🐟', title: 'Fisch-Spezialitäten', mainDish: true, isNewCategory: true,
       note: 'Alle Spezialitäten werden mit Basmatireis serviert.',
@@ -895,7 +895,7 @@
         { name: '#90 Fisch Badam Pasanda', price: 15.90, desc: 'Fischfilet in Mandel-Cashewnuss-Sauce.' },
       ]
     },
- 
+
     // ═══════ ENTENFLEISCH-SPEZIALITÄTEN (NEUE KATEGORIE) ═══════
     { id: 'ente', icon: '🦆', title: 'Entenfleisch-Spezialitäten', mainDish: true, isNewCategory: true,
       note: 'Alle Spezialitäten werden mit Basmatireis serviert.',
@@ -907,7 +907,7 @@
         { name: '#87 Ente Masala', price: 17.90, desc: 'Gebratenes Entenfleisch in Masalasauce.' },
       ]
     },
- 
+
     // ═══════ TOFU- UND SOJASPEZIALITÄTEN (NEUE KATEGORIE) ═══════
     { id: 'tofusoja', icon: '🌱', title: 'Tofu- und Sojaspezialitäten', mainDish: true, isNewCategory: true,
       note: 'Alle Spezialitäten werden mit Basmatireis serviert.',
@@ -923,7 +923,7 @@
         { name: '#205 Makhani Soya Chaap (vegetarisch)', price: 13.90, desc: 'Soja-Chaap mit Cashewnüssen in Butter-Tomatensauce.' },
       ]
     },
- 
+
     // ═══════ SPEZIALITÄTEN DES HAUSES (NEUE KATEGORIE) ═══════
     { id: 'hausspez', icon: '⭐', title: 'Spezialitäten des Hauses', mainDish: true, isNewCategory: true,
       note: 'Alle Spezialitäten werden mit Basmatireis serviert.',
@@ -938,7 +938,7 @@
         { name: '#56 Knusprige Ente Erdnuss', price: 17.90, desc: 'Mit Erdnuss-Sauce, leicht scharf.' },
       ]
     },
- 
+
     // ═══════ UNSERE SPEZIALITÄTEN (NEUE KATEGORIE - TANDOORI) ═══════
     { id: 'unsspez', icon: '🔥', title: 'Unsere Spezialitäten (Tandoori)', mainDish: true, isNewCategory: true,
       note: 'Alle Spezialitäten werden mit Basmatireis serviert.',
@@ -949,7 +949,7 @@
         { name: '#22 Bombay Tandoori', price: 15.50, desc: 'Hühnerfleisch mariniert.' },
       ]
     },
- 
+
     // ═══════ TANDOORI BROT ═══════
     { id: 'brot', icon: '🫓', title: 'Tandoori-Brot', mainDish: false,
       items: [
@@ -960,7 +960,7 @@
         { name: '#30 Pappadam', price: 3.90, desc: 'Knusprige Linsen-Cracker.', isNew: true },
       ]
     },
- 
+
     // ═══════ JOGHURT-SPEISEN (NEUE KATEGORIE) ═══════
     { id: 'joghurt', icon: '🥛', title: 'Joghurtspeisen', mainDish: false, isNewCategory: true,
       items: [
@@ -969,7 +969,7 @@
         { name: '#202 Alu ka Raita', price: 4.50, desc: 'Joghurt mit Kartoffeln, fein gewürzt.' },
       ]
     },
- 
+
     // ═══════ DESSERTS ═══════
     { id: 'desserts', icon: '🍮', title: 'Hausgemachte Desserts', mainDish: false,
       items: [
@@ -977,7 +977,7 @@
         { name: '#33 Gulab Jamun', price: 4.50, desc: 'Bällchen aus Milch und Quark in Honig.' },
       ]
     },
- 
+
     // ═══════ ALKOHOLFREIE GETRÄNKE ═══════
     { id: 'getraenke', icon: '🥤', title: 'Alkoholfreie Getränke', mainDish: false,
       items: [
@@ -991,7 +991,7 @@
         { name: '#105 Mango Lassi 1,0l', price: 7.90, desc: 'Indisches Joghurtgetränk mit Mango (zzgl. Pfand 0,15 €).' },
       ]
     },
- 
+
     // ═══════ BIERE & WEIN (NEUE KATEGORIE) ═══════
     { id: 'alkoholisch', icon: '🍷', title: 'Biere & Wein', mainDish: false, isNewCategory: true, ageRestricted: true,
       items: [
@@ -1007,7 +1007,7 @@
       ]
     },
   ];
- 
+
   let MENU = DEFAULT_MENU;
   let HOURS = {
     mo: { closed: false, slots: [{ open: '11:00', close: '14:00' }, { open: '17:00', close: '21:50' }] },
@@ -1023,7 +1023,7 @@
   let knownOrderIds = new Set();
   let firstLoad = true;
   let audioContext = null;
- 
+
   function fmt(n) { return ((n || 0).toFixed(2)).replace('.', ',') + ' €'; }
   function fmtDate(d) {
     if (!d) return '–';
@@ -1033,7 +1033,7 @@
     if (!d) return '';
     return d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
   }
- 
+
   function migrateHours(h) {
     const result = {};
     Object.keys(h).forEach(k => {
@@ -1044,7 +1044,7 @@
     });
     return result;
   }
- 
+
   window.addEventListener('firebaseReady', () => {
     const { onAuthStateChanged } = window.firebaseHelpers;
     onAuthStateChanged(window.firebaseAuth, (user) => {
@@ -1062,7 +1062,7 @@
       }
     });
   });
- 
+
   async function doLogin() {
     const email = document.getElementById('loginEmail').value.trim();
     const pw = document.getElementById('loginPassword').value;
@@ -1084,17 +1084,17 @@
       btn.disabled = false; btn.textContent = '🔓 Anmelden';
     }
   }
- 
+
   async function doLogout() {
     const { signOut } = window.firebaseHelpers;
     await signOut(window.firebaseAuth);
     location.reload();
   }
- 
+
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' && document.getElementById('loginScreen').style.display !== 'none') doLogin();
   });
- 
+
   function startClock() {
     const el = document.getElementById('clock');
     function tick() {
@@ -1103,11 +1103,11 @@
     }
     tick(); setInterval(tick, 30000);
   }
- 
+
   function startLiveData() {
     const { collection, onSnapshot, query, orderBy, doc } = window.firebaseHelpers;
     const db = window.firebaseDB;
- 
+
     const q = query(collection(db, 'orders'), orderBy('createdAt', 'desc'));
     onSnapshot(q, (snap) => {
       allOrders = [];
@@ -1118,7 +1118,7 @@
           createdAtDate: data.createdAt?.toDate ? data.createdAt.toDate() : new Date()
         });
       });
- 
+
       if (!firstLoad) {
         const newIds = allOrders.filter(o => !knownOrderIds.has(o.id) && o.status === 'new');
         if (newIds.length > 0) {
@@ -1128,14 +1128,14 @@
       }
       knownOrderIds = new Set(allOrders.map(o => o.id));
       firstLoad = false;
- 
+
       renderOrders();
       renderStats();
       updateNewOrdersBadge();
       checkReminderLoop(); // Reminder-Loop bei Status-Änderungen prüfen
       if (selectedOrderId) renderOrderDetail();
     });
- 
+
     onSnapshot(doc(db, 'settings', 'main'), (snap) => {
       if (snap.exists()) {
         const d = snap.data();
@@ -1145,7 +1145,7 @@
       renderHours();
       renderShopStatus();
     });
- 
+
     onSnapshot(doc(db, 'menu', 'main'), (snap) => {
       if (snap.exists() && snap.data().categories) {
         MENU = snap.data().categories;
@@ -1153,7 +1153,7 @@
       renderPrices();
     });
   }
- 
+
   const STATUS_LABELS = {
     new: { label: 'Neu', icon: '🆕' },
     awaiting_payment: { label: 'Wartet auf Zahlung', icon: '💳' },
@@ -1164,14 +1164,14 @@
     completed: { label: 'Abgeschlossen', icon: '✔️' },
     cancelled: { label: 'Storniert', icon: '❌' },
   };
- 
+
   function setFilter(f, btn) {
     currentFilter = f;
     document.querySelectorAll('.filter-tabs button').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
     renderOrders();
   }
- 
+
   function updateNewOrdersBadge() {
     const newCount = allOrders.filter(o => o.status === 'new').length;
     const badge = document.getElementById('newOrdersBadge');
@@ -1185,12 +1185,12 @@
     const activeCount = allOrders.filter(o => !['completed', 'cancelled', 'awaiting_payment'].includes(o.status)).length;
     sub.textContent = `${activeCount} aktive Bestellung${activeCount === 1 ? '' : 'en'}${newCount > 0 ? ` · ${newCount} neu` : ''}`;
   }
- 
+
   function renderOrders() {
     const list = document.getElementById('ordersList');
     let orders = allOrders;
     const today = new Date(); today.setHours(0, 0, 0, 0);
- 
+
     if (currentFilter === 'active') {
       orders = orders.filter(o => !['completed', 'cancelled', 'awaiting_payment'].includes(o.status));
     } else if (currentFilter === 'pending_payment') {
@@ -1198,7 +1198,7 @@
     } else if (currentFilter === 'today') {
       orders = orders.filter(o => o.createdAtDate >= today);
     }
- 
+
     if (orders.length === 0) {
       list.innerHTML = `<div class="empty-state">
         <div class="emoji">${currentFilter === 'active' ? '😴' : '📭'}</div>
@@ -1206,7 +1206,7 @@
       </div>`;
       return;
     }
- 
+
     list.innerHTML = orders.map(o => {
       const status = STATUS_LABELS[o.status] || STATUS_LABELS.new;
       const isDelivery = o.type === 'lieferung';
@@ -1232,7 +1232,7 @@
       </div>`;
     }).join('');
   }
- 
+
   function selectOrder(orderId) {
     selectedOrderId = orderId;
     renderOrders();
@@ -1241,13 +1241,13 @@
       document.getElementById('orderDetailPanel').classList.add('mobile-active');
     }
   }
- 
+
   function closeOrderDetail() {
     document.getElementById('orderDetailPanel').classList.remove('mobile-active');
     selectedOrderId = null;
     renderOrders();
   }
- 
+
   function renderOrderDetail() {
     const o = allOrders.find(x => x.id === selectedOrderId);
     if (!o) {
@@ -1259,11 +1259,11 @@
     const detail = document.getElementById('orderDetail');
     detail.style.display = 'flex';
     detail.style.flexDirection = 'column';
- 
+
     const status = STATUS_LABELS[o.status] || STATUS_LABELS.new;
     const isDelivery = o.type === 'lieferung';
     const customer = o.customer || {};
- 
+
     let actions = '';
     if (o.status === 'awaiting_payment') {
       actions = `
@@ -1305,7 +1305,7 @@
     } else {
       actions = `<button class="action-btn btn-print" onclick="printOrder('${o.id}')">🖨️ Drucken</button>`;
     }
- 
+
     const items = (o.items || []).map(i =>
       `<div class="item">
         <span class="item-qty">${i.qty}×</span>
@@ -1313,7 +1313,7 @@
         <span class="item-price">${fmt(i.price * i.qty)}</span>
       </div>`
     ).join('');
- 
+
     let paymentInfo = '';
     if (o.paymentStatus === 'paid') {
       paymentInfo = `<div class="payment-info-box paid">✅ Bereits per EC-Karte bezahlt (Stripe)</div>`;
@@ -1324,7 +1324,7 @@
     } else if (o.paymentStatus === 'cancelled') {
       paymentInfo = `<div class="payment-info-box cancelled">❌ Zahlung wurde abgebrochen</div>`;
     }
- 
+
     detail.innerHTML = `
       <div class="detail-header">
         <div>
@@ -1333,7 +1333,7 @@
         </div>
         <span class="detail-status badge-${o.status}">${status.icon} ${status.label}</span>
       </div>
- 
+
       <div class="detail-section">
         <div class="detail-section-title">Kunde · ${isDelivery ? '🚴 Lieferung' : '🏃 Abholung'}</div>
         <div class="customer-card">
@@ -1346,17 +1346,17 @@
         </div>
         ${paymentInfo}
       </div>
- 
+
       ${o.note ? `<div class="detail-section">
         <div class="detail-section-title">📝 Anmerkung</div>
         <div style="background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.3);border-radius:12px;padding:12px;color:#fbbf24">${o.note}</div>
       </div>` : ''}
- 
+
       <div class="detail-section">
         <div class="detail-section-title">Artikel</div>
         <div class="items-list">${items}</div>
       </div>
- 
+
       <div class="detail-section">
         <div class="totals-section">
           ${o.discount > 0 ? `
@@ -1366,29 +1366,63 @@
           <div class="row total"><span>Gesamt</span><span class="price">${fmt(o.total)}</span></div>
         </div>
       </div>
- 
+
       ${o.cancelReason ? `<div class="detail-section">
         <div class="detail-section-title" style="color:#f87171">❌ Storniert</div>
         <div style="background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.3);border-radius:12px;padding:12px;color:#fca5a5">${o.cancelReason}</div>
       </div>` : ''}
- 
+
       ${o.stripeSessionId ? `<div class="detail-section">
         <div class="detail-section-title">Stripe</div>
         <div style="font-size:11px;color:var(--text-dim);font-family:monospace;word-break:break-all">${o.stripeSessionId}</div>
       </div>` : ''}
- 
+
       <div class="actions-section">${actions}</div>
     `;
   }
- 
+
+  // ════════════════════════════════════════════════════════════
+  // EMAIL-VERSAND bei Status-Änderungen
+  // ════════════════════════════════════════════════════════════
+  async function sendOrderEmail(to, type, data) {
+    if (!to || !to.includes('@')) return;
+    try {
+      const res = await fetch('/api/send-email', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ to, type, data }),
+      });
+      const result = await res.json();
+      if (result.success) console.log('[Email] Versendet:', result.id);
+      else if (result.skipped) console.log('[Email] Übersprungen (kein API-Key)');
+      else console.warn('[Email] Fehler:', result.error);
+    } catch (e) { console.error('[Email] Exception:', e); }
+  }
+
   async function updateOrderStatus(orderId, status) {
     try {
       const { doc, updateDoc } = window.firebaseHelpers;
       await updateDoc(doc(window.firebaseDB, 'orders', orderId), { status });
       showToast(`Status: ${STATUS_LABELS[status].label}`, 'success');
+      
+      // Email bei bestimmten Status-Änderungen senden
+      const order = allOrders.find(o => o.id === orderId);
+      if (order && order.customer && order.customer.email) {
+        if (status === 'ready') {
+          sendOrderEmail(order.customer.email, 'order_ready', {
+            orderNumber: order.orderNumber,
+            customer: order.customer,
+          });
+        } else if (status === 'delivering') {
+          sendOrderEmail(order.customer.email, 'order_delivering', {
+            orderNumber: order.orderNumber,
+            customer: order.customer,
+          });
+        }
+      }
     } catch (e) { showToast('Fehler beim Speichern', 'error'); }
   }
- 
+
   // ════════════════════════════════════════════════════════════
   // ZEIT-AUSWAHL für Bestellungen (20/40/60 Min oder eigene)
   // ════════════════════════════════════════════════════════════
@@ -1414,7 +1448,7 @@
         </div>
       </div>`;
   }
- 
+
   async function setEstimatedTime(orderId, minutes) {
     try {
       const { doc, updateDoc } = window.firebaseHelpers;
@@ -1430,7 +1464,7 @@
       showToast('Fehler beim Speichern', 'error');
     }
   }
- 
+
   function setCustomTime(orderId) {
     const input = prompt('Wie viele Minuten bis die Bestellung fertig ist?', '30');
     if (input === null) return;
@@ -1441,7 +1475,7 @@
     }
     setEstimatedTime(orderId, min);
   }
- 
+
   async function cancelOrder(orderId) {
     const reason = prompt('Storno-Grund (z.B. "Kein Kontakt zum Kunden"):');
     if (reason === null) return;
@@ -1452,9 +1486,19 @@
         cancelReason: reason || 'Kein Grund angegeben'
       });
       showToast('Bestellung storniert', 'success');
+      
+      // Email an Kunde senden
+      const order = allOrders.find(o => o.id === orderId);
+      if (order && order.customer && order.customer.email) {
+        sendOrderEmail(order.customer.email, 'order_cancelled', {
+          orderNumber: order.orderNumber,
+          customer: order.customer,
+          cancelReason: reason || 'Kein Grund angegeben'
+        });
+      }
     } catch (e) { showToast('Fehler', 'error'); }
   }
- 
+
   function printOrder(orderId) {
     const o = allOrders.find(x => x.id === orderId);
     if (!o) return;
@@ -1482,19 +1526,19 @@
     document.getElementById('printArea').innerHTML = html;
     window.print();
   }
- 
+
   function renderStats() {
     const today = new Date(); today.setHours(0,0,0,0);
     const weekAgo = new Date(); weekAgo.setDate(weekAgo.getDate() - 7);
- 
+
     const todayOrders = allOrders.filter(o => o.createdAtDate >= today && !['cancelled', 'awaiting_payment'].includes(o.status));
     const weekOrders = allOrders.filter(o => o.createdAtDate >= weekAgo && !['cancelled', 'awaiting_payment'].includes(o.status));
- 
+
     document.getElementById('statOrdersToday').textContent = todayOrders.length;
     document.getElementById('statRevenueToday').textContent = fmt(todayOrders.reduce((s,o) => s + (o.total || 0), 0));
     document.getElementById('statOrdersWeek').textContent = weekOrders.length;
     document.getElementById('statRevenueWeek').textContent = fmt(weekOrders.reduce((s,o) => s + (o.total || 0), 0));
- 
+
     const itemCount = {};
     weekOrders.forEach(o => (o.items || []).forEach(i => {
       const baseName = i.name.replace(/\s*\([^)]*\)\s*$/, '');
@@ -1508,7 +1552,7 @@
           return `<div class="row"><div class="rank ${rankClass}">${i+1}</div><div class="name">${n}</div><div class="count">${c}× verkauft</div></div>`;
         }).join('');
   }
- 
+
   function renderPrices() {
     const list = document.getElementById('pricesList');
     if (!MENU || MENU.length === 0) {
@@ -1536,7 +1580,7 @@
     list.innerHTML = html;
     updateChangeBar();
   }
- 
+
   function onPriceChange(ci, ii, val, inputEl) {
     const key = `${ci}-${ii}`;
     const newPrice = parseFloat(val);
@@ -1550,20 +1594,20 @@
     }
     updateChangeBar();
   }
- 
+
   function updateChangeBar() {
     const bar = document.getElementById('saveAllBar');
     const count = Object.keys(priceChanges).length;
     document.getElementById('changeCount').textContent = count;
     bar.classList.toggle('visible', count > 0);
   }
- 
+
   function discardChanges() {
     if (!confirm('Wirklich alle Änderungen verwerfen?')) return;
     priceChanges = {};
     renderPrices();
   }
- 
+
   async function saveAllPrices() {
     const newMenu = JSON.parse(JSON.stringify(MENU));
     Object.entries(priceChanges).forEach(([key, price]) => {
@@ -1577,7 +1621,7 @@
       showToast('✅ Preise gespeichert!', 'success');
     } catch (e) { showToast('Fehler beim Speichern', 'error'); }
   }
- 
+
   function renderHours() {
     const list = document.getElementById('hoursList');
     if (!list) return;
@@ -1609,7 +1653,7 @@
       </div>`;
     }).join('');
   }
- 
+
   function toggleDayClosed(dayKey, checkbox) {
     const isOpen = checkbox.checked;
     if (!HOURS[dayKey]) HOURS[dayKey] = { closed: false, slots: [] };
@@ -1619,18 +1663,18 @@
     }
     renderHours();
   }
- 
+
   function addSlot(dayKey) {
     if (!HOURS[dayKey].slots) HOURS[dayKey].slots = [];
     HOURS[dayKey].slots.push({ open: '17:00', close: '21:50' });
     renderHours();
   }
- 
+
   function removeSlot(dayKey, idx) {
     HOURS[dayKey].slots.splice(idx, 1);
     renderHours();
   }
- 
+
   async function saveHours() {
     const days = ['mo','di','mi','do','fr','sa','so'];
     const newHours = {};
@@ -1649,7 +1693,7 @@
       showToast('✅ Öffnungszeiten gespeichert', 'success');
     } catch (e) { showToast('Fehler', 'error'); }
   }
- 
+
   function renderShopStatus() {
     const sw = document.getElementById('shopClosedSwitch');
     const title = document.getElementById('closedTitle');
@@ -1674,7 +1718,7 @@
       pillText.textContent = 'Geöffnet';
     }
   }
- 
+
   async function toggleShopClosed() {
     const sw = document.getElementById('shopClosedSwitch');
     SHOP_STATUS.closed = !sw.checked;
@@ -1688,7 +1732,7 @@
       sw.checked = !sw.checked;
     }
   }
- 
+
   async function quickToggleShop() {
     if (!confirm(SHOP_STATUS.closed ? '🟢 Restaurant öffnen?' : '🔴 Restaurant schließen?')) return;
     SHOP_STATUS.closed = !SHOP_STATUS.closed;
@@ -1699,7 +1743,7 @@
       renderShopStatus();
     } catch (e) { showToast('Fehler', 'error'); }
   }
- 
+
   async function saveClosedMessage() {
     SHOP_STATUS.message = document.getElementById('closedMessage').value.trim();
     try {
@@ -1708,14 +1752,14 @@
       showToast('✅ Nachricht gespeichert', 'success');
     } catch (e) { showToast('Fehler', 'error'); }
   }
- 
+
   function showTab(tabId, btn) {
     document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
     document.getElementById('tab-' + tabId).classList.add('active');
     document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
   }
- 
+
   function showToast(msg, type = '') {
     const t = document.getElementById('toast');
     t.textContent = msg;
@@ -1723,7 +1767,7 @@
     clearTimeout(t._timer);
     t._timer = setTimeout(() => t.className = '', 3500);
   }
- 
+
   function playNewOrderSound() {
     try {
       // iPad/iPhone: AudioContext "wecken" falls suspendiert
@@ -1749,22 +1793,22 @@
       playTone(1318, 0.4);
       playTone(1567, 0.6, 0.7); // Lauter Endton
     } catch (e) { console.warn('[Sound] Fehler:', e); }
- 
+
     // Vibration (iPhone/iPad/Android)
     try {
       if (navigator.vibrate) navigator.vibrate([200, 100, 200, 100, 400]);
     } catch (e) {}
- 
+
     // Browser-Tab-Titel blinken lassen (funktioniert IMMER, auch wenn Tab im Hintergrund)
     startTitleBlink();
   }
- 
+
   // ════════════════════════════════════════════════════════════
   // TAB-TITEL BLINKEN (visueller Alarm wenn Sound nicht geht)
   // ════════════════════════════════════════════════════════════
   let titleBlinkInterval = null;
   let originalTitle = document.title;
- 
+
   function startTitleBlink() {
     if (titleBlinkInterval) return;
     let toggle = false;
@@ -1778,7 +1822,7 @@
       toggle = !toggle;
     }, 1000);
   }
- 
+
   function stopTitleBlink() {
     if (titleBlinkInterval) {
       clearInterval(titleBlinkInterval);
@@ -1786,19 +1830,19 @@
       document.title = originalTitle;
     }
   }
- 
+
   // Sound-Test-Funktion (Button im Dashboard)
   function testSound() {
     playNewOrderSound();
     showToast('🔊 Sound-Test abgespielt', 'success');
   }
- 
+
   // ════════════════════════════════════════════════════════════
   // WIEDERHOLUNGS-ALARM: Erinnert alle 30 Sek wenn neue Bestellungen warten
   // ════════════════════════════════════════════════════════════
   let reminderInterval = null;
   let reminderEnabled = true; // User kann ausschalten
- 
+
   function startReminderLoop() {
     if (reminderInterval) return; // Schon aktiv
     reminderInterval = setInterval(() => {
@@ -1821,7 +1865,7 @@
     }, 30000); // Alle 30 Sekunden
     console.log('[Reminder] Alarm-Loop gestartet (alle 30 Sek)');
   }
- 
+
   function stopReminderLoop() {
     if (reminderInterval) {
       clearInterval(reminderInterval);
@@ -1829,7 +1873,7 @@
       console.log('[Reminder] Alarm-Loop gestoppt');
     }
   }
- 
+
   function checkReminderLoop() {
     const hasNew = allOrders.some(o => o.status === 'new');
     if (hasNew) {
@@ -1839,7 +1883,36 @@
       stopTitleBlink(); // Tab-Titel zurücksetzen
     }
   }
- 
+
+  // ════════════════════════════════════════════════════════════
+  // AUTO-CLEANUP: Verlassene "awaiting_payment" Bestellungen stornieren
+  // ════════════════════════════════════════════════════════════
+  // Wenn ein Kunde bei Stripe abbricht ohne Cancel-Button, bleibt die Bestellung
+  // ewig auf "awaiting_payment". Nach 30 Minuten automatisch stornieren.
+  async function cleanupAbandonedOrders() {
+    const now = Date.now();
+    const THIRTY_MIN = 30 * 60 * 1000;
+    const abandoned = allOrders.filter(o => {
+      if (o.status !== 'awaiting_payment') return false;
+      if (!o.createdAtDate) return false;
+      return (now - o.createdAtDate.getTime()) > THIRTY_MIN;
+    });
+    if (abandoned.length === 0) return;
+    console.log('[Cleanup] Storniere', abandoned.length, 'verlassene Bestellungen');
+    try {
+      const { doc, updateDoc } = window.firebaseHelpers;
+      for (const o of abandoned) {
+        await updateDoc(doc(window.firebaseDB, 'orders', o.id), {
+          status: 'cancelled',
+          paymentStatus: 'abandoned',
+          cancelReason: 'Auto-Cleanup: Zahlung nicht abgeschlossen'
+        });
+      }
+    } catch (e) { console.error('[Cleanup] Fehler:', e); }
+  }
+  // Alle 5 Min prüfen
+  setInterval(cleanupAbandonedOrders, 5 * 60 * 1000);
+
   function toggleReminder() {
     reminderEnabled = !reminderEnabled;
     const btn = document.getElementById('reminderToggle');
@@ -1852,13 +1925,13 @@
     else stopReminderLoop();
     try { localStorage.setItem('reminderEnabled', reminderEnabled ? '1' : '0'); } catch(e) {}
   }
- 
+
   // Beim Laden: gespeicherten Status wiederherstellen
   try {
     const saved = localStorage.getItem('reminderEnabled');
     if (saved === '0') reminderEnabled = false;
   } catch(e) {}
- 
+
   // AudioContext bei JEDEM Klick wachhalten (iPad-Fix)
   // Apple suspendiert Audio nach Inaktivität - wir resume bei jedem Tap
   document.addEventListener('click', () => {
@@ -1871,7 +1944,7 @@
       }
     } catch (e) {}
   });
- 
+
   // Auch bei Touch (iPad spezifisch)
   document.addEventListener('touchstart', () => {
     try {
@@ -1883,14 +1956,14 @@
       }
     } catch (e) {}
   }, { passive: true });
- 
+
   // Wenn Tab wieder aktiv wird → AudioContext wecken
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden && audioContext && audioContext.state === 'suspended') {
       try { audioContext.resume(); } catch (e) {}
     }
   });
- 
+
   window.doLogin = doLogin;
   window.doLogout = doLogout;
   window.showTab = showTab;
@@ -1914,7 +1987,7 @@
   window.saveClosedMessage = saveClosedMessage;
   window.toggleReminder = toggleReminder;
   window.testSound = testSound;
- 
+
   // Initialer Button-State für Reminder (falls vorher ausgeschaltet)
   window.addEventListener('DOMContentLoaded', () => {
     const btn = document.getElementById('reminderToggle');
@@ -1925,7 +1998,6 @@
     }
   });
 </script>
- 
+
 </body>
 </html>
- 
