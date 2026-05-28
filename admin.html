@@ -1091,6 +1091,25 @@
     location.reload();
   }
 
+  // ════════════════════════════════════════════════════════════
+  // AUTO-LOGOUT nach 12 Stunden Inaktivität (Sicherheit für iPad in Restaurant)
+  // ════════════════════════════════════════════════════════════
+  let lastActivity = Date.now();
+  const INACTIVITY_TIMEOUT = 12 * 60 * 60 * 1000; // 12 Stunden
+  
+  // Bei jeder Aktivität timer zurücksetzen
+  ['click', 'touchstart', 'keypress', 'mousemove'].forEach(evt => {
+    document.addEventListener(evt, () => { lastActivity = Date.now(); }, { passive: true });
+  });
+  
+  // Alle 5 Min prüfen ob Auto-Logout fällig
+  setInterval(() => {
+    if (Date.now() - lastActivity > INACTIVITY_TIMEOUT) {
+      console.log('[Auto-Logout] Inaktivität erkannt - logge aus');
+      doLogout();
+    }
+  }, 5 * 60 * 1000);
+
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' && document.getElementById('loginScreen').style.display !== 'none') doLogin();
   });
@@ -1408,7 +1427,19 @@
       // Email bei bestimmten Status-Änderungen senden
       const order = allOrders.find(o => o.id === orderId);
       if (order && order.customer && order.customer.email) {
-        if (status === 'ready') {
+        if (status === 'confirmed') {
+          // WICHTIG: Bestätigungs-Email mit kompletten Bestelldaten
+          sendOrderEmail(order.customer.email, 'order_confirmed', {
+            orderNumber: order.orderNumber,
+            customer: order.customer,
+            items: order.items,
+            total: order.total,
+            discount: order.discount,
+            type: order.type,
+            payment: order.payment,
+            time: order.time,
+          });
+        } else if (status === 'ready') {
           sendOrderEmail(order.customer.email, 'order_ready', {
             orderNumber: order.orderNumber,
             customer: order.customer,
@@ -1420,7 +1451,10 @@
           });
         }
       }
-    } catch (e) { showToast('Fehler beim Speichern', 'error'); }
+    } catch (e) { 
+      console.error('[Status-Update] Fehler:', e);
+      showToast('Fehler beim Speichern', 'error'); 
+    }
   }
 
   // ════════════════════════════════════════════════════════════
@@ -1477,26 +1511,39 @@
   }
 
   async function cancelOrder(orderId) {
-    const reason = prompt('Storno-Grund (z.B. "Kein Kontakt zum Kunden"):');
+    const order = allOrders.find(o => o.id === orderId);
+    if (!order) { showToast('Bestellung nicht gefunden', 'error'); return; }
+    
+    // Bestätigung mit Bestellnummer + Name
+    const orderInfo = order.orderNumber + ' (' + (order.customer && order.customer.name || 'Kunde') + ')';
+    if (!confirm('Bestellung ' + orderInfo + ' wirklich stornieren?\n\nDer Kunde wird per E-Mail informiert (falls E-Mail vorhanden).')) {
+      return;
+    }
+    
+    const reason = prompt('Storno-Grund (für Statistik & Kunden-Email):\nz.B. "Kein Kontakt zum Kunden"', 'Kein Grund angegeben');
     if (reason === null) return;
+    
     try {
       const { doc, updateDoc } = window.firebaseHelpers;
       await updateDoc(doc(window.firebaseDB, 'orders', orderId), {
         status: 'cancelled',
-        cancelReason: reason || 'Kein Grund angegeben'
+        cancelReason: reason || 'Kein Grund angegeben',
+        cancelledAt: new Date()
       });
       showToast('Bestellung storniert', 'success');
       
       // Email an Kunde senden
-      const order = allOrders.find(o => o.id === orderId);
-      if (order && order.customer && order.customer.email) {
+      if (order.customer && order.customer.email) {
         sendOrderEmail(order.customer.email, 'order_cancelled', {
           orderNumber: order.orderNumber,
           customer: order.customer,
           cancelReason: reason || 'Kein Grund angegeben'
         });
       }
-    } catch (e) { showToast('Fehler', 'error'); }
+    } catch (e) { 
+      console.error('[Cancel] Fehler:', e);
+      showToast('Fehler beim Stornieren', 'error'); 
+    }
   }
 
   function printOrder(orderId) {
