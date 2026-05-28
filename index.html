@@ -1016,7 +1016,32 @@
   let MENU = DEFAULT_MENU;
   let HOURS = DEFAULT_HOURS;
   let SHOP_STATUS = { closed: false, message: '' };
+  // Warenkorb - aus localStorage wiederherstellen falls vorhanden
   let cart = [];
+  try {
+    const saved = localStorage.getItem('bp_cart');
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      // Nur wiederherstellen wenn weniger als 4 Stunden alt
+      if (parsed.timestamp && (Date.now() - parsed.timestamp) < 4 * 60 * 60 * 1000) {
+        cart = parsed.items || [];
+      }
+    }
+  } catch(e) { console.error('[Cart] Wiederherstellung fehlgeschlagen:', e); }
+
+  // Hilfsfunktion: Warenkorb sichern
+  function saveCartToStorage() {
+    try {
+      if (cart.length > 0) {
+        localStorage.setItem('bp_cart', JSON.stringify({ items: cart, timestamp: Date.now() }));
+      } else {
+        localStorage.removeItem('bp_cart');
+      }
+    } catch(e) {}
+  }
+
+  // Doppelklick-Schutz für Bestell-Button
+  let isSubmitting = false;
   let isDelivery = true;
   let plzValid = false;
   let currentMin = 19;
@@ -1110,9 +1135,10 @@
             } catch(e) { console.error('[Stripe] Konnte Bestelldaten nicht holen:', e); }
           }
           
-          // Email-Bestätigung senden (Stripe-Zahlung erfolgreich)
+          // Eingangsbestätigung senden (Stripe-Zahlung erhalten)
+          // Die finale Bestätigung kommt wenn Admin die Bestellung bestätigt
           if (orderData && orderData.customer && orderData.customer.email) {
-            sendOrderEmail(orderData.customer.email, 'order_confirmed', {
+            sendOrderEmail(orderData.customer.email, 'order_received', {
               orderNumber: orderNumber,
               customer: orderData.customer,
               items: orderData.items,
@@ -1341,16 +1367,25 @@
 
   function addToCart(name, price, mainDish = false) {
     if (SHOP_STATUS.closed) return;
+    if (typeof price !== 'number' || price < 0) return; // Sicherheits-Check
     const existing = cart.find(i => i.name === name);
-    if (existing) existing.qty++;
-    else cart.push({ name, price, qty: 1, mainDish });
+    if (existing) {
+      if (existing.qty < 99) existing.qty++; // Max 99 pro Item
+    } else {
+      cart.push({ name, price, qty: 1, mainDish });
+    }
+    saveCartToStorage();
     renderCart();
     if (isMobile() && navigator.vibrate) navigator.vibrate(20);
   }
 
   function removeFromCart(name) {
     const idx = cart.findIndex(i => i.name === name);
-    if (idx > -1) { cart[idx].qty--; if (cart[idx].qty === 0) cart.splice(idx, 1); }
+    if (idx > -1) { 
+      cart[idx].qty--; 
+      if (cart[idx].qty <= 0) cart.splice(idx, 1); 
+    }
+    saveCartToStorage();
     renderCart();
   }
 
@@ -1495,21 +1530,52 @@
   }
 
   async function checkout() {
+    // Doppelklick-Schutz
+    if (isSubmitting) {
+      console.log('[Bestellung] Schon am Bearbeiten - ignoriere Doppelklick');
+      return;
+    }
+    
     if (cart.length === 0) return;
     if (SHOP_STATUS.closed) { alert('Wir haben aktuell geschlossen.'); return; }
     const totals = calcTotals();
     if (isDelivery && !plzValid) { alert('Bitte PLZ eingeben.'); return; }
     if (isDelivery && totals.total < currentMin) { alert(`Mindestbestellwert: ${currentMin},00 €`); return; }
+    
+    // Maximum-Check (Sicherheit)
+    if (totals.total > 1000) {
+      alert('Bestellsumme zu hoch (max. 1.000 €). Bitte ruf uns an: 08106 9956022');
+      return;
+    }
 
     const name = document.getElementById('custName').value.trim();
     const phone = document.getElementById('custPhone').value.trim();
     const email = document.getElementById('custEmail').value.trim();
     const street = isDelivery ? document.getElementById('custStreet').value.trim() : '';
 
-    if (!name) { alert('Bitte Namen eingeben.'); return; }
+    // VERBESSERTE VALIDIERUNG
+    if (!name || name.length < 2) { alert('Bitte einen gültigen Namen eingeben (min. 2 Zeichen).'); return; }
+    if (name.length > 100) { alert('Name zu lang (max. 100 Zeichen).'); return; }
     if (!phone) { alert('Bitte Telefonnummer eingeben.'); return; }
+    
+    // Telefon-Format prüfen (mindestens 6 Ziffern)
+    const phoneDigits = phone.replace(/\D/g, '');
+    if (phoneDigits.length < 6 || phoneDigits.length > 20) { 
+      alert('Bitte eine gültige Telefonnummer eingeben.'); 
+      return; 
+    }
+    
     if (paymentMethod === 'card' && !email) { alert('Bei EC-Karten-Zahlung bitte E-Mail eingeben (für Quittung).'); return; }
-    if (paymentMethod === 'card' && !email.includes('@')) { alert('Bitte gültige E-Mail-Adresse eingeben.'); return; }
+    
+    // Email-Regex (richtige Validierung)
+    if (email) {
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(email)) {
+        alert('Bitte eine gültige E-Mail-Adresse eingeben.');
+        return;
+      }
+    }
+    
     if (isDelivery && !street) { alert('Bitte Straße und Nr. eingeben.'); return; }
 
     // DSGVO-Einwilligung prüfen
@@ -1655,6 +1721,9 @@
   // BESTELLUNG ABSENDEN (war früher Teil von checkout)
   // ════════════════════════════════════════════════════════════
   async function submitOrder() {
+    // Doppelklick-Schutz aktivieren
+    isSubmitting = true;
+    
     const totals = calcTotals();
     const name = document.getElementById('custName').value.trim();
     const phone = document.getElementById('custPhone').value.trim();
@@ -1754,9 +1823,9 @@
       } else {
         showSuccess(orderNr);
         window.extrasAlreadyAsked = false; // Reset für nächste Bestellung
-        // Email-Bestätigung senden (falls Email vorhanden)
+        // Eingangsbestätigung senden (NICHT die finale Bestätigung - die kommt vom Admin)
         if (email) {
-          sendOrderEmail(email, 'order_confirmed', {
+          sendOrderEmail(email, 'order_received', {
             orderNumber: orderNr,
             customer: orderData.customer,
             items: orderData.items,
@@ -1773,6 +1842,7 @@
       alert('Fehler beim Senden: ' + (e.message || 'Unbekannter Fehler') + '\n\nBitte ruf uns an: 08106 9956022');
       btn.disabled = false;
       window.extrasAlreadyAsked = false;
+      isSubmitting = false; // Reset für nächsten Versuch
       updateBtn();
     }
   }
@@ -1780,6 +1850,8 @@
   function showSuccess(orderNr) {
     cart = []; plzValid = false;
     window.extrasAlreadyAsked = false; // Reset für nächste Bestellung
+    isSubmitting = false; // Doppelklick-Schutz aufheben
+    try { localStorage.removeItem('bp_cart'); } catch(e) {} // Warenkorb-Backup löschen
     renderCart();
     document.getElementById('customerForm').style.display = 'none';
     if (document.getElementById('plzInput')) document.getElementById('plzInput').value = '';
