@@ -58,7 +58,7 @@ export default async function handler(req, res) {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        from: 'Bella Pizza <bestellung@bellapizza-baldham.com>',
+        from: 'Bella Pizza <onboarding@resend.dev>',
         to: [to],
         reply_to: '1974jassi@gmail.com',
         subject: subject,
