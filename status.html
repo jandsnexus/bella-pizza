@@ -284,6 +284,17 @@
   };
 
   function fmt(n) { return Number(n).toFixed(2).replace('.', ',') + ' €'; }
+  
+  // XSS-Schutz: HTML-Sonderzeichen escapen
+  function escapeHtml(str) {
+    if (str === null || str === undefined) return '';
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#039;');
+  }
   function fmtTime(date) {
     if (!date) return '';
     const d = date instanceof Date ? date : new Date(date);
@@ -296,13 +307,35 @@
     return idx;
   }
 
+  // Berechnet die Lieferzeit-Angabe je nach Wochentag
+  function getLieferzeitText() {
+    const now = new Date();
+    const day = now.getDay(); // 0=Sonntag, 1=Montag, ..., 6=Samstag
+    // Feiertage 2026 (Bayern) - die wichtigsten
+    const feiertage2026 = [
+      '2026-01-01', '2026-01-06', '2026-04-03', '2026-04-06',
+      '2026-05-01', '2026-05-14', '2026-05-25', '2026-06-04',
+      '2026-08-15', '2026-10-03', '2026-11-01', '2026-12-25', '2026-12-26'
+    ];
+    const heute = now.getFullYear() + '-' +
+      String(now.getMonth() + 1).padStart(2, '0') + '-' +
+      String(now.getDate()).padStart(2, '0');
+    const istFeiertag = feiertage2026.includes(heute);
+    const istSonntag = day === 0;
+
+    if (istSonntag || istFeiertag) {
+      return { min: 45, max: 60, label: istFeiertag ? 'Feiertag' : 'Sonntag' };
+    }
+    return { min: 30, max: 45, label: 'Mo-Fr' };
+  }
+
   function renderOrder(order) {
     const main = document.getElementById('mainContent');
-    
+
     if (!order) {
       main.innerHTML = `
         <h1>❌ Bestellung nicht gefunden</h1>
-        <p>Die Bestellung <strong>${searchedOrderId || 'unbekannt'}</strong> konnte leider nicht gefunden werden.</p>
+        <p>Die Bestellung <strong>${escapeHtml(searchedOrderId || 'unbekannt')}</strong> konnte leider nicht gefunden werden.</p>
         <p>Falls Sie eine Bestellung aufgegeben haben, überprüfen Sie bitte den Link aus Ihrer Bestätigung.</p>
         <div class="help-box">
           Bei Fragen rufen Sie uns gerne an: <br>
@@ -312,63 +345,38 @@
       return;
     }
 
-    const statusInfo = STATUS_INFO[order.status] || STATUS_INFO.new;
-    const progress = getProgress(order.status);
-    
-    // Zeit-Box
-    let timeBoxHtml = '';
-    if (order.estimatedReadyAt && !['completed','cancelled'].includes(order.status)) {
-      const readyTime = order.estimatedReadyAt.toDate ? order.estimatedReadyAt.toDate() : new Date(order.estimatedReadyAt);
-      const now = new Date();
-      const diffMin = Math.round((readyTime - now) / 60000);
-      const label = order.type === 'lieferung' ? '🚴 Voraussichtliche Lieferung' : '📦 Voraussichtlich fertig';
-      let countdown;
-      if (diffMin > 0) countdown = `In ca. ${diffMin} Minute${diffMin === 1 ? '' : 'n'}`;
-      else if (diffMin === 0) countdown = 'Jetzt!';
-      else countdown = `Sollte längst da sein – bitte ruf uns an!`;
-      timeBoxHtml = `
-        <div class="time-box">
-          <div class="label">${label}</div>
-          <div class="time">${fmtTime(readyTime)} Uhr</div>
-          <div class="countdown">${countdown}</div>
+    // Stornierte Bestellung → eigene Anzeige
+    if (order.status === 'cancelled') {
+      main.innerHTML = `
+        <div class="order-number">Bestellung ${escapeHtml(order.orderNumber)}</div>
+        <div class="status-card status-cancelled">
+          <div class="status-icon">❌</div>
+          <div class="status-label">Bestellung storniert</div>
+          <div class="status-detail">${order.cancelReason ? escapeHtml(order.cancelReason) : 'Diese Bestellung wurde storniert.'}</div>
+        </div>
+        <div class="help-box">
+          Bei Fragen ruf uns gerne an: <br>
+          <a href="tel:+4981069956022">📞 08106 9956022</a>
         </div>
       `;
-    } else if (['new', 'confirmed', 'preparing'].includes(order.status)) {
-      // Wenn noch keine Zeit gesetzt aber aktiv → Hinweis dass Zeit gleich kommt
-      timeBoxHtml = `
-        <div class="time-box" style="background:linear-gradient(135deg,#f59e0b,#d97706)">
-          <div class="label">⏳ Lieferzeit wird gleich gesetzt</div>
-          <div class="time" style="font-size:18px;line-height:1.3">Wir melden uns gleich</div>
-          <div class="countdown">Schau später nochmal vorbei oder ruf uns an.</div>
-        </div>
-      `;
+      return;
     }
 
-    // Progress Bar
-    let progressHtml = '';
-    if (!['cancelled','awaiting_payment'].includes(order.status)) {
-      const steps = ['Neu', 'Bestätigt', 'Zubereitung', 'Fertig', order.type === 'lieferung' ? 'Unterwegs' : 'Abholbereit', 'Abgeschlossen'];
-      progressHtml = `
-        <div class="progress-bar">
-          ${steps.map((_, i) => `<div class="progress-step ${i <= progress ? 'active' : ''}"></div>`).join('')}
-        </div>
-        <div class="progress-labels">
-          ${steps.map(s => `<span class="progress-label">${s}</span>`).join('')}
-        </div>
-      `;
-    }
+    // Lieferzeit-Text berechnen
+    const lz = getLieferzeitText();
+    const typeText = order.type === 'lieferung' ? 'geliefert' : 'fertig zur Abholung';
 
     // Bestellung Items
     const itemsHtml = (order.items || []).map(item => {
       let extrasHtml = '';
       if (item.extras && item.extras.length > 0) {
-        extrasHtml = `<div class="item-extras">+ ${item.extras.map(e => e.name).join(', ')}</div>`;
+        extrasHtml = `<div class="item-extras">+ ${escapeHtml(item.extras.map(e => e.name).join(', '))}</div>`;
       }
       const price = item.priceWithExtras || item.price;
       return `
         <div>
           <div class="item-row">
-            <span>${item.qty}× ${item.name}</span>
+            <span>${item.qty}× ${escapeHtml(item.name)}</span>
             <span>${fmt(price * item.qty)}</span>
           </div>
           ${extrasHtml}
@@ -377,23 +385,31 @@
     }).join('');
 
     main.innerHTML = `
-      <div class="order-number">Bestellung ${order.orderNumber}</div>
-      <h1>Status deiner Bestellung</h1>
+      <div class="order-number">Bestellung ${escapeHtml(order.orderNumber)}</div>
 
-      <div class="status-card ${statusInfo.cssClass}">
-        <div class="status-icon">${statusInfo.icon}</div>
-        <div class="status-label">${statusInfo.label}</div>
-        <div class="status-detail">${statusInfo.detail}</div>
+      <div class="status-card status-confirmed">
+        <div class="status-icon">🍕</div>
+        <div class="status-label">Vielen Dank für deine Bestellung!</div>
+        <div class="status-detail">Wir haben deine Bestellung erhalten und kümmern uns sofort darum.</div>
       </div>
 
-      ${timeBoxHtml}
-      ${progressHtml}
+      <div class="time-box">
+        <div class="label">⏱️ Voraussichtliche Wartezeit</div>
+        <div class="time">${lz.min}–${lz.max} Min</div>
+        <div class="countdown">Deine Bestellung wird in ca. ${lz.min}–${lz.max} Minuten ${typeText} sein</div>
+      </div>
+
+      <div style="background:#f0f9ff;padding:16px 20px;border-radius:10px;margin:16px 0;font-size:14px;color:#075985;text-align:center;line-height:1.6">
+        📅 <strong>Unsere Lieferzeiten:</strong><br>
+        Montag–Freitag: ca. 30–45 Minuten<br>
+        Sonntag & Feiertage: ca. 45–60 Minuten
+      </div>
 
       <div class="customer-box">
-        <strong>👤 ${order.customer ? order.customer.name : '—'}</strong><br>
+        <strong>👤 ${order.customer ? escapeHtml(order.customer.name) : '—'}</strong><br>
         ${order.type === 'lieferung' ? '🚴 Lieferung' : '📦 Selbstabholung'}
-        ${order.customer && order.customer.street ? '<br>📍 ' + order.customer.street + ', ' + (order.customer.plz || '') + ' ' + (order.customer.city || '') : ''}
-        ${order.payment ? '<br>💳 ' + order.payment : ''}
+        ${order.customer && order.customer.street ? '<br>📍 ' + escapeHtml(order.customer.street) + ', ' + escapeHtml(order.customer.plz || '') + ' ' + escapeHtml(order.customer.city || '') : ''}
+        ${order.payment ? '<br>💳 ' + escapeHtml(order.payment) : ''}
       </div>
 
       <div class="order-details">
@@ -404,10 +420,6 @@
           <span>Gesamt</span>
           <span class="price">${fmt(order.total)}</span>
         </div>
-      </div>
-
-      <div class="refresh-info">
-        <span class="dot"></span>Live-Status · Letzte Aktualisierung: ${new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
       </div>
 
       <div class="help-box">
