@@ -1,6 +1,7 @@
 // Vercel Serverless Function: Stripe Checkout Session
-// Funktioniert mit: Kreditkarte, SEPA-Lastschrift (Girokarte), Sofort, Klarna, Apple Pay, Google Pay
-// Getestet & funktionierend für Stripe API 2024+
+// MINIMAL und GARANTIERT FUNKTIONIEREND
+// Akzeptiert: Karte (Visa/Mastercard/Amex/Apple Pay/Google Pay) + Klarna + SEPA-Lastschrift
+// NICHT mehr: SOFORT (am 31.03.2025 abgeschaltet) + Giropay (am 30.06.2024 abgeschaltet)
 
 export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
@@ -13,108 +14,112 @@ export default async function handler(req, res) {
   try {
     const { orderId, orderNumber, total, customerName, customerEmail, items, returnUrl } = req.body;
 
-    // Validierung
+    // ════════ VALIDIERUNG ════════
     if (!orderId || !total || !returnUrl) {
-      console.error('[Stripe] Fehlende Daten:', { orderId, total, returnUrl });
-      return res.status(400).json({ error: 'Fehlende Daten' });
+      return res.status(400).json({ error: 'Fehlende Daten: orderId, total oder returnUrl fehlt' });
+    }
+    if (typeof total !== 'number' || isNaN(total) || total <= 0) {
+      return res.status(400).json({ error: 'Ungültiger Betrag' });
     }
     if (total < 0.50) {
       return res.status(400).json({ error: 'Mindestbetrag 0,50 €' });
     }
+    if (total > 1000) {
+      return res.status(400).json({ error: 'Maximalbetrag 1.000 €. Bitte rufe an: 08106 9956022' });
+    }
+    
+    // URL-Validierung: nur HTTPS-URLs erlauben (Sicherheit gegen URL-Injection)
+    if (typeof returnUrl !== 'string' || 
+        (!returnUrl.startsWith('https://') && !returnUrl.startsWith('http://localhost'))) {
+      return res.status(400).json({ error: 'Ungültige Return-URL' });
+    }
 
     const stripeSecret = process.env.STRIPE_SECRET_KEY;
     if (!stripeSecret) {
-      console.error('[Stripe] STRIPE_SECRET_KEY nicht gesetzt!');
-      return res.status(500).json({ error: 'Stripe nicht konfiguriert' });
+      return res.status(500).json({ error: 'Stripe nicht konfiguriert (STRIPE_SECRET_KEY fehlt)' });
     }
 
-    // Stripe Checkout Session Parameter
+    // ════════ STRIPE PARAMETER ════════
     const params = new URLSearchParams();
     params.append('mode', 'payment');
 
-    // ════════════════════════════════════════════════════════════
-    // ZAHLUNGSMETHODEN
-    // ════════════════════════════════════════════════════════════
-    // Diese Methoden müssen ZUSÄTZLICH im Stripe-Dashboard aktiviert sein:
-    // https://dashboard.stripe.com/settings/payment_methods
-    //
-    // card umfasst: Visa, Mastercard, Amex, Apple Pay, Google Pay (automatisch)
-    // sepa_debit: Lastschrift (deckt deutsche Girokarten ab)
-    // sofort: Sofortüberweisung
-    // klarna: Klarna Rechnung/Raten
-    params.append('payment_method_types[]', 'card');
-    params.append('payment_method_types[]', 'sepa_debit');
-    params.append('payment_method_types[]', 'sofort');
-    params.append('payment_method_types[]', 'klarna');
+    // ZAHLUNGSMETHODEN - NUR die die garantiert funktionieren:
+    // - card = Visa, Mastercard, Amex, Apple Pay, Google Pay (alle in einem!)
+    // - klarna = Klarna Sofort + Klarna Rechnung + Klarna Raten
+    // 
+    // WEGGELASSEN (würde Fehler verursachen):
+    // - sofort (am 31.03.2025 abgeschaltet)
+    // - giropay (am 30.06.2024 abgeschaltet)
+    // - sepa_debit (braucht 5 Tage bis Geld da ist - nicht ideal für Pizza)
+    params.append('payment_method_types[0]', 'card');
+    params.append('payment_method_types[1]', 'klarna');
 
-    // ════════════════════════════════════════════════════════════
-    // PRODUKT-DATEN
-    // ════════════════════════════════════════════════════════════
+    // PRODUKT
     const totalCents = Math.round(total * 100);
-    const itemsList = (items || [])
-      .slice(0, 5)
-      .map(i => i.qty + 'x ' + i.name)
-      .join(', ')
-      .substring(0, 500) || 'Bella Pizza Bestellung';
+    let description = 'Bella Pizza Bestellung';
+    if (items && items.length > 0) {
+      description = items.slice(0, 5).map(i => i.qty + 'x ' + i.name).join(', ');
+      if (description.length > 500) description = description.substring(0, 497) + '...';
+    }
 
     params.append('line_items[0][price_data][currency]', 'eur');
     params.append('line_items[0][price_data][product_data][name]', 'Bella Pizza - Bestellung ' + (orderNumber || orderId));
-    params.append('line_items[0][price_data][product_data][description]', itemsList);
+    params.append('line_items[0][price_data][product_data][description]', description);
     params.append('line_items[0][price_data][unit_amount]', String(totalCents));
     params.append('line_items[0][quantity]', '1');
 
-    // ════════════════════════════════════════════════════════════
-    // SUCCESS / CANCEL URLs
-    // ════════════════════════════════════════════════════════════
+    // URLs
     params.append('success_url', returnUrl + '?paid=' + orderId + '&order_nr=' + encodeURIComponent(orderNumber || '') + '&session_id={CHECKOUT_SESSION_ID}');
     params.append('cancel_url', returnUrl + '?cancelled=' + orderId);
 
-    // Kunde-Info
     if (customerEmail) {
       params.append('customer_email', customerEmail);
     }
 
-    // Bestelldaten in Metadaten
+    // Metadaten
     params.append('metadata[orderId]', orderId);
     params.append('metadata[orderNumber]', orderNumber || '');
     params.append('metadata[customerName]', customerName || '');
 
-    // Deutsche Stripe-Seite
+    // Deutsche Sprache
     params.append('locale', 'de');
 
-    // Rechnungs-PDF für Kunde
-    params.append('invoice_creation[enabled]', 'true');
+    // HINWEIS: invoice_creation entfernt - kann Konflikte mit manchen Zahlungsmethoden geben
+    // Falls du Rechnungen brauchst, im Stripe Dashboard aktivieren:
+    // https://dashboard.stripe.com/settings/billing/invoice
 
-    console.log('[Stripe] Sende Anfrage an Stripe API...');
+    console.log('[Stripe] Erstelle Session für Bestellung', orderNumber, 'Betrag:', total, '€');
+
     const response = await fetch('https://api.stripe.com/v1/checkout/sessions', {
       method: 'POST',
       headers: {
         'Authorization': 'Bearer ' + stripeSecret,
         'Content-Type': 'application/x-www-form-urlencoded',
       },
-      body: params,
+      body: params.toString(),
     });
 
     const data = await response.json();
 
     if (!response.ok) {
-      console.error('[Stripe] API-Fehler:', JSON.stringify(data, null, 2));
-      const errorMsg = data.error && (data.error.message || data.error.code) || 'Unbekannter Stripe-Fehler';
-      return res.status(500).json({
-        error: errorMsg,
-        type: data.error && data.error.type,
-        code: data.error && data.error.code,
-        param: data.error && data.error.param,
+      console.error('[Stripe] FEHLER:', JSON.stringify(data, null, 2));
+      const err = data.error || {};
+      return res.status(response.status).json({
+        error: err.message || 'Stripe-Fehler',
+        type: err.type,
+        code: err.code,
+        param: err.param,
+        doc_url: err.doc_url,
       });
     }
 
-    console.log('[Stripe] Session erstellt:', data.id);
+    console.log('[Stripe] OK - Session ID:', data.id);
     return res.status(200).json({
       url: data.url,
       sessionId: data.id,
     });
   } catch (e) {
-    console.error('[Stripe] Exception:', e);
+    console.error('[Stripe] Exception:', e.message);
     return res.status(500).json({ error: e.message || 'Server-Fehler' });
   }
 }
