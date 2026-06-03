@@ -58,7 +58,7 @@ export default async function handler(req, res) {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        from: 'Bella Pizza <onboarding@resend.dev>',
+        from: 'Bella Pizza <bestellung@bellapizza-baldham.com>',
         to: [to],
         reply_to: '1974jassi@gmail.com',
         subject: subject,
@@ -129,9 +129,15 @@ function renderItems(items) {
 function getLieferzeit() {
   const now = new Date();
   const day = now.getDay(); // 0=So
-  const feiertage2026 = ['2026-01-01','2026-01-06','2026-04-03','2026-04-06','2026-05-01','2026-05-14','2026-05-25','2026-06-04','2026-08-15','2026-10-03','2026-11-01','2026-12-25','2026-12-26'];
+  // Feiertage Bayern - 2026 und 2027 (vor Jahreswechsel ergänzen!)
+  const feiertage = [
+    // 2026
+    '2026-01-01','2026-01-06','2026-04-03','2026-04-06','2026-05-01','2026-05-14','2026-05-25','2026-06-04','2026-08-15','2026-10-03','2026-11-01','2026-12-25','2026-12-26',
+    // 2027
+    '2027-01-01','2027-01-06','2027-03-26','2027-03-29','2027-05-01','2027-05-06','2027-05-17','2027-05-27','2027-08-15','2027-10-03','2027-11-01','2027-12-25','2027-12-26'
+  ];
   const heute = now.getFullYear() + '-' + String(now.getMonth()+1).padStart(2,'0') + '-' + String(now.getDate()).padStart(2,'0');
-  if (day === 0 || feiertage2026.includes(heute)) {
+  if (day === 0 || feiertage.includes(heute)) {
     return { min: 45, max: 60 };
   }
   return { min: 30, max: 45 };
