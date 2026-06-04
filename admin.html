@@ -499,6 +499,11 @@
         title="Sound-Test - so klingt der Alarm bei neuer Bestellung">
         🔊 Sound-Test
       </button>
+      <button onclick="testEmail()" 
+        style="background:rgba(234,179,8,0.15);color:#fde047;border:1px solid rgba(234,179,8,0.3);border-radius:10px;padding:8px 14px;font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap"
+        title="Test-Email senden um zu prüfen ob Email-System funktioniert">
+        📧 Email-Test
+      </button>
       <button id="reminderToggle" onclick="toggleReminder()" 
         style="background:rgba(34,197,94,0.15);color:#86efac;border:1px solid rgba(34,197,94,0.3);border-radius:10px;padding:8px 14px;font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap"
         title="Bei neuen Bestellungen alle 30 Sek erinnern">
@@ -1404,18 +1409,34 @@
   // EMAIL-VERSAND bei Status-Änderungen
   // ════════════════════════════════════════════════════════════
   async function sendOrderEmail(to, type, data) {
-    if (!to || !to.includes('@')) return;
+    if (!to || !to.includes('@')) {
+      console.warn('[Email] Keine gültige Email-Adresse:', to);
+      showToast('⚠️ Kunde hat keine Email angegeben', 'error');
+      return;
+    }
     try {
+      console.log('[Email] Sende', type, 'an', to);
       const res = await fetch('/api/send-email', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ to, type, data }),
       });
       const result = await res.json();
-      if (result.success) console.log('[Email] Versendet:', result.id);
-      else if (result.skipped) console.log('[Email] Übersprungen (kein API-Key)');
-      else console.warn('[Email] Fehler:', result.error);
-    } catch (e) { console.error('[Email] Exception:', e); }
+      console.log('[Email] Antwort:', result);
+      if (result.success) {
+        console.log('[Email] Versendet:', result.id);
+        showToast('📧 Email an Kunde gesendet', 'success');
+      } else if (result.skipped) {
+        console.warn('[Email] Übersprungen - kein API-Key bei Vercel!');
+        showToast('⚠️ Email-System nicht konfiguriert (RESEND_API_KEY fehlt)', 'error');
+      } else {
+        console.error('[Email] Fehler:', result.error);
+        showToast('❌ Email-Fehler: ' + (result.error || 'unbekannt'), 'error');
+      }
+    } catch (e) {
+      console.error('[Email] Exception:', e);
+      showToast('❌ Email konnte nicht gesendet werden (Netzwerk?)', 'error');
+    }
   }
 
   async function updateOrderStatus(orderId, status) {
@@ -1426,30 +1447,36 @@
       
       // Email bei bestimmten Status-Änderungen senden
       const order = allOrders.find(o => o.id === orderId);
-      if (order && order.customer && order.customer.email) {
-        if (status === 'confirmed') {
-          // WICHTIG: Bestätigungs-Email mit kompletten Bestelldaten
-          sendOrderEmail(order.customer.email, 'order_confirmed', {
-            orderNumber: order.orderNumber,
-            customer: order.customer,
-            items: order.items,
-            total: order.total,
-            discount: order.discount,
-            type: order.type,
-            payment: order.payment,
-            time: order.time,
-          });
-        } else if (status === 'ready') {
-          sendOrderEmail(order.customer.email, 'order_ready', {
-            orderNumber: order.orderNumber,
-            customer: order.customer,
-          });
-        } else if (status === 'delivering') {
-          sendOrderEmail(order.customer.email, 'order_delivering', {
-            orderNumber: order.orderNumber,
-            customer: order.customer,
-          });
+      if (!order) {
+        console.warn('[Status] Bestellung nicht gefunden:', orderId);
+        return;
+      }
+      
+      const hasEmail = order.customer && order.customer.email && order.customer.email.includes('@');
+      // Status die eine Email auslösen
+      const emailStatuses = {
+        'confirmed': 'order_confirmed',
+        'ready': 'order_ready',
+        'delivering': 'order_delivering',
+      };
+      
+      if (emailStatuses[status]) {
+        if (!hasEmail) {
+          console.warn('[Email] Kunde hat keine Email - keine Benachrichtigung möglich');
+          showToast('ℹ️ Kunde hat keine Email angegeben', 'error');
+          return;
         }
+        // Email mit allen Daten senden
+        sendOrderEmail(order.customer.email, emailStatuses[status], {
+          orderNumber: order.orderNumber,
+          customer: order.customer,
+          items: order.items,
+          total: order.total,
+          discount: order.discount,
+          type: order.type,
+          payment: order.payment,
+          time: order.time,
+        });
       }
     } catch (e) { 
       console.error('[Status-Update] Fehler:', e);
@@ -1884,6 +1911,26 @@
     showToast('🔊 Sound-Test abgespielt', 'success');
   }
 
+  // Email-Test-Funktion (Button im Dashboard)
+  // Sendet eine Test-Email an die Restaurant-Email um zu prüfen ob alles funktioniert
+  async function testEmail() {
+    const testTo = prompt('Test-Email senden an:\n(z.B. deine eigene Email zum Prüfen)', '1974jassi@gmail.com');
+    if (!testTo) return;
+    if (!testTo.includes('@')) { showToast('Ungültige Email', 'error'); return; }
+    
+    showToast('📧 Sende Test-Email...', 'success');
+    await sendOrderEmail(testTo, 'order_confirmed', {
+      orderNumber: 'TEST-123',
+      customer: { name: 'Test Kunde', email: testTo },
+      items: [{ name: 'Margherita Pizza', qty: 1, price: 8.50 }],
+      total: 8.50,
+      discount: 0,
+      type: 'abholung',
+      payment: 'Test',
+      time: 'Test',
+    });
+  }
+
   // ════════════════════════════════════════════════════════════
   // WIEDERHOLUNGS-ALARM: Erinnert alle 30 Sek wenn neue Bestellungen warten
   // ════════════════════════════════════════════════════════════
@@ -2034,6 +2081,7 @@
   window.saveClosedMessage = saveClosedMessage;
   window.toggleReminder = toggleReminder;
   window.testSound = testSound;
+  window.testEmail = testEmail;
 
   // Initialer Button-State für Reminder (falls vorher ausgeschaltet)
   window.addEventListener('DOMContentLoaded', () => {
