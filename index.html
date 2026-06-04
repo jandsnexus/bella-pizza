@@ -1135,20 +1135,8 @@
             } catch(e) { console.error('[Stripe] Konnte Bestelldaten nicht holen:', e); }
           }
           
-          // Eingangsbestätigung senden (Stripe-Zahlung erhalten)
-          // Die finale Bestätigung kommt wenn Admin die Bestellung bestätigt
-          if (orderData && orderData.customer && orderData.customer.email) {
-            sendOrderEmail(orderData.customer.email, 'order_received', {
-              orderNumber: orderNumber,
-              customer: orderData.customer,
-              items: orderData.items,
-              total: orderData.total,
-              discount: orderData.discount,
-              type: orderData.type,
-              payment: orderData.payment,
-              time: orderData.time,
-            });
-          }
+          // Keine Email bei Stripe-Zahlung - die Bestätigungs-Email kommt erst,
+          // wenn der Admin die Bestellung im Dashboard bestätigt.
           
           const statusUrl = window.location.origin + window.location.pathname.replace(/[^/]*$/, '') + 'status.html?id=' + orderNumber;
           document.getElementById('paymentSuccessText').innerHTML = `Zahlung erfolgreich! Bestellung <strong>${orderNumber}</strong> wird vorbereitet. <a href="${statusUrl}" target="_blank" style="color:white;text-decoration:underline;margin-left:6px;font-weight:bold">📱 Status verfolgen</a>`;
@@ -1823,19 +1811,8 @@
       } else {
         showSuccess(orderNr);
         window.extrasAlreadyAsked = false; // Reset für nächste Bestellung
-        // Eingangsbestätigung senden (NICHT die finale Bestätigung - die kommt vom Admin)
-        if (email) {
-          sendOrderEmail(email, 'order_received', {
-            orderNumber: orderNr,
-            customer: orderData.customer,
-            items: orderData.items,
-            total: orderData.total,
-            discount: orderData.discount,
-            type: orderData.type,
-            payment: orderData.payment,
-            time: orderData.time,
-          });
-        }
+        // Keine Email beim Bestellen - die Bestätigungs-Email kommt erst,
+        // wenn der Admin die Bestellung im Dashboard bestätigt.
       }
     } catch (e) {
       console.error('Bestellfehler:', e);
