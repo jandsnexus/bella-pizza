@@ -1445,29 +1445,20 @@
       await updateDoc(doc(window.firebaseDB, 'orders', orderId), { status });
       showToast(`Status: ${STATUS_LABELS[status].label}`, 'success');
       
-      // Email bei bestimmten Status-Änderungen senden
-      const order = allOrders.find(o => o.id === orderId);
-      if (!order) {
-        console.warn('[Status] Bestellung nicht gefunden:', orderId);
-        return;
-      }
-      
-      const hasEmail = order.customer && order.customer.email && order.customer.email.includes('@');
-      // Status die eine Email auslösen
-      const emailStatuses = {
-        'confirmed': 'order_confirmed',
-        'ready': 'order_ready',
-        'delivering': 'order_delivering',
-      };
-      
-      if (emailStatuses[status]) {
+      // EMAIL NUR BEI BESTÄTIGUNG - sonst keine Email
+      // (kein Fertig, kein Unterwegs, kein Storno)
+      if (status === 'confirmed') {
+        const order = allOrders.find(o => o.id === orderId);
+        if (!order) return;
+        
+        const hasEmail = order.customer && order.customer.email && order.customer.email.includes('@');
         if (!hasEmail) {
-          console.warn('[Email] Kunde hat keine Email - keine Benachrichtigung möglich');
-          showToast('ℹ️ Kunde hat keine Email angegeben', 'error');
+          console.warn('[Email] Kunde hat keine Email angegeben');
+          showToast('ℹ️ Kunde hat keine Email - keine Bestätigung gesendet', 'error');
           return;
         }
-        // Email mit allen Daten senden
-        sendOrderEmail(order.customer.email, emailStatuses[status], {
+        
+        sendOrderEmail(order.customer.email, 'order_confirmed', {
           orderNumber: order.orderNumber,
           customer: order.customer,
           items: order.items,
@@ -1558,15 +1549,7 @@
         cancelledAt: new Date()
       });
       showToast('Bestellung storniert', 'success');
-      
-      // Email an Kunde senden
-      if (order.customer && order.customer.email) {
-        sendOrderEmail(order.customer.email, 'order_cancelled', {
-          orderNumber: order.orderNumber,
-          customer: order.customer,
-          cancelReason: reason || 'Kein Grund angegeben'
-        });
-      }
+      // Keine Email bei Storno - nur bei Bestätigung wird eine Email gesendet
     } catch (e) { 
       console.error('[Cancel] Fehler:', e);
       showToast('Fehler beim Stornieren', 'error'); 
