@@ -217,7 +217,16 @@ function orderConfirmedTemplate(data) {
   const addressLine = data.type === 'lieferung' && data.customer && data.customer.street
     ? `<p style="margin:4px 0;font-size:14px;color:#666">📍 ${data.customer.street}, ${data.customer.plz || ''} ${data.customer.city || ''}</p>`
     : '';
-  
+
+  // Wartezeit: die vom Admin gesetzte Zeit verwenden, sonst Standard-Lieferzeit
+  let zeitText;
+  if (data.estimatedMinutes && data.estimatedMinutes > 0) {
+    zeitText = `ca. ${data.estimatedMinutes} Min`;
+  } else {
+    const lz = getLieferzeit();
+    zeitText = `${lz.min}–${lz.max} Min`;
+  }
+
   return `
     <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;max-width:600px;margin:0 auto;background:white;border-radius:12px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,0.08)">
       ${styleHeader()}
@@ -228,8 +237,8 @@ function orderConfirmedTemplate(data) {
         </p>
 
         <div style="background:linear-gradient(135deg,#c62828,#a81f1f);padding:24px;border-radius:12px;margin-bottom:20px;text-align:center;color:white">
-          <p style="margin:0;font-size:13px;opacity:0.9;text-transform:uppercase;letter-spacing:1px">⏱️ Voraussichtliche Wartezeit</p>
-          <p style="margin:8px 0 4px;font-size:32px;font-weight:bold">${getLieferzeit().min}–${getLieferzeit().max} Min</p>
+          <p style="margin:0;font-size:13px;opacity:0.9;text-transform:uppercase;letter-spacing:1px">⏱️ ${data.type === 'lieferung' ? 'Lieferung in' : 'Fertig in'}</p>
+          <p style="margin:8px 0 4px;font-size:32px;font-weight:bold">${zeitText}</p>
           <p style="margin:0;font-size:14px;opacity:0.95">${data.type === 'lieferung' ? 'Wird zu dir geliefert' : 'Bereit zur Abholung'}</p>
         </div>
         
