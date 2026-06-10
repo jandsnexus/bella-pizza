@@ -1421,21 +1421,43 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ to, type, data }),
       });
-      const result = await res.json();
-      console.log('[Email] Antwort:', result);
+      
+      console.log('[Email] HTTP-Status:', res.status);
+      
+      // Antwort als Text holen (robust gegen HTML-Fehlerseiten)
+      const responseText = await res.text();
+      console.log('[Email] Antwort-Text:', responseText.substring(0, 300));
+      
+      // 404 = API-Datei nicht gefunden
+      if (res.status === 404) {
+        showToast('❌ API nicht gefunden (404) - send-email.js fehlt auf Vercel!', 'error');
+        return;
+      }
+      
+      // Versuche JSON zu parsen
+      let result;
+      try {
+        result = JSON.parse(responseText);
+      } catch(parseErr) {
+        // Antwort ist kein JSON (z.B. HTML-Fehlerseite)
+        showToast('❌ Server-Fehler (HTTP ' + res.status + ') - keine gültige Antwort', 'error');
+        console.error('[Email] Keine JSON-Antwort:', responseText.substring(0, 200));
+        return;
+      }
+      
       if (result.success) {
         console.log('[Email] Versendet:', result.id);
-        showToast('📧 Email an Kunde gesendet', 'success');
+        showToast('📧 Email an Kunde gesendet!', 'success');
       } else if (result.skipped) {
         console.warn('[Email] Übersprungen - kein API-Key bei Vercel!');
-        showToast('⚠️ Email-System nicht konfiguriert (RESEND_API_KEY fehlt)', 'error');
+        showToast('⚠️ RESEND_API_KEY fehlt bei Vercel!', 'error');
       } else {
         console.error('[Email] Fehler:', result.error);
-        showToast('❌ Email-Fehler: ' + (result.error || 'unbekannt'), 'error');
+        showToast('❌ ' + (result.error || 'Email-Fehler'), 'error');
       }
     } catch (e) {
       console.error('[Email] Exception:', e);
-      showToast('❌ Email konnte nicht gesendet werden (Netzwerk?)', 'error');
+      showToast('❌ Verbindungsfehler: ' + e.message, 'error');
     }
   }
 
