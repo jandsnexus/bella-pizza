@@ -455,7 +455,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-app.js";
     import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-auth.js";
-    import { getFirestore, collection, doc, getDoc, setDoc, updateDoc, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore.js";
+    import { getFirestore, collection, doc, getDoc, setDoc, updateDoc, deleteDoc, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyCaV_-eu1N608JclSXuYPntouw91Srlk4A",
@@ -474,7 +474,7 @@
     window.firebaseDB = db;
     window.firebaseHelpers = {
       signInWithEmailAndPassword, signOut, onAuthStateChanged,
-      collection, doc, getDoc, setDoc, updateDoc, onSnapshot, query, orderBy
+      collection, doc, getDoc, setDoc, updateDoc, deleteDoc, onSnapshot, query, orderBy
     };
     window.dispatchEvent(new Event('firebaseReady'));
   </script>
@@ -573,6 +573,11 @@
               <button onclick="setFilter('today', this)">📅 Heute</button>
               <button onclick="setFilter('all', this)">📚 Alle</button>
             </div>
+            <button onclick="cleanupOldOrders()" 
+              style="width:100%;margin-bottom:12px;background:rgba(239,68,68,0.12);color:#fca5a5;border:1px solid rgba(239,68,68,0.3);border-radius:10px;padding:10px;font-weight:700;font-size:13px;cursor:pointer"
+              title="Löscht abgeschlossene und stornierte Bestellungen die älter als 24h sind">
+              🗑️ Alte Bestellungen aufräumen
+            </button>
             <div class="orders-grid" id="ordersList"></div>
           </div>
 
@@ -1476,23 +1481,43 @@
 
   async function updateOrderStatus(orderId, status) {
     try {
+      const order = allOrders.find(o => o.id === orderId);
+      if (!order) { showToast('Bestellung nicht gefunden', 'error'); return; }
+
+      // BEI BESTÄTIGUNG: Zeit muss gesetzt sein (für die Kunden-Email)
+      let minutes = order.estimatedMinutes;
+      if (status === 'confirmed') {
+        if (!minutes || minutes < 1) {
+          // Keine Zeit gesetzt → jetzt abfragen
+          const input = prompt('Wie viele Minuten bis die Bestellung fertig/geliefert ist?\n(Diese Zeit sieht der Kunde in der Bestätigungs-Email)', '30');
+          if (input === null) return; // Abgebrochen
+          minutes = parseInt(input, 10);
+          if (isNaN(minutes) || minutes < 1 || minutes > 300) {
+            showToast('Bitte Zahl zwischen 1 und 300 eingeben', 'error');
+            return;
+          }
+          // Zeit speichern
+          const { doc, updateDoc } = window.firebaseHelpers;
+          const readyAt = new Date(Date.now() + minutes * 60000);
+          await updateDoc(doc(window.firebaseDB, 'orders', orderId), {
+            estimatedReadyAt: readyAt,
+            estimatedMinutes: minutes
+          });
+        }
+      }
+
       const { doc, updateDoc } = window.firebaseHelpers;
       await updateDoc(doc(window.firebaseDB, 'orders', orderId), { status });
       showToast(`Status: ${STATUS_LABELS[status].label}`, 'success');
-      
-      // EMAIL NUR BEI BESTÄTIGUNG - sonst keine Email
-      // (kein Fertig, kein Unterwegs, kein Storno)
+
+      // EMAIL NUR BEI BESTÄTIGUNG - mit der gesetzten Zeit
       if (status === 'confirmed') {
-        const order = allOrders.find(o => o.id === orderId);
-        if (!order) return;
-        
         const hasEmail = order.customer && order.customer.email && order.customer.email.includes('@');
         if (!hasEmail) {
           console.warn('[Email] Kunde hat keine Email angegeben');
-          showToast('ℹ️ Kunde hat keine Email - keine Bestätigung gesendet', 'error');
+          showToast('ℹ️ Bestätigt - Kunde hat keine Email angegeben', 'error');
           return;
         }
-        
         sendOrderEmail(order.customer.email, 'order_confirmed', {
           orderNumber: order.orderNumber,
           customer: order.customer,
@@ -1501,7 +1526,7 @@
           discount: order.discount,
           type: order.type,
           payment: order.payment,
-          time: order.time,
+          estimatedMinutes: minutes, // Die vom Admin gesetzte Zeit!
         });
       }
     } catch (e) { 
@@ -1563,6 +1588,45 @@
     setEstimatedTime(orderId, min);
   }
 
+  // ════════════════════════════════════════════════════════════
+  // ALTE BESTELLUNGEN AUFRÄUMEN
+  // Löscht abgeschlossene + stornierte Bestellungen die älter als 24h sind
+  // ════════════════════════════════════════════════════════════
+  async function cleanupOldOrders() {
+    const now = Date.now();
+    const DAY = 24 * 60 * 60 * 1000;
+    
+    // Kandidaten: abgeschlossen oder storniert UND älter als 24h
+    const toDelete = allOrders.filter(o => {
+      const istErledigt = ['completed', 'cancelled'].includes(o.status);
+      if (!istErledigt) return false;
+      if (!o.createdAtDate) return true; // Kein Datum → alt, löschen
+      return (now - o.createdAtDate.getTime()) > DAY;
+    });
+    
+    if (toDelete.length === 0) {
+      showToast('Keine alten Bestellungen zum Aufräumen', 'success');
+      return;
+    }
+    
+    if (!confirm(`${toDelete.length} alte Bestellung(en) (abgeschlossen/storniert, älter als 24h) endgültig löschen?\n\nDies kann nicht rückgängig gemacht werden.`)) {
+      return;
+    }
+    
+    try {
+      const { doc, deleteDoc } = window.firebaseHelpers;
+      let deleted = 0;
+      for (const o of toDelete) {
+        await deleteDoc(doc(window.firebaseDB, 'orders', o.id));
+        deleted++;
+      }
+      showToast(`✅ ${deleted} Bestellung(en) gelöscht`, 'success');
+    } catch (e) {
+      console.error('[Cleanup] Fehler:', e);
+      showToast('Fehler beim Löschen', 'error');
+    }
+  }
+
   async function cancelOrder(orderId) {
     const order = allOrders.find(o => o.id === orderId);
     if (!order) { showToast('Bestellung nicht gefunden', 'error'); return; }
@@ -1584,7 +1648,16 @@
         cancelledAt: new Date()
       });
       showToast('Bestellung storniert', 'success');
-      // Keine Email bei Storno - nur bei Bestätigung wird eine Email gesendet
+      
+      // Storno-Email an Kunde senden (falls Email vorhanden)
+      const hasEmail = order.customer && order.customer.email && order.customer.email.includes('@');
+      if (hasEmail) {
+        sendOrderEmail(order.customer.email, 'order_cancelled', {
+          orderNumber: order.orderNumber,
+          customer: order.customer,
+          cancelReason: reason || 'Kein Grund angegeben'
+        });
+      }
     } catch (e) { 
       console.error('[Cancel] Fehler:', e);
       showToast('Fehler beim Stornieren', 'error'); 
@@ -2084,6 +2157,7 @@
   window.closeOrderDetail = closeOrderDetail;
   window.updateOrderStatus = updateOrderStatus;
   window.cancelOrder = cancelOrder;
+  window.cleanupOldOrders = cleanupOldOrders;
   window.printOrder = printOrder;
   window.setEstimatedTime = setEstimatedTime;
   window.setCustomTime = setCustomTime;
