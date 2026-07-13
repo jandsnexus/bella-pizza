@@ -44,23 +44,20 @@ export default async function handler(req, res) {
     params.append('mode', 'payment');
 
     // ════════════════════════════════════════════════════════════
-    // AUTOMATISCHE ZAHLUNGSMETHODEN
+    // ZAHLUNGSMETHODEN: WERDEN IM STRIPE-DASHBOARD VERWALTET
     // ════════════════════════════════════════════════════════════
-    // Stripe zeigt dem Kunden AUTOMATISCH alle Zahlungsmethoden an,
-    // die im Stripe-Dashboard aktiviert sind.
+    // WICHTIG: Hier wird ABSICHTLICH KEIN 'payment_method_types' gesetzt!
+    //
+    // Wenn dieser Parameter fehlt, zeigt Stripe automatisch alle
+    // Zahlungsmethoden an, die im Dashboard aktiviert sind.
     //
     // → Neue Zahlungsart hinzufügen? Einfach im Dashboard aktivieren:
     //   dashboard.stripe.com → Einstellungen → Zahlungsmethoden
     //   KEINE Code-Änderung nötig!
     //
-    // Stripe wählt intelligent aus, was zum Kunden passt:
-    // - Land des Kunden
-    // - Betrag der Bestellung
-    // - Gerät (z.B. Apple Pay nur auf Apple-Geräten)
-    //
-    // Beispiele die funktionieren: Karte, PayPal, Klarna,
-    // Apple Pay, Google Pay, Link, SEPA-Lastschrift, uvm.
-    params.append('automatic_payment_methods[enabled]', 'true');
+    // Stripe wählt intelligent aus, was zum Kunden passt (Land,
+    // Betrag, Gerät). Karte + Apple Pay + Google Pay sind dabei
+    // automatisch aktiv. PayPal, Klarna usw. je nach Dashboard.
 
     // PRODUKT
     const totalCents = Math.round(total * 100);
