@@ -408,8 +408,20 @@
 
     @media print {
       body * { visibility: hidden; }
-      .print-area, .print-area * { visibility: visible; color: black !important; }
-      .print-area { position: absolute; left: 0; top: 0; width: 100%; background: white; }
+      .print-area, .print-area * { 
+        visibility: visible; 
+        color: #000 !important; 
+        background: #fff !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .print-area { 
+        position: absolute; left: 0; top: 0; width: 100%; 
+        background: #fff !important;
+        font-family: 'Courier New', monospace;
+      }
+      /* Keine Ränder für Bon-Drucker */
+      @page { margin: 4mm; }
     }
     .print-area { display: none; }
 
@@ -507,6 +519,11 @@
     <div class="clock" id="clock">--:--</div>
 
     <div class="top-actions">
+      <button id="audioStatus" onclick="armAlarm()" 
+        style="background:rgba(239,68,68,0.15);color:#fca5a5;border:1px solid rgba(239,68,68,0.3);border-radius:10px;padding:8px 14px;font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap"
+        title="Antippen um Ton + Bildschirm-anlassen zu aktivieren">
+        🔇 Antippen zum Aktivieren!
+      </button>
       <button onclick="testSound()" 
         style="background:rgba(99,102,241,0.15);color:#a5b4fc;border:1px solid rgba(99,102,241,0.3);border-radius:10px;padding:8px 14px;font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap"
         title="Sound-Test - so klingt der Alarm bei neuer Bestellung">
@@ -1668,28 +1685,58 @@
     const o = allOrders.find(x => x.id === orderId);
     if (!o) return;
     const customer = o.customer || {};
-    const items = (o.items || []).map(i => `${i.qty}x ${i.name}<br>&nbsp;&nbsp;${fmt(i.price * i.qty)}`).join('<br>');
-    const html = `<div style="font-family:monospace;padding:20px;max-width:300px;font-size:13px">
-      <h2 style="text-align:center;margin:0 0 6px">🍕 BELLA PIZZA</h2>
-      <div style="text-align:center;font-size:11px;margin-bottom:12px">Rossinistraße 15, 85598 Vaterstetten<br>📞 08106 9956022</div>
-      <hr>
-      <strong>#${o.orderNumber}</strong><br>
-      ${fmtDate(o.createdAtDate)}<br>
-      <strong>${o.type === 'lieferung' ? '🚴 LIEFERUNG' : '🏃 ABHOLUNG'}</strong>${o.time ? ' · ' + o.time : ''}
-      <hr>
-      <strong>${customer.name}</strong><br>
-      Tel: ${customer.phone}<br>
-      ${o.type === 'lieferung' ? `${customer.street}<br>${customer.plz} ${customer.city}<br>` : ''}
-      <hr>
-      ${items}
-      <hr>
-      ${o.discount > 0 ? `Zwischensumme: ${fmt(o.subtotal)}<br>Abholrabatt: −${fmt(o.discount)}<br>` : ''}
-      <strong style="font-size:16px">GESAMT: ${fmt(o.total)}</strong><br>
-      Zahlung: ${o.payment} ${o.paymentStatus === 'paid' ? '✓ BEZAHLT' : ''}
-      ${o.note ? `<hr>📝 ${o.note}` : ''}
+
+    // Trennlinie für Bon-Optik
+    const line = '--------------------------------';
+
+    // Artikel-Zeilen (Name links, Preis rechts ausgerichtet)
+    const itemsHtml = (o.items || []).map(i => {
+      const price = (i.priceWithExtras || i.price) * i.qty;
+      let row = `<div style="display:flex;justify-content:space-between"><span>${i.qty}x ${escapeHtmlPrint(i.name)}</span><span>${fmt(price)}</span></div>`;
+      // Extras klein darunter
+      if (i.extras && i.extras.length > 0) {
+        row += `<div style="font-size:11px;padding-left:14px">+ ${escapeHtmlPrint(i.extras.map(e => e.name).join(', '))}</div>`;
+      }
+      return row;
+    }).join('');
+
+    const zahlStatus = o.paymentStatus === 'paid' ? ' [BEZAHLT]' : '';
+    const lieferzeit = o.estimatedMinutes ? `ca. ${o.estimatedMinutes} Min` : (o.time || '');
+
+    const html = `
+    <div style="font-family:'Courier New',monospace;color:#000;background:#fff;padding:8px;max-width:300px;font-size:13px;line-height:1.5">
+      <div style="text-align:center;font-weight:bold;font-size:18px;letter-spacing:1px">BELLA PIZZA</div>
+      <div style="text-align:center;font-size:11px">Rossinistrasse 15<br>85598 Vaterstetten<br>Tel: 08106 9956022</div>
+      <div style="text-align:center;font-size:10px;margin-top:4px">USt-IdNr: DE361502628</div>
+      <div>${line}</div>
+      <div style="font-weight:bold;font-size:15px">Bestellung #${o.orderNumber}</div>
+      <div style="font-size:11px">${fmtDate(o.createdAtDate)}</div>
+      <div style="font-weight:bold;margin-top:4px">${o.type === 'lieferung' ? 'LIEFERUNG' : 'ABHOLUNG'}${lieferzeit ? ' - ' + lieferzeit : ''}</div>
+      <div>${line}</div>
+      <div style="font-weight:bold">${escapeHtmlPrint(customer.name || '')}</div>
+      <div>Tel: ${escapeHtmlPrint(customer.phone || '')}</div>
+      ${o.type === 'lieferung' ? `<div>${escapeHtmlPrint(customer.street || '')}<br>${escapeHtmlPrint((customer.plz || '') + ' ' + (customer.city || ''))}</div>` : ''}
+      <div>${line}</div>
+      ${itemsHtml}
+      <div>${line}</div>
+      ${o.discount > 0 ? `<div style="display:flex;justify-content:space-between"><span>Zwischensumme</span><span>${fmt(o.subtotal)}</span></div><div style="display:flex;justify-content:space-between"><span>Abholrabatt</span><span>-${fmt(o.discount)}</span></div>` : ''}
+      <div style="display:flex;justify-content:space-between;font-weight:bold;font-size:16px;margin-top:4px"><span>GESAMT</span><span>${fmt(o.total)}</span></div>
+      <div style="margin-top:4px">Zahlung: ${escapeHtmlPrint(o.payment || '')}${zahlStatus}</div>
+      ${o.note ? `<div>${line}</div><div style="font-size:11px">Notiz: ${escapeHtmlPrint(o.note)}</div>` : ''}
+      <div>${line}</div>
+      <div style="text-align:center;font-size:11px;margin-top:6px">Vielen Dank fuer Ihre Bestellung!</div>
+      <div style="text-align:center;font-size:11px">Guten Appetit!</div>
     </div>`;
+
     document.getElementById('printArea').innerHTML = html;
     window.print();
+  }
+
+  // XSS-Schutz für Bon-Druck
+  function escapeHtmlPrint(str) {
+    if (str === null || str === undefined) return '';
+    return String(str)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   }
 
   function renderStats() {
@@ -1933,13 +1980,122 @@
     t._timer = setTimeout(() => t.className = '', 3500);
   }
 
-  function playNewOrderSound() {
+  // ════════════════════════════════════════════════════════════
+  // ALARM-SYSTEM (iPad-optimiert)
+  // Problem: iOS/Safari schaltet den Bildschirm aus und killt die
+  // Audio-Session -> kein Sound mehr. Lösung: Wake Lock (Bildschirm
+  // bleibt an) + stiller Dauerton (hält Audio-Session offen).
+  // ════════════════════════════════════════════════════════════
+
+  let wakeLock = null;
+  let keepAliveAudio = null;
+  let audioReady = false;
+
+  // Stiller Ton (winziges WAV) - hält die Audio-Session von iOS offen
+  const SILENT_WAV = 'data:audio/wav;base64,UklGRgQDAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YeACAAABAP//AQD//wEA//8BAP//AQD//wEA//8BAP//AQD//wEA//8BAP//AQD//wEA//8BAP//AQD//wEA//8BAP//AQD//wEA//8BAP//AQD//wEA//8BAP//AQD//wEA//8BAP//AQD//wEA//8BAP//AQD//wEA//8BAP//AQD//wEA//8BAP//AQD//wEA//8BAP//AQD//wEA//8BAP//AQD//wEA//8BAP//AQD//wEA//8BAP//AQD//wEA//8BAP//AQD//wEA//8BAP//AQD//wEA//8BAP//AQD//wEA//8BAP//AQD//wEA//8BAP//AQD//wEA//8BAP//AQD//wEA//8BAP//AQD//wEA//8BAP//AQD//wEA//8BAP//AQD//wEA//8BAP//AQD//wEA//8BAP//AQD//wEA//8BAP//AQD//wEA//8BAP//AQD//wEA//8BAP//AQD//wEA//8BAP//AQD//wEA//8BAP//AQD//wEA//8BAP//AQD//wEA//8BAP//AQD//wEA//8BAP//AQD//wEA//8BAP//AQD//wEA//8BAP//AQD//wEA//8BAP//AQD//wEA//8BAP//AQD//wEA//8BAP//AQD//wEA//8BAP//AQD//wEA//8BAP//AQD//wEA//8BAP//AQD//wEA//8BAP//AQD//wEA//8BAP//AQD//wEA//8BAP//AQD//wEA//8BAP//AQD//wEA//8BAP//AQD//wEA//8BAP//AQD//wEA//8BAP//AQD//wEA//8BAP//';
+
+  // Audio-Session aktivieren (muss durch echten Tap ausgelöst werden!)
+  function activateAudio() {
     try {
-      // iPad/iPhone: AudioContext "wecken" falls suspendiert
-      if (!audioContext) audioContext = new (window.AudioContext || window.webkitAudioContext)();
+      if (!audioContext) {
+        audioContext = new (window.AudioContext || window.webkitAudioContext)();
+      }
       if (audioContext.state === 'suspended') {
         audioContext.resume();
       }
+
+      // Stillen Dauerton starten - hält iOS Audio-Session offen
+      if (!keepAliveAudio) {
+        keepAliveAudio = new Audio(SILENT_WAV);
+        keepAliveAudio.loop = true;
+        keepAliveAudio.volume = 0.01;
+        keepAliveAudio.play().catch(() => {});
+      } else if (keepAliveAudio.paused) {
+        keepAliveAudio.play().catch(() => {});
+      }
+
+      audioReady = (audioContext.state === 'running');
+      updateAudioIndicator();
+    } catch (e) { console.warn('[Audio] activate:', e); }
+  }
+
+  // Bildschirm anlassen (Wake Lock) - verhindert dass iPad schwarz wird
+  async function requestWakeLock() {
+    try {
+      if ('wakeLock' in navigator) {
+        wakeLock = await navigator.wakeLock.request('screen');
+        console.log('[WakeLock] Bildschirm bleibt an');
+        wakeLock.addEventListener('release', () => {
+          console.log('[WakeLock] freigegeben');
+        });
+        updateAudioIndicator();
+      } else {
+        console.warn('[WakeLock] Nicht unterstützt (iOS < 16.4?)');
+      }
+    } catch (e) { console.warn('[WakeLock] Fehler:', e); }
+  }
+
+  // Wake Lock neu anfordern wenn Tab wieder sichtbar wird
+  document.addEventListener('visibilitychange', async () => {
+    if (!document.hidden) {
+      await requestWakeLock();
+      activateAudio();
+    }
+  });
+
+  // Status-Anzeige im Dashboard (zeigt ob Alarm bereit ist)
+  function updateAudioIndicator() {
+    const el = document.getElementById('audioStatus');
+    if (!el) return;
+    const ctxOk = audioContext && audioContext.state === 'running';
+    const lockOk = !!wakeLock;
+    if (ctxOk && lockOk) {
+      el.textContent = '🔔 Alarm aktiv';
+      el.style.background = 'rgba(34,197,94,0.15)';
+      el.style.color = '#86efac';
+      el.style.borderColor = 'rgba(34,197,94,0.3)';
+    } else if (ctxOk) {
+      el.textContent = '🔔 Ton an (Bildschirm kann ausgehen)';
+      el.style.background = 'rgba(234,179,8,0.15)';
+      el.style.color = '#fde047';
+      el.style.borderColor = 'rgba(234,179,8,0.3)';
+    } else {
+      el.textContent = '🔇 Antippen zum Aktivieren!';
+      el.style.background = 'rgba(239,68,68,0.15)';
+      el.style.color = '#fca5a5';
+      el.style.borderColor = 'rgba(239,68,68,0.3)';
+    }
+  }
+
+  // Alarm-System per Tap starten (iOS verlangt eine echte Nutzer-Geste)
+  function armAlarm() {
+    activateAudio();
+    requestWakeLock();
+    showToast('🔔 Alarm aktiviert - Bildschirm bleibt an', 'success');
+  }
+
+  // Regelmäßig prüfen ob Audio noch lebt (alle 20 Sek)
+  setInterval(() => {
+    try {
+      if (audioContext && audioContext.state === 'suspended') {
+        audioContext.resume();
+      }
+      if (keepAliveAudio && keepAliveAudio.paused) {
+        keepAliveAudio.play().catch(() => {});
+      }
+      updateAudioIndicator();
+    } catch (e) {}
+  }, 20000);
+
+  function playNewOrderSound() {
+    // Immer erst versuchen die Audio-Session zu wecken
+    try {
+      if (!audioContext) audioContext = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioContext.state === 'suspended') audioContext.resume();
+    } catch (e) {}
+
+    // Ton über Web Audio (Haupt-Alarm)
+    try {
       const ctx = audioContext;
       const playTone = (freq, when, duration = 0.5) => {
         const osc = ctx.createOscillator();
@@ -1948,23 +2104,26 @@
         osc.frequency.value = freq;
         osc.type = 'sine';
         gain.gain.setValueAtTime(0, ctx.currentTime + when);
-        gain.gain.linearRampToValueAtTime(0.6, ctx.currentTime + when + 0.05); // Lauter
+        gain.gain.linearRampToValueAtTime(0.7, ctx.currentTime + when + 0.05);
         gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + when + duration);
         osc.start(ctx.currentTime + when); osc.stop(ctx.currentTime + when + duration);
       };
-      // 3 aufsteigende Töne + 1 lauter Schluss-Ton
+      // Auffällige Tonfolge (2x wiederholt für mehr Aufmerksamkeit)
       playTone(880, 0);
       playTone(1108, 0.2);
       playTone(1318, 0.4);
-      playTone(1567, 0.6, 0.7); // Lauter Endton
+      playTone(1567, 0.6, 0.7);
+      playTone(880, 1.4);
+      playTone(1318, 1.6);
+      playTone(1567, 1.8, 0.8);
     } catch (e) { console.warn('[Sound] Fehler:', e); }
 
     // Vibration (iPhone/iPad/Android)
     try {
-      if (navigator.vibrate) navigator.vibrate([200, 100, 200, 100, 400]);
+      if (navigator.vibrate) navigator.vibrate([300, 100, 300, 100, 300, 100, 600]);
     } catch (e) {}
 
-    // Browser-Tab-Titel blinken lassen (funktioniert IMMER, auch wenn Tab im Hintergrund)
+    // Tab-Titel blinken (funktioniert IMMER, auch im Hintergrund)
     startTitleBlink();
   }
 
@@ -2120,35 +2279,15 @@
   // AudioContext bei JEDEM Klick wachhalten (iPad-Fix)
   // Apple suspendiert Audio nach Inaktivität - wir resume bei jedem Tap
   document.addEventListener('click', () => {
-    try {
-      if (!audioContext) {
-        audioContext = new (window.AudioContext || window.webkitAudioContext)();
-      }
-      if (audioContext.state === 'suspended') {
-        audioContext.resume();
-      }
-    } catch (e) {}
+    activateAudio();
   });
 
-  // Auch bei Touch (iPad spezifisch)
+  // Auch bei Touch (iPad spezifisch) - jeder Tap hält Audio am Leben
   document.addEventListener('touchstart', () => {
-    try {
-      if (!audioContext) {
-        audioContext = new (window.AudioContext || window.webkitAudioContext)();
-      }
-      if (audioContext.state === 'suspended') {
-        audioContext.resume();
-      }
-    } catch (e) {}
+    activateAudio();
   }, { passive: true });
 
-  // Wenn Tab wieder aktiv wird → AudioContext wecken
-  document.addEventListener('visibilitychange', () => {
-    if (!document.hidden && audioContext && audioContext.state === 'suspended') {
-      try { audioContext.resume(); } catch (e) {}
-    }
-  });
-
+  window.armAlarm = armAlarm;
   window.doLogin = doLogin;
   window.doLogout = doLogout;
   window.showTab = showTab;
