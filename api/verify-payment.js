@@ -24,10 +24,18 @@ export default async function handler(req, res) {
       return res.status(500).json({ error: data.error?.message || 'Stripe-Fehler' });
     }
 
+    // Zahlung gilt als OK wenn:
+    // - payment_status = 'paid'  (Karte, PayPal sofort)
+    // - ODER status = 'complete' und payment_status ist nicht 'unpaid'
+    //   (manche Methoden wie Klarna melden erst später 'paid')
+    const isPaid = data.payment_status === 'paid'
+      || (data.status === 'complete' && data.payment_status === 'no_payment_required');
+
     return res.status(200).json({
-      paid: data.payment_status === 'paid',
+      paid: isPaid,
       orderId: data.metadata?.orderId,
-      paymentStatus: data.payment_status,
+      paymentStatus: data.payment_status,   // paid | unpaid | no_payment_required
+      sessionStatus: data.status,           // open | complete | expired
       amountTotal: data.amount_total,
       customerEmail: data.customer_details?.email,
     });
