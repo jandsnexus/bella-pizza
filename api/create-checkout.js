@@ -43,16 +43,24 @@ export default async function handler(req, res) {
     const params = new URLSearchParams();
     params.append('mode', 'payment');
 
-    // ZAHLUNGSMETHODEN - NUR die die garantiert funktionieren:
-    // - card = Visa, Mastercard, Amex, Apple Pay, Google Pay (alle in einem!)
-    // - klarna = Klarna Sofort + Klarna Rechnung + Klarna Raten
-    // 
-    // WEGGELASSEN (würde Fehler verursachen):
-    // - sofort (am 31.03.2025 abgeschaltet)
-    // - giropay (am 30.06.2024 abgeschaltet)
-    // - sepa_debit (braucht 5 Tage bis Geld da ist - nicht ideal für Pizza)
-    params.append('payment_method_types[0]', 'card');
-    params.append('payment_method_types[1]', 'klarna');
+    // ════════════════════════════════════════════════════════════
+    // AUTOMATISCHE ZAHLUNGSMETHODEN
+    // ════════════════════════════════════════════════════════════
+    // Stripe zeigt dem Kunden AUTOMATISCH alle Zahlungsmethoden an,
+    // die im Stripe-Dashboard aktiviert sind.
+    //
+    // → Neue Zahlungsart hinzufügen? Einfach im Dashboard aktivieren:
+    //   dashboard.stripe.com → Einstellungen → Zahlungsmethoden
+    //   KEINE Code-Änderung nötig!
+    //
+    // Stripe wählt intelligent aus, was zum Kunden passt:
+    // - Land des Kunden
+    // - Betrag der Bestellung
+    // - Gerät (z.B. Apple Pay nur auf Apple-Geräten)
+    //
+    // Beispiele die funktionieren: Karte, PayPal, Klarna,
+    // Apple Pay, Google Pay, Link, SEPA-Lastschrift, uvm.
+    params.append('automatic_payment_methods[enabled]', 'true');
 
     // PRODUKT
     const totalCents = Math.round(total * 100);
