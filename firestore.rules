@@ -1,0 +1,74 @@
+rules_version = '2';
+
+// ════════════════════════════════════════════════════════════════════
+// Firestore-Sicherheitsregeln für Bella Pizza
+// EINFÜGEN: Firebase Console → Firestore Database → Regeln → alles
+//           ersetzen → "Veröffentlichen".
+//
+// WICHTIG: Unten bei ADMIN-E-MAILS genau die E-Mail(s) eintragen, mit
+// denen ihr euch im Dashboard anmeldet (Firebase → Authentication → Nutzer).
+// ════════════════════════════════════════════════════════════════════
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ── ADMIN-E-MAILS (klein schreiben) ──
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email is string
+        && request.auth.token.email.lower() in [
+          'samreensingh500@gmail.com'
+        ];
+    }
+
+    // Speisekarte & Einstellungen: alle dürfen lesen, nur Admin schreiben
+    match /menu/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /settings/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /orders/{orderId} {
+      // Status-Seite: EINE Bestellung über ihre geheime, zufällige ID lesbar.
+      // Eine LISTE aller Bestellungen darf nur der Admin abrufen
+      // (sonst könnte jeder fremde Namen/Adressen auslesen).
+      allow get: if true;
+      allow list: if isAdmin();
+
+      allow create: if isAdmin() || validGuestOrder();
+      allow update: if isAdmin() || guestPaymentUpdate();
+      allow delete: if isAdmin();
+
+      // Neue Bestellung aus dem Shop
+      function validGuestOrder() {
+        let d = request.resource.data;
+        return d.keys().hasOnly(['orderNumber', 'createdAt', 'status', 'paymentStatus', 'customer', 'type',
+                                 'time', 'payment', 'paymentMethod', 'note', 'items', 'subtotal', 'discount', 'total'])
+          && d.createdAt == request.time
+          && ((d.status == 'new' && d.paymentStatus == 'cash' && d.paymentMethod == 'bar')
+              || (d.status == 'awaiting_payment' && d.paymentStatus == 'pending' && d.paymentMethod == 'card'))
+          && d.type in ['lieferung', 'abholung']
+          && d.orderNumber is string && d.orderNumber.size() <= 20
+          && d.items is list && d.items.size() > 0 && d.items.size() <= 100
+          && d.total is number && d.total > 0 && d.total <= 1000
+          && d.customer is map
+          && d.customer.name is string && d.customer.name.size() >= 2 && d.customer.name.size() <= 100
+          && d.customer.phone is string && d.customer.phone.size() <= 40
+          && (!('note' in d) || (d.note is string && d.note.size() <= 1000));
+      }
+
+      // Rückkehr von Stripe: nur Zahlungsfelder einer offenen Online-Bestellung
+      function guestPaymentUpdate() {
+        let changed = request.resource.data.diff(resource.data).affectedKeys();
+        return resource.data.status == 'awaiting_payment'
+          && changed.hasOnly(['status', 'paymentStatus', 'stripeSessionId', 'paidAt', 'cancelReason'])
+          && ((request.resource.data.status == 'new' && request.resource.data.paymentStatus == 'paid')
+              || (request.resource.data.status == 'cancelled'
+                  && request.resource.data.paymentStatus in ['cancelled', 'failed']));
+      }
+    }
+  }
+}

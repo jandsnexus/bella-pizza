@@ -192,19 +192,21 @@
     <ol>
       <li><a href="#section-1">Verantwortlicher</a></li>
       <li><a href="#section-2">Allgemeine Hinweise zur Datenverarbeitung</a></li>
-      <li><a href="#section-3">Erhebung und Verarbeitung von Daten</a></li>
+      <li><a href="#section-3">Aufruf unserer Webseite</a></li>
       <li><a href="#section-4">Online-Bestellsystem</a></li>
       <li><a href="#section-5">Zahlungsabwicklung (Stripe)</a></li>
       <li><a href="#section-6">Hosting (Vercel)</a></li>
-      <li><a href="#section-7">Datenbank (Firebase / Google)</a></li>
-      <li><a href="#section-8">Cookies und lokale Speicherung</a></li>
-      <li><a href="#section-9">Server-Logfiles</a></li>
-      <li><a href="#section-10">SSL-Verschlüsselung</a></li>
-      <li><a href="#section-11">Speicherdauer</a></li>
-      <li><a href="#section-12">Ihre Rechte</a></li>
-      <li><a href="#section-13">Beschwerderecht</a></li>
-      <li><a href="#section-14">Datenübermittlung in Drittländer</a></li>
-      <li><a href="#section-15">Änderungen dieser Erklärung</a></li>
+      <li><a href="#section-7">E-Mail-Versand (Resend)</a></li>
+      <li><a href="#section-8">Datenbank (Firebase / Google)</a></li>
+      <li><a href="#section-9">Titelbild (Unsplash)</a></li>
+      <li><a href="#section-10">Cookies und lokale Speicherung</a></li>
+      <li><a href="#section-11">Server-Logfiles</a></li>
+      <li><a href="#section-12">SSL-Verschlüsselung</a></li>
+      <li><a href="#section-13">Speicherdauer</a></li>
+      <li><a href="#section-14">Ihre Rechte</a></li>
+      <li><a href="#section-15">Datenübermittlung in Drittländer</a></li>
+      <li><a href="#section-16">Beschwerderecht</a></li>
+      <li><a href="#section-17">Änderungen dieser Erklärung</a></li>
     </ol>
   </div>
  
@@ -243,21 +245,29 @@
     Rechtsvorschriften, insbesondere:
   </p>
   <ul class="legal-text">
-    <li><strong>Art. 6 Abs. 1 lit. a DSGVO</strong> – Einwilligung</li>
     <li><strong>Art. 6 Abs. 1 lit. b DSGVO</strong> – Vertragserfüllung und vorvertragliche Maßnahmen</li>
     <li><strong>Art. 6 Abs. 1 lit. c DSGVO</strong> – Erfüllung rechtlicher Verpflichtungen (insb. Steuerrecht)</li>
     <li><strong>Art. 6 Abs. 1 lit. f DSGVO</strong> – Berechtigte Interessen</li>
   </ul>
  
-  <h2 id="section-3">3. Erhebung und Verarbeitung von Daten</h2>
+  <h2 id="section-3">3. Aufruf unserer Webseite</h2>
   
   <p class="legal-text">
-    Beim bloßen Besuch unserer Webseite erheben wir keine personenbezogenen Daten, die über die 
-    von Ihrem Browser automatisch übermittelten Informationen hinausgehen (siehe Abschnitt 9 – Server-Logfiles).
+    Beim Aufruf unserer Webseite stellt Ihr Browser technisch bedingt Verbindungen zu folgenden
+    Servern her. Dabei wird jeweils Ihre <strong>IP-Adresse</strong> sowie Datum, Uhrzeit und die
+    angefragte Datei übermittelt:
+  </p>
+  <ul class="legal-text">
+    <li><strong>Vercel</strong> (Hosting der Webseite) – siehe Abschnitt 6</li>
+    <li><strong>Google / Firebase</strong> – Laden der aktuellen Speisekarte und Öffnungszeiten aus unserer Datenbank sowie des dafür nötigen Programmcodes (von <em>www.gstatic.com</em>) – siehe Abschnitt 8</li>
+    <li><strong>Unsplash</strong> – Laden des Titelbilds – siehe Abschnitt 9</li>
+  </ul>
+  <p class="legal-text">
+    Rechtsgrundlage ist unser berechtigtes Interesse an einer funktionsfähigen, aktuellen Darstellung
+    der Speisekarte (<strong>Art. 6 Abs. 1 lit. f DSGVO</strong>). Werbe-, Tracking- oder Analysedienste setzen wir nicht ein.
   </p>
   <p class="legal-text">
-    Sobald Sie eine Bestellung aufgeben, eine Anfrage stellen oder unsere Dienste anderweitig in 
-    Anspruch nehmen, werden die hierfür erforderlichen personenbezogenen Daten erhoben und verarbeitet.
+    Sobald Sie eine Bestellung aufgeben, werden zusätzlich die hierfür erforderlichen Daten verarbeitet (Abschnitt 4).
   </p>
  
   <h2 id="section-4">4. Online-Bestellsystem</h2>
@@ -265,34 +275,42 @@
   <h3>4.1 Welche Daten erheben wir?</h3>
   <p class="legal-text">Im Rahmen unseres Online-Bestellsystems erheben wir folgende Daten:</p>
   <ul class="legal-text">
-    <li><strong>Pflichtangaben:</strong> Vor- und Nachname, Telefonnummer, Lieferadresse (bei Lieferung) bzw. Abholzeit (bei Abholung)</li>
-    <li><strong>Bei EC-Karten-Zahlung zusätzlich:</strong> E-Mail-Adresse (für Quittung)</li>
-    <li><strong>Bestelldaten:</strong> Ausgewählte Speisen und Getränke, Bestellnummer, Bestellzeitpunkt, Gesamtbetrag</li>
+    <li><strong>Pflichtangaben:</strong> Vor- und Nachname, Telefonnummer, bei Lieferung zusätzlich Lieferadresse (Straße, Hausnummer, PLZ, Ort)</li>
+    <li><strong>E-Mail-Adresse:</strong> bei Online-Zahlung Pflicht, bei Barzahlung freiwillig – wir nutzen sie für die Eingangsbestätigung, die Bestätigung mit Liefer-/Abholzeit und ggf. Storno-Informationen</li>
+    <li><strong>Bestelldaten:</strong> ausgewählte Speisen und Getränke, Wunschzeit, Bestellnummer, Bestellzeitpunkt, Gesamtbetrag, Zahlungsart und Zahlungsstatus</li>
+    <li><strong>Bei Bestellung von Alkohol:</strong> Ihre Bestätigung, mindestens 18 Jahre alt zu sein (das Alter wird bei Übergabe anhand eines Ausweises geprüft; wir speichern keine Ausweisdaten)</li>
     <li><strong>Optional:</strong> Ihre Anmerkungen zur Bestellung</li>
   </ul>
  
   <h3>4.2 Zweck der Verarbeitung</h3>
-  <p class="legal-text">Die Verarbeitung dieser Daten erfolgt zu folgenden Zwecken:</p>
   <ul class="legal-text">
     <li>Abwicklung Ihrer Bestellung und Lieferung bzw. Bereitstellung zur Abholung</li>
+    <li>Bestätigung des Bestelleingangs und Information über den Bestellstatus</li>
     <li>Kontaktaufnahme bei Rückfragen zur Bestellung</li>
+    <li>Einhaltung des Jugendschutzes bei alkoholischen Getränken</li>
     <li>Erfüllung steuer- und handelsrechtlicher Aufbewahrungspflichten</li>
-    <li>Bei Bedarf: Rechnungsstellung</li>
   </ul>
  
-  <h3>4.3 Rechtsgrundlage</h3>
+  <h3>4.3 Bestellstatus-Seite</h3>
   <p class="legal-text">
-    Die Verarbeitung erfolgt auf Grundlage von <strong>Art. 6 Abs. 1 lit. b DSGVO</strong> 
-    (Vertragserfüllung) sowie zur Erfüllung rechtlicher Verpflichtungen 
-    nach <strong>Art. 6 Abs. 1 lit. c DSGVO</strong> (insbesondere § 147 AO und § 257 HGB).
+    Nach der Bestellung erhalten Sie einen Link zur Statusseite. Der Link enthält eine zufällige,
+    nicht erratbare Kennung; nur wer diesen Link kennt, kann den Status und die Bestelldaten sehen.
+    Bitte geben Sie den Link nicht an Dritte weiter.
+  </p>
+
+  <h3>4.4 Rechtsgrundlage</h3>
+  <p class="legal-text">
+    Die Verarbeitung erfolgt zur Erfüllung des Vertrags (<strong>Art. 6 Abs. 1 lit. b DSGVO</strong>)
+    sowie zur Erfüllung rechtlicher Verpflichtungen (<strong>Art. 6 Abs. 1 lit. c DSGVO</strong>, insbesondere
+    § 147 AO, § 257 HGB, Jugendschutzgesetz). Eine gesonderte Einwilligung ist für die Bestellung nicht erforderlich.
   </p>
  
   <h2 id="section-5">5. Zahlungsabwicklung (Stripe)</h2>
   
   <p class="legal-text">
-    Wenn Sie sich bei der Bestellung für die Zahlungsart „EC-Karte" oder elektronische 
-    Bezahlmethoden (z. B. Apple Pay, Google Pay) entscheiden, wird die Zahlung über den 
-    externen Zahlungsdienstleister <strong>Stripe</strong> abgewickelt.
+    Wenn Sie „Online bezahlen“ wählen, wird die Zahlung über den Zahlungsdienstleister
+    <strong>Stripe</strong> abgewickelt. Sie werden dazu auf eine Bezahlseite von Stripe weitergeleitet.
+    Je nach Gerät und Auswahl stehen z.&nbsp;B. Kreditkarte, Apple Pay, Google Pay oder PayPal zur Verfügung.
   </p>
  
   <h3>5.1 Anbieter</h3>
@@ -310,40 +328,39 @@
  
   <h3>5.2 Welche Daten werden übermittelt?</h3>
   <ul class="legal-text">
-    <li>Ihr Name und Ihre E-Mail-Adresse</li>
-    <li>Bestellnummer und Bestellbetrag</li>
-    <li>Liste der bestellten Artikel</li>
-    <li>Zahlungsdaten (Kartennummer, Ablaufdatum etc. – diese werden ausschließlich durch Stripe verarbeitet und sind für uns nicht einsehbar)</li>
+    <li>Ihre E-Mail-Adresse</li>
+    <li>Bestellnummer, Bestellbetrag und eine Kurzbeschreibung der bestellten Artikel</li>
+    <li>Zahlungsdaten (Kartennummer, Ablaufdatum etc. – diese gibt Ihr Browser direkt an Stripe weiter; sie sind für uns nicht einsehbar)</li>
   </ul>
+  <p class="legal-text">
+    Wählen Sie PayPal, werden die für die Zahlung erforderlichen Daten zusätzlich an
+    <strong>PayPal (Europe) S.à r.l. et Cie, S.C.A.</strong>, Luxemburg, übermittelt
+    (<a href="https://www.paypal.com/de/legalhub/privacy-full" target="_blank" rel="noopener noreferrer">Datenschutzerklärung von PayPal</a>).
+    Stripe und PayPal verarbeiten bestimmte Daten zur Betrugsprävention und zur Erfüllung eigener gesetzlicher Pflichten auch in eigener Verantwortung.
+  </p>
  
   <h3>5.3 Zweck und Rechtsgrundlage</h3>
   <p class="legal-text">
-    Die Übermittlung erfolgt ausschließlich zur Abwicklung Ihrer Zahlung auf Grundlage von 
-    <strong>Art. 6 Abs. 1 lit. b DSGVO</strong> (Vertragserfüllung). 
-    Stripe ist gemäß PCI-DSS-Standard zertifiziert und garantiert höchste Sicherheitsstandards 
-    bei der Verarbeitung von Kreditkartendaten.
+    Die Übermittlung erfolgt zur Abwicklung Ihrer Zahlung und ggf. einer Rückerstattung auf Grundlage von 
+    <strong>Art. 6 Abs. 1 lit. b DSGVO</strong> (Vertragserfüllung).
   </p>
  
   <div class="info-box">
-    <strong>🔒 Wichtig:</strong> Ihre Kreditkartendaten werden zu <u>keinem Zeitpunkt</u> auf 
-    unseren Servern gespeichert. Die gesamte Zahlungsabwicklung erfolgt verschlüsselt direkt 
-    zwischen Ihnen und Stripe.
+    <strong>🔒 Wichtig:</strong> Ihre Kartendaten werden zu <u>keinem Zeitpunkt</u> auf 
+    unseren Servern gespeichert.
   </div>
  
   <h2 id="section-6">6. Hosting (Vercel)</h2>
   
   <p class="legal-text">
-    Diese Webseite wird auf den Servern des Anbieters Vercel gehostet. Dabei werden technische 
-    Daten wie IP-Adresse, Zugriffszeitpunkt und Browsertyp automatisch erfasst, um die 
-    Webseite stabil bereitstellen und vor Missbrauch schützen zu können.
+    Diese Webseite und unsere Server-Funktionen (z.&nbsp;B. Start der Zahlung, Versand der Bestell-E-Mails)
+    laufen bei <strong>Vercel</strong>. Dabei werden technische Daten wie IP-Adresse, Zugriffszeitpunkt und
+    Browsertyp verarbeitet, um die Webseite stabil bereitzustellen und vor Missbrauch zu schützen.
   </p>
  
   <h3>6.1 Anbieter</h3>
   <div class="data-block">
-    <p><strong>Vercel Inc.</strong><br>
-    340 S Lemon Ave #4133<br>
-    Walnut, CA 91789<br>
-    USA</p>
+    <p><strong>Vercel Inc.</strong>, USA</p>
     <p>
       Datenschutzerklärung von Vercel: 
       <a href="https://vercel.com/legal/privacy-policy" target="_blank" rel="noopener noreferrer">https://vercel.com/legal/privacy-policy</a>
@@ -354,17 +371,39 @@
   <p class="legal-text">
     Die Nutzung von Vercel erfolgt auf Grundlage unseres berechtigten Interesses an einer 
     zuverlässigen und sicheren Bereitstellung unserer Webseite gemäß 
-    <strong>Art. 6 Abs. 1 lit. f DSGVO</strong>.
+    <strong>Art. 6 Abs. 1 lit. f DSGVO</strong>; soweit Bestelldaten verarbeitet werden, zusätzlich
+    <strong>Art. 6 Abs. 1 lit. b DSGVO</strong>. Zur Datenübermittlung in die USA siehe Abschnitt 15.
+  </p>
+
+  <h2 id="section-7">7. E-Mail-Versand (Resend)</h2>
+
+  <p class="legal-text">
+    Bestell-E-Mails (Eingangsbestätigung, Bestätigung mit Zeit, Statusinformationen, Storno) versenden wir
+    über den Dienst <strong>Resend</strong>. Dabei werden Ihre E-Mail-Adresse, Ihr Name, die Bestellnummer,
+    die bestellten Artikel, Betrag, Zahlungsart sowie bei Lieferung Ihre Adresse übermittelt.
+  </p>
+  <div class="data-block">
+    <p><strong>Resend, Inc.</strong>, USA</p>
+    <p>
+      Datenschutzerklärung von Resend:
+      <a href="https://resend.com/legal/privacy-policy" target="_blank" rel="noopener noreferrer">https://resend.com/legal/privacy-policy</a>
+    </p>
+  </div>
+  <p class="legal-text">
+    Rechtsgrundlage ist <strong>Art. 6 Abs. 1 lit. b DSGVO</strong> (Vertragserfüllung) sowie
+    <strong>Art. 6 Abs. 1 lit. c DSGVO</strong> (gesetzliche Pflicht zur Bestätigung des Bestelleingangs).
+    Zur Datenübermittlung in die USA siehe Abschnitt 15.
   </p>
  
-  <h2 id="section-7">7. Datenbank (Firebase / Google)</h2>
+  <h2 id="section-8">8. Datenbank (Firebase / Google)</h2>
   
   <p class="legal-text">
-    Zur Speicherung und Verwaltung Ihrer Bestellungen nutzen wir den Dienst 
-    <strong>Firebase Firestore</strong> der Google Ireland Limited.
+    Zur Speicherung und Verwaltung Ihrer Bestellungen sowie der Speisekarte nutzen wir den Dienst 
+    <strong>Firebase Firestore</strong>. Der für die Verbindung nötige Programmcode wird von Servern
+    von Google (<em>www.gstatic.com</em>) geladen.
   </p>
  
-  <h3>7.1 Anbieter</h3>
+  <h3>8.1 Anbieter</h3>
   <div class="data-block">
     <p><strong>Google Ireland Limited</strong><br>
     Gordon House, Barrow Street<br>
@@ -376,60 +415,61 @@
     </p>
   </div>
  
-  <h3>7.2 Was wird gespeichert?</h3>
-  <p class="legal-text">In der Firebase-Datenbank werden gespeichert:</p>
+  <h3>8.2 Was wird gespeichert?</h3>
   <ul class="legal-text">
-    <li>Ihre Bestelldaten (Name, Telefon, Adresse, E-Mail bei EC-Zahlung)</li>
-    <li>Bestellinhalt und Bestellnummer</li>
-    <li>Zahlungsmethode und Zahlungsstatus</li>
-    <li>Bestellzeitpunkt</li>
+    <li>Ihre Bestelldaten (Name, Telefon, ggf. Adresse und E-Mail)</li>
+    <li>Bestellinhalt, Bestellnummer, Anmerkungen</li>
+    <li>Zahlungsart, Zahlungsstatus und ggf. Rückerstattungsstatus</li>
+    <li>Bestellzeitpunkt und Bearbeitungsstatus</li>
   </ul>
  
-  <h3>7.3 Speicherort</h3>
+  <h3>8.3 Speicherort</h3>
   <p class="legal-text">
-    Die Daten werden auf Servern in der Europäischen Union (Region 
-    <strong>europe-west / eur3</strong>) gespeichert. Eine Übermittlung in Drittländer findet 
-    grundsätzlich nicht statt.
+    Die Daten werden auf Servern in der Europäischen Union gespeichert. Ein Zugriff durch die
+    US-Muttergesellschaft Google LLC kann nicht vollständig ausgeschlossen werden; siehe Abschnitt 15.
   </p>
  
-  <h3>7.4 Rechtsgrundlage</h3>
+  <h3>8.4 Rechtsgrundlage</h3>
   <p class="legal-text">
     Die Nutzung erfolgt auf Grundlage von <strong>Art. 6 Abs. 1 lit. b DSGVO</strong> 
-    (Vertragserfüllung). Mit Google haben wir einen Vertrag zur Auftragsverarbeitung gemäß 
-    Art. 28 DSGVO abgeschlossen.
+    (Vertragserfüllung) und – für das Laden der Speisekarte – <strong>Art. 6 Abs. 1 lit. f DSGVO</strong>.
+    Mit Google besteht ein Vertrag zur Auftragsverarbeitung gemäß Art. 28 DSGVO.
+  </p>
+
+  <h2 id="section-9">9. Titelbild (Unsplash)</h2>
+
+  <p class="legal-text">
+    Das Titelbild unserer Startseite wird direkt von den Servern von <strong>Unsplash</strong>
+    (Unsplash Inc., Kanada) geladen. Dabei wird Ihre IP-Adresse an Unsplash übermittelt.
+    Für Kanada besteht ein Angemessenheitsbeschluss der EU-Kommission. Rechtsgrundlage ist unser berechtigtes Interesse
+    an einer ansprechenden Darstellung (<strong>Art. 6 Abs. 1 lit. f DSGVO</strong>).
+    Datenschutzerklärung: <a href="https://unsplash.com/privacy" target="_blank" rel="noopener noreferrer">https://unsplash.com/privacy</a>
   </p>
  
-  <h2 id="section-8">8. Cookies und lokale Speicherung</h2>
+  <h2 id="section-10">10. Cookies und lokale Speicherung</h2>
   
-  <h3>8.1 Allgemeines</h3>
   <p class="legal-text">
-    Unsere Webseite verwendet ausschließlich <strong>technisch notwendige Cookies</strong>, 
-    die für den Betrieb der Webseite und die Abwicklung Ihrer Bestellung erforderlich sind. 
-    Es werden keine Cookies zu Werbe-, Tracking- oder Analysezwecken eingesetzt.
+    Wir setzen <strong>keine</strong> Cookies zu Werbe-, Tracking- oder Analysezwecken ein.
+    Folgende technisch notwendige Speicherungen auf Ihrem Gerät finden statt:
   </p>
- 
-  <h3>8.2 Eingesetzte Cookies</h3>
   <ul class="legal-text">
-    <li><strong>Session-Cookies (Stripe):</strong> Zur sicheren Abwicklung Ihrer Zahlung – werden nach Beendigung des Bezahlvorgangs automatisch gelöscht.</li>
-    <li><strong>Firebase Authentication (nur Admin-Bereich):</strong> Zur Anmeldung im internen Dashboard – wird nicht für Kunden verwendet.</li>
+    <li><strong>Warenkorb („bp_cart“, lokaler Speicher des Browsers):</strong> Damit Ihr Warenkorb beim Neuladen der Seite nicht verloren geht. Wird nach der Bestellung bzw. nach spätestens 4 Stunden nicht mehr verwendet und gelöscht.</li>
+    <li><strong>Bezahlseite von Stripe:</strong> Auf der Bezahlseite setzt Stripe eigene, für die sichere Zahlung notwendige Cookies (siehe Datenschutzerklärung von Stripe).</li>
+    <li><strong>Admin-Bereich (nur für Mitarbeiter):</strong> Anmeldedaten von Firebase Authentication und Einstellungen des Dashboards.</li>
   </ul>
- 
-  <h3>8.3 Rechtsgrundlage</h3>
   <p class="legal-text">
-    Die Verwendung technisch notwendiger Cookies erfolgt auf Grundlage von 
-    <strong>§ 25 Abs. 2 Nr. 2 TTDSG</strong> sowie <strong>Art. 6 Abs. 1 lit. f DSGVO</strong>. 
-    Eine Einwilligung ist hierfür nicht erforderlich, da diese Cookies für die Bereitstellung 
-    der von Ihnen ausdrücklich gewünschten Dienste unbedingt erforderlich sind.
+    Rechtsgrundlage ist <strong>§ 25 Abs. 2 Nr. 2 TDDDG</strong> (Speicherung unbedingt erforderlich für den von Ihnen
+    gewünschten Dienst); eine Einwilligung ist hierfür nicht erforderlich.
   </p>
  
-  <h2 id="section-9">9. Server-Logfiles</h2>
+  <h2 id="section-11">11. Server-Logfiles</h2>
   
   <p class="legal-text">
     Beim Aufruf unserer Webseite werden durch unseren Hosting-Anbieter (Vercel) automatisch 
-    Informationen erhoben, die Ihr Browser an uns übermittelt:
+    Informationen erhoben, die Ihr Browser übermittelt:
   </p>
   <ul class="legal-text">
-    <li>Anonymisierte IP-Adresse</li>
+    <li>IP-Adresse</li>
     <li>Datum und Uhrzeit des Zugriffs</li>
     <li>Aufgerufene Seite/Datei</li>
     <li>Browsertyp und Browserversion</li>
@@ -442,36 +482,31 @@
     Sicherheit und Stabilität der Webseite gemäß <strong>Art. 6 Abs. 1 lit. f DSGVO</strong>.
   </p>
  
-  <h2 id="section-10">10. SSL-/TLS-Verschlüsselung</h2>
+  <h2 id="section-12">12. SSL-/TLS-Verschlüsselung</h2>
   
   <p class="legal-text">
     Diese Webseite nutzt aus Sicherheitsgründen und zum Schutz der Übertragung vertraulicher 
     Inhalte eine SSL- bzw. TLS-Verschlüsselung. Eine verschlüsselte Verbindung erkennen 
-    Sie daran, dass die Adresszeile des Browsers von „http://" auf „https://" wechselt und 
-    am Schloss-Symbol in Ihrer Browserzeile.
-  </p>
-  <p class="legal-text">
-    Wenn die SSL-/TLS-Verschlüsselung aktiviert ist, können die Daten, die Sie an uns 
-    übermitteln, nicht von Dritten mitgelesen werden.
+    Sie an „https://“ und am Schloss-Symbol in der Adresszeile Ihres Browsers.
   </p>
  
-  <h2 id="section-11">11. Speicherdauer</h2>
+  <h2 id="section-13">13. Speicherdauer</h2>
   
   <p class="legal-text">
     Personenbezogene Daten werden nur so lange gespeichert, wie dies für die jeweiligen 
-    Zwecke erforderlich ist:
+    Zwecke erforderlich ist oder gesetzliche Aufbewahrungspflichten bestehen:
   </p>
   <ul class="legal-text">
-    <li><strong>Bestelldaten:</strong> 10 Jahre (gemäß § 147 AO und § 257 HGB)</li>
-    <li><strong>Server-Logfiles:</strong> max. 30 Tage</li>
-    <li><strong>Session-Cookies:</strong> bis zum Ende der Browser-Sitzung</li>
-    <li><strong>E-Mail-Korrespondenz:</strong> bis zur Erledigung des Anliegens, sofern keine gesetzlichen Aufbewahrungspflichten bestehen</li>
+    <li><strong>Bestelldaten (Buchungsbelege):</strong> 8 Jahre ab Ende des Kalenderjahres (§ 147 AO, § 257 HGB)</li>
+    <li><strong>Bestell-E-Mails:</strong> soweit sie steuerlich relevant sind, entsprechend den gesetzlichen Fristen; sonst bis zur Erledigung</li>
+    <li><strong>Server-Logfiles:</strong> nach den Vorgaben des Hosting-Anbieters, in der Regel nur wenige Tage bis Wochen</li>
+    <li><strong>Warenkorb im Browser:</strong> höchstens 4 Stunden bzw. bis zum Abschluss der Bestellung</li>
   </ul>
   <p class="legal-text">
-    Nach Ablauf der gesetzlichen Aufbewahrungsfristen werden die Daten routinemäßig gelöscht.
+    Nach Ablauf der gesetzlichen Aufbewahrungsfristen werden die Daten gelöscht.
   </p>
  
-  <h2 id="section-12">12. Ihre Rechte als betroffene Person</h2>
+  <h2 id="section-14">14. Ihre Rechte als betroffene Person</h2>
   
   <p class="legal-text">
     Nach der Datenschutz-Grundverordnung stehen Ihnen umfangreiche Rechte zu:
@@ -518,7 +553,20 @@
     spätestens jedoch innerhalb eines Monats, bearbeiten.
   </p>
  
-  <h2 id="section-13">13. Beschwerderecht bei der Aufsichtsbehörde</h2>
+  <h2 id="section-15">15. Datenübermittlung in Drittländer</h2>
+  
+  <p class="legal-text">
+    Soweit personenbezogene Daten an Anbieter mit Sitz außerhalb der Europäischen Union 
+    übermittelt werden oder diese darauf zugreifen können (Vercel Inc., Resend, Inc. und Google LLC, jeweils USA;
+    ggf. Stripe und PayPal im Rahmen ihrer Konzerne), erfolgt dies nur bei angemessenem Datenschutzniveau. Hierzu dienen:
+  </p>
+  <ul class="legal-text">
+    <li>EU-Standardvertragsklauseln (Art. 46 Abs. 2 lit. c DSGVO)</li>
+    <li>EU-US Data Privacy Framework (sofern der Anbieter zertifiziert ist)</li>
+    <li>Zusätzliche technische und organisatorische Maßnahmen zur Datensicherheit</li>
+  </ul>
+ 
+  <h2 id="section-16">16. Beschwerderecht bei der Aufsichtsbehörde</h2>
   
   <p class="legal-text">
     Unbeschadet eines anderweitigen verwaltungsrechtlichen oder gerichtlichen Rechtsbehelfs 
@@ -541,20 +589,7 @@
     </p>
   </div>
  
-  <h2 id="section-14">14. Datenübermittlung in Drittländer</h2>
-  
-  <p class="legal-text">
-    Soweit personenbezogene Daten an Anbieter mit Sitz außerhalb der Europäischen Union 
-    übermittelt werden (insbesondere Vercel, USA), erfolgt dies ausschließlich unter Einhaltung 
-    eines angemessenen Datenschutzniveaus. Hierzu nutzen wir:
-  </p>
-  <ul class="legal-text">
-    <li>EU-Standardvertragsklauseln (Art. 46 Abs. 2 lit. c DSGVO)</li>
-    <li>EU-US Data Privacy Framework (sofern der Anbieter zertifiziert ist)</li>
-    <li>Zusätzliche technische und organisatorische Maßnahmen zur Datensicherheit</li>
-  </ul>
- 
-  <h2 id="section-15">15. Änderungen dieser Datenschutzerklärung</h2>
+  <h2 id="section-17">17. Änderungen dieser Datenschutzerklärung</h2>
   
   <p class="legal-text">
     Wir behalten uns vor, diese Datenschutzerklärung anzupassen, damit sie stets den aktuellen 
@@ -564,8 +599,8 @@
   </p>
  
   <div class="info-box">
-    <strong>📅 Stand dieser Datenschutzerklärung:</strong> Mai 2026<br>
-    <strong>Version:</strong> 1.0
+    <strong>📅 Stand dieser Datenschutzerklärung:</strong> November 2026<br>
+    <strong>Version:</strong> 1.1
   </div>
  
   <div class="warning-box">

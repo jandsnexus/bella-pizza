@@ -183,6 +183,24 @@
     footer { text-align: center; padding: 30px; color: #777; }
     footer a { color: #c62828; text-decoration: none; font-size: 12px; }
 
+    /* Pflichtangaben direkt über dem Bestellknopf */
+    .legal-info { margin: 10px 0 12px; padding: 10px 12px; background: #f9f6f2; border-radius: 8px; font-size: 11.5px; color: #555; line-height: 1.5; }
+    .legal-info div + div { margin-top: 4px; }
+    .legal-info a { color: #c62828; text-decoration: underline; }
+    .price-note { font-size: 12px; color: #888; margin: 0 0 14px; }
+    .price-note a { color: #c62828; }
+
+    /* Allergene & Zusatzstoffe */
+    .allergen-line { font-size: 11.5px; color: #8a6d3b; margin: -2px 0 6px; }
+    .allergen-legend { width: 80%; margin: 0 auto 30px; background: white; padding: 24px 30px; border-radius: 12px; box-shadow: 0 2px 12px rgba(0,0,0,0.08); box-sizing: border-box; font-size: 13px; color: #555; }
+    .allergen-legend h2 { margin: 0 0 6px; font-size: 20px; color: #333; }
+    .allergen-legend .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 24px; margin-top: 10px; }
+    .allergen-legend .missing { background: #fffbeb; border: 1px solid #fde68a; color: #92400e; border-radius: 8px; padding: 10px 12px; margin: 10px 0; }
+    @media (max-width: 768px) {
+      .allergen-legend { width: calc(100% - 24px); padding: 18px; }
+      .allergen-legend .cols { grid-template-columns: 1fr; }
+    }
+
     #mobileCatBar {
       display: none; position: sticky; top: 70px; z-index: 40;
       background: white; box-shadow: 0 2px 8px rgba(0,0,0,0.08);
@@ -460,6 +478,7 @@
       </div>
       <button onclick="filterMenu()">🔎</button>
     </div>
+    <p class="price-note">Alle Preise in Euro inkl. MwSt. · <a href="#allergene">Allergene &amp; Zusatzstoffe</a></p>
     <div id="menuRoot"></div>
   </section>
 
@@ -505,7 +524,7 @@
       <div style="font-weight:bold;margin:10px 0 8px;font-size:14px">📋 Deine Daten</div>
       <input type="text" id="custName" placeholder="Vor- und Nachname *" autocomplete="name">
       <input type="tel" id="custPhone" placeholder="Telefonnummer *" inputmode="tel" autocomplete="tel">
-      <input type="email" id="custEmail" placeholder="E-Mail (für Quittung) *" inputmode="email" autocomplete="email">
+      <input type="email" id="custEmail" placeholder="E-Mail (für Bestellbestätigung)" inputmode="email" autocomplete="email">
       <div id="addressFields">
         <input type="text" id="custStreet" placeholder="Straße und Hausnummer *" autocomplete="street-address">
         <input type="text" id="custCity" placeholder="Ort *" autocomplete="address-level2">
@@ -520,17 +539,25 @@
         </button>
         <button type="button" class="payment-method-btn" data-method="card" onclick="selectPayment(this, 'card')">
           <span class="icon">💳</span>
-          <span>EC-Karte</span>
-          <span class="stripe-info">online via Stripe</span>
+          <span>Online bezahlen</span>
+          <span class="stripe-info">Karte, PayPal, Apple/Google Pay</span>
         </button>
       </div>
 
       <textarea id="custNote" placeholder="Anmerkungen (optional)" rows="2" style="resize:none"></textarea>
 
-      <label style="display:flex;align-items:flex-start;gap:8px;margin:8px 0 4px;cursor:pointer;font-weight:normal;color:#555;font-size:12px;line-height:1.5">
-        <input type="checkbox" id="dsgvoCheck" style="margin:3px 0 0 0;width:auto;flex-shrink:0;cursor:pointer" onchange="updateBtn()">
-        <span>Ich habe die <a href="datenschutz.html" target="_blank" style="color:#c62828;text-decoration:underline">Datenschutzerklärung</a> gelesen und akzeptiere sie. Mit dem Klick auf "Bestellen" willige ich in die Verarbeitung meiner Daten zur Abwicklung der Bestellung ein.</span>
+      <label id="ageCheckWrap" style="display:none;align-items:flex-start;gap:8px;margin:8px 0 4px;cursor:pointer;font-weight:normal;color:#991b1b;font-size:12px;line-height:1.5;background:#fef2f2;border:1px solid #fecaca;border-radius:8px;padding:8px 10px">
+        <input type="checkbox" id="ageCheck" style="margin:3px 0 0 0;width:auto;flex-shrink:0;cursor:pointer" onchange="updateBtn()">
+        <span>🔞 Deine Bestellung enthält Alkohol. Ich bestätige, dass ich mindestens 18 Jahre alt bin. Bei der Übergabe wird der Ausweis kontrolliert – ohne Nachweis können alkoholische Getränke nicht übergeben werden.</span>
       </label>
+
+      <div id="legalInfo" class="legal-info">
+        <div>Alle Preise inkl. MwSt. · Keine Liefergebühr (Mindestbestellwert je nach PLZ)</div>
+        <div id="legalPayInfo">Zahlung: bar bei Lieferung bzw. Abholung</div>
+        <div>Voraussichtliche Wartezeit: ca. 30–45 Min (So. &amp; Feiertage ca. 45–60 Min)</div>
+        <div>Für Speisen und Getränke besteht kein Widerrufsrecht (schnell verderblich bzw. Lieferung zu einem bestimmten Zeitpunkt).</div>
+        <div>Deine Daten verwenden wir nur zur Abwicklung der Bestellung – mehr in der <a href="datenschutz.html" target="_blank">Datenschutzerklärung</a>. Anbieter: siehe <a href="impressum.html" target="_blank">Impressum</a>.</div>
+      </div>
     </div>
 
     <button class="checkout" id="checkoutBtn" onclick="checkout()">Artikel hinzufügen</button>
@@ -547,7 +574,6 @@
         <div>
           <div style="font-size:22px;font-weight:bold;color:#c62828">Bella Pizza</div>
           <div style="color:#888;font-size:14px">Italienisch · Indisch · Asiatisch</div>
-          <div style="color:#f59e0b;font-size:16px;margin-top:2px">★★★★☆ <span style="color:#888;font-size:13px">(4.2 · 128 Bewertungen)</span></div>
         </div>
       </div>
 
@@ -570,7 +596,7 @@
       <div style="background:#f0f9ff;border-radius:10px;padding:18px">
         <div style="font-weight:bold;margin-bottom:8px;color:#075985">💳 Sichere Online-Zahlung</div>
         <div style="color:#075985;font-size:14px;line-height:1.5">
-          EC-Karten-Zahlung erfolgt verschlüsselt über <strong>Stripe</strong>. Apple Pay und Google Pay werden ebenfalls unterstützt.
+          Die Online-Zahlung läuft verschlüsselt über <strong>Stripe</strong> – je nach Gerät mit Kreditkarte, PayPal, Apple Pay oder Google Pay. Die verfügbaren Zahlarten siehst du auf der Bezahlseite.
         </div>
       </div>
     </div>
@@ -585,12 +611,35 @@
   </div>
 </section>
 
+<section class="allergen-legend" id="allergene">
+  <h2>Allergene &amp; Zusatzstoffe</h2>
+  <div>Die Kennzeichnung steht bei jedem Gericht unter der Beschreibung (z. B. „A, G, 3“).</div>
+  <div id="allergenMissing" class="missing" style="display:none">
+    Für einige Gerichte ergänzen wir die Angaben gerade. Bis dahin gilt: Bitte frag vor deiner Bestellung telefonisch nach
+    (<a href="tel:+4981069956022" style="color:#92400e">08106 9956022</a>), wenn du eine Allergie oder Unverträglichkeit hast.
+  </div>
+  <div class="cols">
+    <div>
+      <strong>Allergene</strong><br>
+      A Glutenhaltiges Getreide<br>B Krebstiere<br>C Eier<br>D Fisch<br>E Erdnüsse<br>F Soja<br>G Milch/Laktose<br>
+      H Schalenfrüchte (Nüsse)<br>I Sellerie<br>J Senf<br>K Sesam<br>L Schwefeldioxid/Sulfite<br>M Lupinen<br>N Weichtiere
+    </div>
+    <div>
+      <strong>Zusatzstoffe</strong><br>
+      1 mit Farbstoff<br>2 mit Konservierungsstoff<br>3 mit Antioxidationsmittel<br>4 mit Geschmacksverstärker<br>
+      5 geschwefelt<br>6 geschwärzt<br>7 gewachst<br>8 mit Phosphat<br>9 mit Süßungsmittel(n)<br>10 enthält eine Phenylalaninquelle<br>
+      11 koffeinhaltig<br>12 chininhaltig
+    </div>
+  </div>
+</section>
+
 <footer>
   © 2026 Bella Pizza · Inh. Jasdeep Singh · Vaterstetten
   <br>Italienisch · Indisch · Asiatisch · Frisch gebacken und schnell geliefert
   <br><br>
   <a href="impressum.html">Impressum</a> ·
-  <a href="datenschutz.html">Datenschutz</a>
+  <a href="datenschutz.html">Datenschutz</a> ·
+  <a href="#allergene">Allergene &amp; Zusatzstoffe</a>
 </footer>
 
 <button id="floatCartBtn" onclick="openCart()">
@@ -1049,6 +1098,36 @@
 
   function fmt(n) { return n.toFixed(2).replace('.', ',') + ' €'; }
   function escapeAttr(s) { return String(s).replace(/'/g, "\\'").replace(/"/g, '&quot;'); }
+  function escapeHtml(s) {
+    if (s === null || s === undefined) return '';
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+  }
+
+  // Bestellnummer: zufällig, nicht erratbar (früher: letzte 6 Ziffern der Uhrzeit → Dopplungen möglich)
+  function makeOrderNumber() {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    const bytes = new Uint8Array(6);
+    (window.crypto || window.msCrypto).getRandomValues(bytes);
+    let s = '';
+    bytes.forEach(b => { s += chars[b % chars.length]; });
+    return 'BP-' + s;
+  }
+
+  // Gehört ein Warenkorb-Artikel zu einer Kategorie mit Altersgrenze (Bier/Wein)?
+  function isAgeRestrictedName(cartName) {
+    for (const cat of MENU) {
+      if (!cat.ageRestricted) continue;
+      for (const item of cat.items) {
+        if (cartName === item.name || cartName.startsWith(item.name + ' (')) return true;
+      }
+    }
+    return false;
+  }
+  function cartHasAgeRestricted() { return cart.some(i => isAgeRestrictedName(i.name)); }
+
+  function statusLink(orderDocId) {
+    return window.location.origin + window.location.pathname.replace(/[^/]*$/, '') + 'status.html?id=' + encodeURIComponent(orderDocId);
+  }
 
   // Prüft ob ein Cart-Item eine Pizza ist (für Extras)
   function isPizzaItem(itemName) {
@@ -1075,13 +1154,13 @@
   // ════════════════════════════════════════════════════════════
   // EMAIL-VERSAND (via Vercel API → Resend)
   // ════════════════════════════════════════════════════════════
-  async function sendOrderEmail(to, type, data) {
-    if (!to || !to.includes('@')) return;
+  // Eingangsbestätigung: Der Server liest Empfänger und Inhalt selbst aus der Datenbank.
+  async function sendOrderReceivedEmail(orderId) {
     try {
       const res = await fetch(`${API_BASE}/api/send-email`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ to, type, data }),
+        body: JSON.stringify({ type: 'order_received', orderId }),
       });
       const result = await res.json();
       if (result.success) {
@@ -1099,14 +1178,14 @@
   async function checkPaymentReturn() {
     const params = new URLSearchParams(window.location.search);
     const paidOrderId = params.get('paid');
-    const orderNrFromUrl = params.get('order_nr'); // NEU: direkt aus URL
     const cancelledOrderId = params.get('cancelled');
     const sessionId = params.get('session_id');
+    const validId = id => typeof id === 'string' && /^[A-Za-z0-9]{10,40}$/.test(id);
 
-    if (paidOrderId && sessionId) {
+    if (paidOrderId && sessionId && validId(paidOrderId)) {
       try {
         console.log('[Stripe] Verifiziere Zahlung:', sessionId);
-        const res = await fetch(`${API_BASE}/api/verify-payment?session_id=${sessionId}`);
+        const res = await fetch(`${API_BASE}/api/verify-payment?session_id=${encodeURIComponent(sessionId)}&order_id=${encodeURIComponent(paidOrderId)}`);
         console.log('[Stripe] HTTP-Status:', res.status);
 
         const rawText = await res.text();
@@ -1134,24 +1213,23 @@
           });
           console.log('[Stripe] Status auf "new" gesetzt für:', paidOrderId);
           
-          // Bestellnummer für Tracking-Link
-          let orderNumber = orderNrFromUrl || paidOrderId;
-          let orderData = null;
-          if (!orderNrFromUrl || true) {
-            try {
-              const snap = await getDoc(doc(window.firebaseDB, 'orders', paidOrderId));
-              if (snap.exists()) {
-                orderData = snap.data();
-                if (orderData.orderNumber) orderNumber = orderData.orderNumber;
-              }
-            } catch(e) { console.error('[Stripe] Konnte Bestelldaten nicht holen:', e); }
-          }
-          
-          // Keine Email bei Stripe-Zahlung - die Bestätigungs-Email kommt erst,
-          // wenn der Admin die Bestellung im Dashboard bestätigt.
-          
-          const statusUrl = window.location.origin + window.location.pathname.replace(/[^/]*$/, '') + 'status.html?id=' + orderNumber;
-          document.getElementById('paymentSuccessText').innerHTML = `Zahlung erfolgreich! Bestellung <strong>${orderNumber}</strong> wird vorbereitet. <a href="${statusUrl}" target="_blank" style="color:white;text-decoration:underline;margin-left:6px;font-weight:bold">📱 Status verfolgen</a>`;
+          // Bestellnummer für die Anzeige
+          let orderNumber = '';
+          try {
+            const snap = await getDoc(doc(window.firebaseDB, 'orders', paidOrderId));
+            if (snap.exists() && snap.data().orderNumber) orderNumber = snap.data().orderNumber;
+          } catch(e) { console.error('[Stripe] Konnte Bestelldaten nicht holen:', e); }
+
+          // Gesetzlich vorgeschrieben: Eingang der Bestellung sofort per Mail bestätigen
+          sendOrderReceivedEmail(paidOrderId);
+
+          // Warenkorb leeren – die Bestellung ist bezahlt
+          cart = [];
+          try { localStorage.removeItem('bp_cart'); } catch(e) {}
+          renderCart();
+
+          const statusUrl = statusLink(paidOrderId);
+          document.getElementById('paymentSuccessText').innerHTML = `Zahlung erfolgreich! Bestellung <strong>${escapeHtml(orderNumber)}</strong> ist eingegangen. <a href="${statusUrl}" target="_blank" style="color:white;text-decoration:underline;margin-left:6px;font-weight:bold">📱 Status verfolgen</a>`;
           document.getElementById('paymentSuccessBanner').style.display = 'block';
           window.history.replaceState({}, '', window.location.pathname);
         } else {
@@ -1173,7 +1251,7 @@
         console.error('[Stripe] Verify-Fehler:', e); 
         alert('⚠️ Fehler beim Bestätigen der Zahlung.\n\nTechnisch: ' + (e.message || e) + '\n\nBitte ruf uns an: 08106 9956022');
       }
-    } else if (cancelledOrderId) {
+    } else if (cancelledOrderId && validId(cancelledOrderId)) {
       try {
         const { doc, updateDoc } = window.firebaseHelpers;
         await updateDoc(doc(window.firebaseDB, 'orders', cancelledOrderId), {
@@ -1300,6 +1378,7 @@
 
   function renderMenu() {
     let html = '';
+    let missingAllergens = 0;
     MENU.forEach(cat => {
       const newBadge = cat.isNewCategory ? '<span class="new-badge">NEU</span>' : '';
       const mainBadge = cat.mainDish ? '<span class="main-dish-badge">🎉 -10% Abholrabatt</span>' : '';
@@ -1311,11 +1390,14 @@
         const hasSizes = !!item.sizes;
         const priceLabel = hasSizes ? 'ab ' + fmt(item.price) : fmt(item.price);
         const itemNewBadge = item.isNew ? '<span class="new-badge">NEU</span>' : '';
+        const allergenText = (typeof item.allergens === 'string' && item.allergens.trim()) ? item.allergens.trim() : '';
+        if (!allergenText) missingAllergens++;
         html += `<div class="product" data-cat="${cat.id}" data-id="${productId}">
           <div class="product-row">
             <div class="product-info">
               <h3>${item.name}${itemNewBadge}</h3>
               <p>${item.desc || ''}</p>
+              ${allergenText ? `<div class="allergen-line">Allergene/Zusatzstoffe: ${escapeHtml(allergenText)}</div>` : ''}
               <div class="price">${priceLabel}</div>
             </div>
             <button class="add" onclick="onAddClick('${productId}', ${item.price}, '${escapeAttr(item.name)}', ${cat.mainDish}, ${hasSizes})">+</button>
@@ -1344,6 +1426,8 @@
       });
     });
     document.getElementById('menuRoot').innerHTML = html;
+    const missingBox = document.getElementById('allergenMissing');
+    if (missingBox) missingBox.style.display = missingAllergens > 0 ? 'block' : 'none';
     if (SHOP_STATUS.closed) document.querySelectorAll('.add').forEach(b => b.disabled = true);
   }
 
@@ -1504,21 +1588,28 @@
       btn.style.background = '#f59e0b';
       return;
     }
-    // DSGVO-Check prüfen (nur wenn Formular sichtbar ist)
-    const dsgvoCheck = document.getElementById('dsgvoCheck');
-    const customerForm = document.getElementById('customerForm');
-    if (customerForm && customerForm.style.display !== 'none' && dsgvoCheck && !dsgvoCheck.checked) {
-      btn.textContent = '☑️ Datenschutz akzeptieren ↑';
+    // Altersbestätigung, wenn Alkohol im Warenkorb ist
+    const ageWrap = document.getElementById('ageCheckWrap');
+    const needsAge = cartHasAgeRestricted();
+    if (ageWrap) ageWrap.style.display = needsAge ? 'flex' : 'none';
+    const ageCheck = document.getElementById('ageCheck');
+    if (needsAge && ageCheck && !ageCheck.checked) {
+      btn.textContent = '🔞 Alter bestätigen ↑';
       btn.style.background = '#f59e0b';
       return;
     }
-    if (paymentMethod === 'card') {
-      btn.textContent = `💳 Mit EC-Karte bezahlen (${fmt(totals.total)})`;
-      btn.style.background = '#635bff';
-    } else {
-      btn.textContent = `🍕 Jetzt bestellen (${fmt(totals.total)})`;
-      btn.style.background = '#c62828';
+
+    const payInfo = document.getElementById('legalPayInfo');
+    if (payInfo) {
+      payInfo.textContent = paymentMethod === 'card'
+        ? 'Zahlung: online über Stripe – nach dem Klick geht es zur Bezahlseite.'
+        : (isDelivery ? 'Zahlung: bar bei Lieferung' : 'Zahlung: bar bei Abholung im Restaurant');
     }
+
+    // Gesetzlich vorgeschriebene Beschriftung (§ 312j BGB, „Button-Lösung“):
+    // nur „Zahlungspflichtig bestellen“ – der Gesamtbetrag steht direkt darüber.
+    btn.textContent = 'Zahlungspflichtig bestellen';
+    btn.style.background = paymentMethod === 'card' ? '#635bff' : '#c62828';
   }
 
   function openCart() {
@@ -1569,7 +1660,7 @@
       return; 
     }
     
-    if (paymentMethod === 'card' && !email) { alert('Bei EC-Karten-Zahlung bitte E-Mail eingeben (für Quittung).'); return; }
+    if (paymentMethod === 'card' && !email) { alert('Bei Online-Zahlung bitte E-Mail eingeben (für die Bestellbestätigung).'); return; }
     
     // Email-Regex (richtige Validierung)
     if (email) {
@@ -1582,11 +1673,13 @@
     
     if (isDelivery && !street) { alert('Bitte Straße und Nr. eingeben.'); return; }
 
-    // DSGVO-Einwilligung prüfen
-    const dsgvoCheck = document.getElementById('dsgvoCheck');
-    if (!dsgvoCheck || !dsgvoCheck.checked) {
-      alert('Bitte akzeptiere die Datenschutzerklärung, um fortzufahren.');
-      return;
+    // Altersbestätigung bei Alkohol
+    if (cartHasAgeRestricted()) {
+      const ageCheck = document.getElementById('ageCheck');
+      if (!ageCheck || !ageCheck.checked) {
+        alert('Deine Bestellung enthält Alkohol. Bitte bestätige, dass du mindestens 18 Jahre alt bist.');
+        return;
+      }
     }
 
     // ════════════════════════════════════════════════════════════
@@ -1745,10 +1838,10 @@
     try {
       const { collection, addDoc, serverTimestamp } = window.firebaseHelpers;
       const db = window.firebaseDB;
-      const orderNr = 'BP-' + Date.now().toString().slice(-6);
+      const orderNr = makeOrderNumber();
       const paymentLabel = paymentMethod === 'bar'
         ? (isDelivery ? 'Bar bei Lieferung' : 'Bar im Restaurant')
-        : 'EC-Karte (Stripe)';
+        : 'Online-Zahlung (Stripe)';
 
       const initialStatus = paymentMethod === 'card' ? 'awaiting_payment' : 'new';
 
@@ -1762,6 +1855,7 @@
         time, payment: paymentLabel, paymentMethod, note,
         items: cart.map(i => {
           const item = { name: i.name, price: i.price, qty: i.qty, mainDish: i.mainDish || false };
+          if (isAgeRestrictedName(i.name)) item.ageRestricted = true;
           if (i.extras && i.extras.length > 0) {
             item.extras = i.extras;
             item.priceWithExtras = getItemTotal(i);
@@ -1777,30 +1871,17 @@
 
       if (paymentMethod === 'card') {
         const returnUrl = window.location.origin + window.location.pathname;
-        // Stripe-Items: Pizza-Name + Extras-Info
-        const stripeItems = cart.map(i => {
-          let name = i.name;
-          if (i.extras && i.extras.length > 0) {
-            name += ' [+ ' + i.extras.map(e => e.name).join(', ') + ']';
-          }
-          return { name, qty: i.qty };
-        });
         try {
           console.log('[Stripe] Erstelle Checkout-Session...');
+          // Der Server liest die Bestellung selbst aus der Datenbank und
+          // berechnet den Betrag neu – der Browser schickt keinen Preis mehr.
           const res = await fetch(`${API_BASE}/api/create-checkout`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              orderId: docRef.id,
-              orderNumber: orderNr,
-              total: totals.total,
-              customerName: name,
-              customerEmail: email,
-              items: stripeItems,
-              returnUrl: returnUrl,
-            }),
+            body: JSON.stringify({ orderId: docRef.id, returnUrl }),
           });
-          const data = await res.json();
+          let data = {};
+          try { data = await res.json(); } catch (_) { data = { error: 'Server-Fehler (HTTP ' + res.status + ')' }; }
           console.log('[Stripe] Antwort:', data);
           if (data.url) {
             window.location.href = data.url;
@@ -1825,10 +1906,10 @@
           throw stripeErr;
         }
       } else {
-        showSuccess(orderNr);
+        // Gesetzlich vorgeschrieben: Eingang der Bestellung sofort per Mail bestätigen
+        if (email) sendOrderReceivedEmail(docRef.id);
+        showSuccess(orderNr, docRef.id, !!email);
         window.extrasAlreadyAsked = false; // Reset für nächste Bestellung
-        // Keine Email beim Bestellen - die Bestätigungs-Email kommt erst,
-        // wenn der Admin die Bestellung im Dashboard bestätigt.
       }
     } catch (e) {
       console.error('Bestellfehler:', e);
@@ -1840,7 +1921,7 @@
     }
   }
 
-  function showSuccess(orderNr) {
+  function showSuccess(orderNr, orderDocId, hasEmail) {
     cart = []; plzValid = false;
     window.extrasAlreadyAsked = false; // Reset für nächste Bestellung
     isSubmitting = false; // Doppelklick-Schutz aufheben
@@ -1852,15 +1933,15 @@
     ['custName','custPhone','custEmail','custStreet','custCity','custNote'].forEach(id => {
       const el = document.getElementById(id); if (el) el.value = '';
     });
-    // DSGVO-Checkbox zurücksetzen
-    const dsgvoCheck = document.getElementById('dsgvoCheck');
-    if (dsgvoCheck) dsgvoCheck.checked = false;
+    // Altersbestätigung zurücksetzen
+    const ageCheck = document.getElementById('ageCheck');
+    if (ageCheck) ageCheck.checked = false;
     const msg = document.getElementById('orderMsg');
-    const statusUrl = window.location.origin + window.location.pathname.replace(/[^/]*$/, '') + 'status.html?id=' + orderNr;
+    const statusUrl = statusLink(orderDocId);
     msg.style.cssText = 'display:block;margin-top:12px;padding:16px;border-radius:10px;font-size:14px;text-align:center;background:#dcfce7;color:#166534;border:1px solid #bbf7d0';
     msg.innerHTML = `
-      ✅ <strong>Bestellung ${orderNr} erfolgreich!</strong><br>
-      <span style="font-size:13px">Wir rufen dich bald an. Danke! 🍕</span><br><br>
+      ✅ <strong>Bestellung ${escapeHtml(orderNr)} ist eingegangen!</strong><br>
+      <span style="font-size:13px">${hasEmail ? 'Du bekommst gleich eine Eingangsbestätigung per E-Mail. ' : ''}Danke! 🍕</span><br><br>
       <a href="${statusUrl}" target="_blank" style="display:inline-block;background:#c62828;color:white;padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:bold;font-size:13px;margin-top:4px">📱 Bestellstatus live verfolgen</a><br>
       <span style="font-size:11px;color:#666;margin-top:8px;display:block">Speichere diesen Link, um den Lieferstatus zu sehen.</span>
     `;

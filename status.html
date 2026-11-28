@@ -195,7 +195,7 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-app.js";
-    import { getFirestore, doc, getDoc, onSnapshot, collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore.js";
+    import { getFirestore, doc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyCaV_-eu1N608JclSXuYPntouw91Srlk4A",
@@ -210,7 +210,7 @@
     const db = getFirestore(app);
 
     window.firebaseDB = db;
-    window.firebaseHelpers = { doc, getDoc, onSnapshot, collection, query, where, getDocs };
+    window.firebaseHelpers = { doc, onSnapshot };
     window.dispatchEvent(new Event('firebaseReady'));
   </script>
 </head>
@@ -241,116 +241,83 @@
 
 <script>
   const STATUS_INFO = {
-    awaiting_payment: { 
-      icon: '💳', label: 'Wartet auf Zahlung', 
-      detail: 'Bitte schließe die Bezahlung ab.',
-      cssClass: 'status-awaiting'
-    },
-    new: { 
-      icon: '🆕', label: 'Bestellung eingegangen', 
-      detail: 'Wir prüfen deine Bestellung und melden uns gleich mit der Lieferzeit.',
-      cssClass: 'status-new'
-    },
-    confirmed: { 
-      icon: '✅', label: 'Bestellung bestätigt', 
-      detail: 'Wir haben deine Bestellung angenommen und beginnen gleich mit der Zubereitung.',
-      cssClass: 'status-confirmed'
-    },
-    preparing: { 
-      icon: '🔥', label: 'Wird gerade zubereitet', 
-      detail: 'Unsere Köche sind dran! Frisch und lecker für dich.',
-      cssClass: 'status-preparing'
-    },
-    ready: { 
-      icon: '📦', label: 'Fertig zur Abholung', 
-      detail: 'Deine Bestellung ist fertig. Du kannst sie jetzt abholen.',
-      cssClass: 'status-ready'
-    },
-    delivering: { 
-      icon: '🚴', label: 'Unterwegs zu dir', 
-      detail: 'Der Fahrer ist losgefahren und kommt gleich bei dir an!',
-      cssClass: 'status-delivering'
-    },
-    completed: { 
-      icon: '✔️', label: 'Bestellung abgeschlossen', 
-      detail: 'Vielen Dank! Wir hoffen es hat dir geschmeckt! 🍕',
-      cssClass: 'status-completed'
-    },
-    cancelled: { 
-      icon: '❌', label: 'Bestellung storniert', 
-      detail: 'Diese Bestellung wurde leider storniert.',
-      cssClass: 'status-cancelled'
-    },
+    awaiting_payment: { icon: '💳', label: 'Wartet auf Zahlung', detail: 'Bitte schließe die Bezahlung ab.', cssClass: 'status-awaiting' },
+    new:        { icon: '🆕', label: 'Bestellung eingegangen', detail: 'Wir prüfen deine Bestellung und bestätigen sie gleich.', cssClass: 'status-new' },
+    confirmed:  { icon: '✅', label: 'Bestellung bestätigt', detail: 'Wir haben deine Bestellung angenommen und beginnen gleich mit der Zubereitung.', cssClass: 'status-confirmed' },
+    preparing:  { icon: '🔥', label: 'Wird gerade zubereitet', detail: 'Unsere Köche sind dran – frisch und lecker für dich.', cssClass: 'status-preparing' },
+    ready:      { icon: '📦', label: 'Fertig', detail: 'Deine Bestellung ist fertig.', cssClass: 'status-ready' },
+    delivering: { icon: '🚴', label: 'Unterwegs zu dir', detail: 'Der Fahrer ist losgefahren und kommt gleich bei dir an!', cssClass: 'status-delivering' },
+    completed:  { icon: '✔️', label: 'Bestellung abgeschlossen', detail: 'Vielen Dank! Wir hoffen, es hat dir geschmeckt! 🍕', cssClass: 'status-completed' },
+    cancelled:  { icon: '❌', label: 'Bestellung storniert', detail: 'Diese Bestellung wurde leider storniert.', cssClass: 'status-cancelled' },
   };
 
-  function fmt(n) { return Number(n).toFixed(2).replace('.', ',') + ' €'; }
-  
+  function fmt(n) { return (Number(n) || 0).toFixed(2).replace('.', ',') + ' €'; }
+
   // XSS-Schutz: HTML-Sonderzeichen escapen
   function escapeHtml(str) {
     if (str === null || str === undefined) return '';
     return String(str)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#039;');
-  }
-  function fmtTime(date) {
-    if (!date) return '';
-    const d = date instanceof Date ? date : new Date(date);
-    return d.getHours().toString().padStart(2,'0') + ':' + d.getMinutes().toString().padStart(2,'0');
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#039;');
   }
 
-  function getProgress(status) {
-    const order = ['new', 'confirmed', 'preparing', 'ready', 'delivering', 'completed'];
-    const idx = order.indexOf(status);
-    return idx;
+  function toDate(v) {
+    if (!v) return null;
+    if (v.toDate) return v.toDate();
+    const d = v instanceof Date ? v : new Date(v);
+    return isNaN(d) ? null : d;
   }
+  function fmtTime(d) { return d ? d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Berlin' }) : ''; }
 
-  // Berechnet die Lieferzeit-Angabe je nach Wochentag
+  // Bayerische Feiertage – automatisch für jedes Jahr berechnet
+  function easterSunday(y) {
+    const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25);
+    const g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4;
+    const l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+    return new Date(Date.UTC(y, Math.floor((h + l - 7 * m + 114) / 31) - 1, ((h + l - 7 * m + 114) % 31) + 1));
+  }
+  function isBavarianHoliday(y, mo, d) {
+    const key = mo * 100 + d;
+    if ([101, 106, 501, 815, 1003, 1101, 1225, 1226].includes(key)) return true;
+    const e = easterSunday(y).getTime(), day = 86400000;
+    const t = Date.UTC(y, mo - 1, d);
+    return [-2, 1, 39, 50, 60].some(off => e + off * day === t);
+  }
   function getLieferzeitText() {
-    const now = new Date();
-    const day = now.getDay(); // 0=Sonntag, 1=Montag, ..., 6=Samstag
-    // Feiertage Bayern - 2026 und 2027 (vor Jahreswechsel ergänzen!)
-    const feiertage = [
-      // 2026
-      '2026-01-01', '2026-01-06', '2026-04-03', '2026-04-06',
-      '2026-05-01', '2026-05-14', '2026-05-25', '2026-06-04',
-      '2026-08-15', '2026-10-03', '2026-11-01', '2026-12-25', '2026-12-26',
-      // 2027
-      '2027-01-01', '2027-01-06', '2027-03-26', '2027-03-29',
-      '2027-05-01', '2027-05-06', '2027-05-17', '2027-05-27',
-      '2027-08-15', '2027-10-03', '2027-11-01', '2027-12-25', '2027-12-26'
-    ];
-    const heute = now.getFullYear() + '-' +
-      String(now.getMonth() + 1).padStart(2, '0') + '-' +
-      String(now.getDate()).padStart(2, '0');
-    const istFeiertag = feiertage.includes(heute);
-    const istSonntag = day === 0;
-
-    if (istSonntag || istFeiertag) {
-      return { min: 45, max: 60, label: istFeiertag ? 'Feiertag' : 'Sonntag' };
-    }
-    return { min: 30, max: 45, label: 'Mo-Fr' };
+    const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Berlin', year: 'numeric', month: 'numeric', day: 'numeric', weekday: 'short' })
+      .formatToParts(new Date()).map(x => [x.type, x.value]));
+    if (p.weekday === 'Sun' || isBavarianHoliday(+p.year, +p.month, +p.day)) return { min: 45, max: 60 };
+    return { min: 30, max: 45 };
   }
+
+  function progressHtml(order) {
+    const isDelivery = order.type === 'lieferung';
+    const steps = isDelivery
+      ? [['new', 'Eingang'], ['confirmed', 'Bestätigt'], ['preparing', 'Küche'], ['delivering', 'Unterwegs'], ['completed', 'Geliefert']]
+      : [['new', 'Eingang'], ['confirmed', 'Bestätigt'], ['preparing', 'Küche'], ['ready', 'Fertig'], ['completed', 'Abgeholt']];
+    const orderIdx = ['new', 'confirmed', 'preparing', 'ready', 'delivering', 'completed'];
+    const cur = orderIdx.indexOf(order.status);
+    const bars = steps.map(([s]) => `<div class="progress-step ${orderIdx.indexOf(s) <= cur ? 'active' : ''}"></div>`).join('');
+    const labels = steps.map(([, l]) => `<div class="progress-label">${l}</div>`).join('');
+    return `<div class="progress-bar" style="margin-bottom:0">${bars}</div><div class="progress-labels" style="margin-bottom:20px">${labels}</div>`;
+  }
+
+  let searchedOrderId = '';
 
   function renderOrder(order) {
     const main = document.getElementById('mainContent');
-
     if (!order) {
       main.innerHTML = `
         <h1>❌ Bestellung nicht gefunden</h1>
-        <p>Die Bestellung <strong>${escapeHtml(searchedOrderId || 'unbekannt')}</strong> konnte leider nicht gefunden werden.</p>
-        <p>Falls Sie eine Bestellung aufgegeben haben, überprüfen Sie bitte den Link aus Ihrer Bestätigung.</p>
+        <p>Die Bestellung konnte leider nicht gefunden werden.</p>
+        <p>Bitte verwende den Link aus deiner Bestellbestätigung bzw. von der Bestellseite.</p>
         <div class="help-box">
-          Bei Fragen rufen Sie uns gerne an: <br>
+          Bei Fragen ruf uns gerne an: <br>
           <a href="tel:+4981069956022">📞 08106 9956022</a>
-        </div>
-      `;
+        </div>`;
       return;
     }
 
-    // Stornierte Bestellung → eigene Anzeige
     if (order.status === 'cancelled') {
       main.innerHTML = `
         <div class="order-number">Bestellung ${escapeHtml(order.orderNumber)}</div>
@@ -362,199 +329,123 @@
         <div class="help-box">
           Bei Fragen ruf uns gerne an: <br>
           <a href="tel:+4981069956022">📞 08106 9956022</a>
-        </div>
-      `;
+        </div>`;
       return;
     }
 
-    // Lieferzeit-Text berechnen
-    const lz = getLieferzeitText();
-    const typeText = order.type === 'lieferung' ? 'geliefert' : 'fertig zur Abholung';
+    const info = STATUS_INFO[order.status] || STATUS_INFO.new;
+    const isDelivery = order.type === 'lieferung';
+    let detail = info.detail;
+    if (order.status === 'ready') detail = isDelivery ? 'Deine Bestellung ist fertig und geht gleich raus.' : 'Deine Bestellung ist fertig. Du kannst sie jetzt abholen.';
 
-    // Bestellung Items
-    const itemsHtml = (order.items || []).map(item => {
-      let extrasHtml = '';
-      if (item.extras && item.extras.length > 0) {
-        extrasHtml = `<div class="item-extras">+ ${escapeHtml(item.extras.map(e => e.name).join(', '))}</div>`;
+    // Zeit: die vom Restaurant gesetzte Zeit hat Vorrang, sonst Standard-Wartezeit
+    const readyAt = toDate(order.estimatedReadyAt);
+    let timeBox = '';
+    if (!['completed'].includes(order.status)) {
+      if (readyAt) {
+        timeBox = `<div class="time-box">
+          <div class="label">⏱️ ${isDelivery ? 'Voraussichtliche Lieferung' : 'Abholbereit ab'}</div>
+          <div class="time">ca. ${fmtTime(readyAt)} Uhr</div>
+        </div>`;
+      } else {
+        const lz = getLieferzeitText();
+        timeBox = `<div class="time-box">
+          <div class="label">⏱️ Voraussichtliche Wartezeit</div>
+          <div class="time">${lz.min}–${lz.max} Min</div>
+          <div class="countdown">Die genaue Zeit siehst du hier, sobald wir die Bestellung bestätigt haben.</div>
+        </div>`;
       }
-      const price = item.priceWithExtras || item.price;
-      return `
-        <div>
-          <div class="item-row">
-            <span>${item.qty}× ${escapeHtml(item.name)}</span>
-            <span>${fmt(price * item.qty)}</span>
-          </div>
+    }
+
+    const itemsHtml = (order.items || []).map(item => {
+      const extrasHtml = (item.extras && item.extras.length > 0)
+        ? `<div class="item-extras">+ ${escapeHtml(item.extras.map(e => e.name).join(', '))}</div>` : '';
+      const price = Number(item.priceWithExtras || item.price) || 0;
+      return `<div>
+          <div class="item-row"><span>${escapeHtml(item.qty)}× ${escapeHtml(item.name)}</span><span>${fmt(price * (Number(item.qty) || 0))}</span></div>
           ${extrasHtml}
-        </div>
-      `;
+        </div>`;
     }).join('');
 
+    const c = order.customer || {};
     main.innerHTML = `
       <div class="order-number">Bestellung ${escapeHtml(order.orderNumber)}</div>
-
-      <div class="status-card status-confirmed">
-        <div class="status-icon">🍕</div>
-        <div class="status-label">Vielen Dank für deine Bestellung!</div>
-        <div class="status-detail">Wir haben deine Bestellung erhalten und kümmern uns sofort darum.</div>
+      <div class="status-card ${info.cssClass}">
+        <div class="status-icon">${info.icon}</div>
+        <div class="status-label">${info.label}</div>
+        <div class="status-detail">${detail}</div>
       </div>
-
-      <div class="time-box">
-        <div class="label">⏱️ Voraussichtliche Wartezeit</div>
-        <div class="time">${lz.min}–${lz.max} Min</div>
-        <div class="countdown">Deine Bestellung wird in ca. ${lz.min}–${lz.max} Minuten ${typeText} sein</div>
-      </div>
-
-      <div style="background:#f0f9ff;padding:16px 20px;border-radius:10px;margin:16px 0;font-size:14px;color:#075985;text-align:center;line-height:1.6">
-        📅 <strong>Unsere Lieferzeiten:</strong><br>
-        Montag–Freitag: ca. 30–45 Minuten<br>
-        Sonntag & Feiertage: ca. 45–60 Minuten
-      </div>
-
+      ${order.status !== 'awaiting_payment' ? progressHtml(order) : ''}
+      ${timeBox}
       <div class="customer-box">
-        <strong>👤 ${order.customer ? escapeHtml(order.customer.name) : '—'}</strong><br>
-        ${order.type === 'lieferung' ? '🚴 Lieferung' : '📦 Selbstabholung'}
-        ${order.customer && order.customer.street ? '<br>📍 ' + escapeHtml(order.customer.street) + ', ' + escapeHtml(order.customer.plz || '') + ' ' + escapeHtml(order.customer.city || '') : ''}
+        <strong>👤 ${escapeHtml(c.name || '—')}</strong><br>
+        ${isDelivery ? '🚴 Lieferung' : '📦 Selbstabholung'}
+        ${isDelivery && c.street ? '<br>📍 ' + escapeHtml(c.street) + ', ' + escapeHtml(c.plz || '') + ' ' + escapeHtml(c.city || '') : ''}
         ${order.payment ? '<br>💳 ' + escapeHtml(order.payment) : ''}
       </div>
-
       <div class="order-details">
         <h3>📋 Deine Bestellung</h3>
         ${itemsHtml}
         ${order.discount > 0 ? `<div class="item-row" style="color:#22c55e"><span>🎉 Abholrabatt</span><span>−${fmt(order.discount)}</span></div>` : ''}
-        <div class="total-row">
-          <span>Gesamt</span>
-          <span class="price">${fmt(order.total)}</span>
-        </div>
+        <div class="total-row"><span>Gesamt <span style="font-weight:normal;font-size:12px;color:#888">(inkl. MwSt.)</span></span><span class="price">${fmt(order.total)}</span></div>
       </div>
-
       <div class="help-box">
         Fragen zur Bestellung? <br>
         <a href="tel:+4981069956022">📞 08106 9956022</a>
-      </div>
-    `;
+      </div>`;
   }
 
-  let activeUnsubscribe = null; // Listener-Verwaltung
+  // Bestellungen werden NUR über die geheime, nicht erratbare Dokument-ID geladen.
+  // (Früher ging es auch per Bestellnummer – die war erratbar, so hätte jeder
+  //  fremde Namen und Adressen sehen können.)
+  let retryCount = 0;
+  const MAX_RETRIES = 4;
+  let loaded = false;
 
-  async function loadOrder() {
+  function loadOrder() {
     const params = new URLSearchParams(window.location.search);
-    const orderId = params.get('id');
-
+    const orderId = params.get('id') || '';
+    searchedOrderId = orderId;
     if (!orderId) {
+      loaded = true;
       document.getElementById('mainContent').innerHTML = `
         <h1>❌ Kein Bestellcode</h1>
-        <p>Bitte verwende den Link aus deiner Bestellbestätigung.</p>
-      `;
+        <p>Bitte verwende den Link aus deiner Bestellbestätigung.</p>`;
       return;
     }
+    if (!/^[A-Za-z0-9]{10,40}$/.test(orderId)) { loaded = true; renderOrder(null); return; }
 
-    searchedOrderId = orderId; // Für Fehlermeldungen
-    console.log('[Status] Suche Bestellung:', orderId);
-
-    const { doc, onSnapshot, collection, query, where, getDocs } = window.firebaseHelpers;
-    const db = window.firebaseDB;
-
-    // Beende alten Listener falls vorhanden
-    if (activeUnsubscribe) {
-      activeUnsubscribe();
-      activeUnsubscribe = null;
-    }
-
-    // Reset retry counter
-    retryCount = 0;
-
-    // Strategie:
-    // 1. Falls "id" wie "BP-xxxxxx" aussieht → suche per orderNumber
-    // 2. Falls "id" lang ist (Firebase doc-id) → versuche als Document-ID
-    // 3. Bei Fehler → Fallback auf orderNumber-Suche
-    if (orderId.startsWith('BP-')) {
-      await searchByOrderNumber(orderId);
-    } else {
-      // Vermutlich Firebase Document-ID
-      try {
-        const docRef = doc(db, 'orders', orderId);
-        activeUnsubscribe = onSnapshot(docRef, (snap) => {
-          console.log('[Status] Document-ID Update:', snap.exists());
-          if (snap.exists()) {
-            renderOrder(snap.data());
-          } else {
-            // Fallback: vielleicht orderNumber
-            if (activeUnsubscribe) { activeUnsubscribe(); activeUnsubscribe = null; }
-            searchByOrderNumber(orderId);
-          }
-        }, (err) => {
-          console.error('[Status] Document-ID Fehler:', err);
-          if (activeUnsubscribe) { activeUnsubscribe(); activeUnsubscribe = null; }
-          searchByOrderNumber(orderId);
-        });
-      } catch (e) {
-        console.error('[Status] Document-ID Exception:', e);
-        searchByOrderNumber(orderId);
-      }
-    }
-  }
-
-  let retryCount = 0;
-  const MAX_RETRIES = 5; // 5 Versuche × 2 Sek = 10 Sekunden warten
-  let searchedOrderId = '';
-
-  async function searchByOrderNumber(orderNumber) {
-    searchedOrderId = orderNumber;
-    console.log('[Status] Suche per orderNumber:', orderNumber, '(Versuch', retryCount + 1, '/', MAX_RETRIES + 1 + ')');
-    try {
-      const { collection, query, where, onSnapshot } = window.firebaseHelpers;
-      const db = window.firebaseDB;
-      const q = query(collection(db, 'orders'), where('orderNumber', '==', orderNumber));
-      
-      // LIVE-Listener auf die Query (nicht einmalig!)
-      // So bekommen wir auch frische Bestellungen sofort
-      activeUnsubscribe = onSnapshot(q, (snapshot) => {
-        console.log('[Status] Query-Update - gefunden:', snapshot.size);
-        if (!snapshot.empty) {
-          retryCount = 0; // Reset
-          const data = snapshot.docs[0].data();
-          console.log('[Status] Bestellung gefunden! Status:', data.status);
-          renderOrder(data);
-        } else {
-          // Bei erstem Mal: Retry
-          if (retryCount < MAX_RETRIES) {
-            retryCount++;
-            document.getElementById('mainContent').innerHTML = `
-              <div class="loading">
-                <div class="spinner"></div>
-                <div>Lade Bestellung <strong>${orderNumber}</strong>...</div>
-                <div style="font-size:12px;color:#aaa;margin-top:8px">Versuch ${retryCount}/${MAX_RETRIES + 1}</div>
-              </div>
-            `;
-            // Listener beenden und nach Wartezeit nochmal suchen
-            if (activeUnsubscribe) { activeUnsubscribe(); activeUnsubscribe = null; }
-            setTimeout(() => searchByOrderNumber(orderNumber), 2000);
-          } else {
-            renderOrder(null);
-          }
-        }
-      }, (err) => {
-        console.error('[Status] Live-Listener Fehler:', err);
+    const { doc, onSnapshot } = window.firebaseHelpers;
+    const unsub = onSnapshot(doc(window.firebaseDB, 'orders', orderId), (snap) => {
+      if (snap.exists()) {
+        loaded = true;
+        renderOrder(snap.data());
+      } else if (retryCount < MAX_RETRIES) {
+        // Direkt nach dem Bestellen kann es einen Moment dauern
+        retryCount++;
+        unsub();
+        setTimeout(loadOrder, 1500);
+      } else {
+        loaded = true;
         renderOrder(null);
-      });
-    } catch (e) {
-      console.error('[Status] Search-Fehler:', e);
+      }
+    }, (err) => {
+      console.error('[Status] Fehler:', err);
+      loaded = true;
       renderOrder(null);
-    }
+    });
   }
 
   window.addEventListener('firebaseReady', loadOrder);
+
   setTimeout(() => {
-    if (document.querySelector('.loading')) {
+    if (!loaded && document.querySelector('.loading')) {
       document.getElementById('mainContent').innerHTML = `
         <h1>⚠️ Verbindungsproblem</h1>
-        <p>Die Bestellung konnte nicht geladen werden. Bitte versuche es später erneut.</p>
-        <div class="help-box">
-          <a href="tel:+4981069956022">📞 08106 9956022</a>
-        </div>
-      `;
+        <p>Die Bestellung konnte nicht geladen werden. Bitte lade die Seite neu.</p>
+        <div class="help-box"><a href="tel:+4981069956022">📞 08106 9956022</a></div>`;
     }
-  }, 8000);
+  }, 12000);
 </script>
 </body>
 </html>

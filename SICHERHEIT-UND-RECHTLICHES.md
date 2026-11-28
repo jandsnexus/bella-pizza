@@ -1,0 +1,104 @@
+# Bella Pizza – Update Sicherheit & Rechtliches (November 2026)
+
+## Was geändert wurde
+
+### Sicherheit
+- **Preis kommt nicht mehr aus dem Browser.** `api/create-checkout.js` liest die Bestellung aus Firebase und rechnet den Betrag mit der aktuellen Speisekarte selbst aus. Bei Abweichung wird abgebrochen.
+- **Mail-Endpunkt abgesichert.** `api/send-email.js` nimmt nur noch eine Bestell-ID an, Empfänger und Inhalt kommen aus der Datenbank. Alle Mails außer der Eingangsbestätigung darf nur der eingeloggte Admin auslösen (Login-Token wird geprüft).
+- **Kundeneingaben werden überall escaped** (Mails, Admin-Dashboard, Status-Seite). Vorher konnte man über Name, Anmerkung oder Status-Link Code einschleusen.
+- **Status-Seite** lädt Bestellungen nur noch über die geheime, zufällige ID (nicht mehr über die erratbare Bestellnummer) und zeigt jetzt den echten Status sowie die vom Restaurant gesetzte Zeit.
+- **Zahlungs-Gegenprüfung im Admin:** Jede online bezahlte Bestellung wird bei Stripe gegengeprüft (Zahlung und Betrag). Wenn etwas nicht stimmt, erscheint eine rote Warnung.
+- **Bestellnummern sind zufällig** (`BP-7KQ2MX`). Früher waren es die letzten 6 Ziffern der Uhrzeit, dadurch waren Doppelte möglich.
+- **Rückerstattung automatisch:** Beim Stornieren einer online bezahlten Bestellung wird der Betrag über Stripe erstattet (`api/refund.js`).
+- **Keine doppelten Mails** (Idempotenz-Schlüssel bei Resend), plus ein automatischer zweiter Versuch bei kurzen Störungen.
+- **Zeitzone & Feiertage:** Der Server rechnet jetzt in deutscher Zeit, die bayerischen Feiertage werden für jedes Jahr automatisch berechnet.
+- **Admin-Fehler behoben:**
+  - Online bezahlte Bestellungen lösten keinen Sofort-Alarm aus, jetzt schon.
+  - Die Artikelpreise in der Detailansicht waren ohne Extras, jetzt mit Extras.
+  - Leere oder negative Preise lassen sich nicht mehr speichern.
+
+### Rechtliches
+- Bestellknopf heißt jetzt **„Zahlungspflichtig bestellen“** (§ 312j BGB).
+- **Pflichtangaben direkt über dem Knopf:**
+  - Preise inkl. MwSt.
+  - Lieferkosten
+  - Zahlart und Lieferzeit
+  - Hinweis „kein Widerrufsrecht“
+  - Links zu Datenschutz und Impressum
+- **Eingangsbestätigung per Mail sofort nach der Bestellung** (§ 312i BGB).
+- **Erzwungene „Einwilligung“ entfernt** und durch einen Datenschutz-Hinweis ersetzt.
+- **Alters-Häkchen bei Bier/Wein**, dazu der Hinweis „🔞 Ausweis prüfen“ im Admin und auf dem Bon.
+- **Erfundene Bewertung „4.2 · 128 Bewertungen“ entfernt.**
+- **Zahlart-Text korrigiert:** „Online bezahlen“ statt „EC-Karte“.
+- **Allergene & Zusatzstoffe:**
+  - Legende im Shop
+  - Feld pro Gericht im Admin (Reiter „Preise & Allergene“)
+  - Anzeige unter jedem Gericht
+- **Impressum:** Link zur abgeschalteten EU-Streitschlichtungsplattform entfernt.
+- **Datenschutzerklärung an den echten Code angepasst:**
+  - Resend, Unsplash, Google-Code, PayPal und Warenkorb-Speicher ergänzt
+  - TDDDG statt TTDSG
+  - 8 Jahre Aufbewahrung statt 10
+- **„Aufräumen“ im Admin löscht nicht mehr, sondern blendet nur aus** (Aufbewahrungspflicht).
+
+---
+
+## ⚠️ Was ihr selbst machen müsst (in dieser Reihenfolge)
+
+### 1. Firebase-Regeln einspielen (WICHTIGSTER PUNKT)
+1. Öffne die Firebase Console, dann Projekt **bella-pizza-78df6** → **Firestore Database** → **Regeln**.
+2. Kopiere die alten Regeln vorher in eine Notiz (als Backup).
+3. Ersetze den Inhalt durch die Datei `firestore.rules` aus diesem Repository.
+4. Trage in `isAdmin()` **genau die E-Mail(s)** ein, mit denen ihr euch im Dashboard anmeldet. Ihr findet sie unter Firebase → **Authentication** → **Nutzer**.
+5. Klicke auf **Veröffentlichen**.
+
+### 2. Fremde Registrierung abschalten
+- Gehe zu Firebase → **Authentication** → **Einstellungen** → **Nutzeraktionen** und deaktiviere **„Registrierung (Erstellen) aktivieren“**.
+- Sonst kann sich jeder ein Konto anlegen.
+
+### 3. Vercel: Admin-E-Mail(s)
+- Wenn ihr euch **nicht** mit `samreensingh500@gmail.com` anmeldet, oder mit mehreren Konten:
+  - Gehe zu Vercel → Projekt → **Settings → Environment Variables** und lege `ADMIN_EMAILS` an.
+  - Mehrere E-Mails trennt ihr mit Komma.
+- Danach **Redeploy**.
+
+### 4. Nach dem Livegang: Admin-Seite auf dem iPad neu laden
+- Die alte Version im Speicher des iPads passt nicht mehr zu den neuen Server-Funktionen.
+- Also die Seite einmal komplett schließen und neu öffnen.
+
+### 5. Allergene eintragen
+- Im Admin unter **„Preise & Allergene“** bei jedem Gericht die Kennzeichnung eintragen (z. B. `A, G, 3`).
+- Bei Gerichten ohne Allergene ein `–` eintragen.
+- Solange etwas fehlt, zeigt der Shop einen gelben Hinweis.
+- **Die Angaben muss das Restaurant liefern**, sie kommen von den Rezepten bzw. Lieferanten.
+
+### 6. Stripe: verzögerte Zahlarten ausschalten
+- Gehe zu Stripe → **Einstellungen → Zahlungsmethoden**.
+- Schalte **SEPA-Lastschrift** und andere Zahlarten aus, die erst Tage später bestätigt werden.
+- Die Seite kann solche Zahlungen nicht nachträglich erkennen.
+
+### 7. Resend-Limit beachten
+- Pro Bestellung gehen jetzt bis zu 2 Mails raus: Eingangsbestätigung und Bestätigung mit Zeit.
+- Der Gratis-Tarif erlaubt 100 Mails pro Tag, das reicht für etwa 50 Bestellungen am Tag.
+- Bei mehr Bestellungen braucht ihr den Pro-Tarif.
+
+---
+
+## Testliste vor dem Livegang (auf der Vercel-Vorschau)
+1. Barbestellung mit eigener E-Mail aufgeben: Eingangsmail kommt an.
+2. Im Admin bestätigen: Mail mit Zeit kommt an, und die Status-Seite zeigt „bestätigt“ und die Uhrzeit.
+3. Online-Zahlung mit kleinem Betrag:
+   - Nach der Zahlung zeigt der Admin „von Stripe bestätigt“.
+   - Bestellung stornieren: Das Geld wird erstattet, und die Storno-Mail kommt an.
+4. Bier in den Warenkorb legen: Das Alters-Häkchen erscheint.
+5. Im Admin den Button „📧 Email-Test“ drücken.
+
+## Noch offen (braucht Entscheidung oder Zugangsdaten)
+- **Stripe-Webhook mit Firebase-Dienstkonto:** Dann setzt nur noch der Server „bezahlt“, nicht mehr der Browser.
+- **Steuerberater:** Gilt das Dashboard als Kasse (TSE)? Werden Barzahlungen in einer zertifizierten Kasse gebucht?
+- **Pfand bei Säften:** Entweder im Warenkorb berechnen, oder den Text entfernen.
+- **Titelbild:** Selbst hosten statt von Unsplash laden. Dann kann der Unsplash-Abschnitt aus dem Datenschutz raus.
+- **AGB:** Optional, z. B. über ein Rechtstexte-Paket.
+- **Firebase:**
+  - Auftragsverarbeitungs-Vertrag bestätigen (Projekt-Einstellungen → Datenschutz).
+  - Den Speicherort der Datenbank prüfen (EU?).

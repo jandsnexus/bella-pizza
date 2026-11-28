@@ -467,7 +467,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-app.js";
     import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-auth.js";
-    import { getFirestore, collection, doc, getDoc, setDoc, updateDoc, deleteDoc, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore.js";
+    import { getFirestore, collection, doc, getDoc, setDoc, updateDoc, deleteDoc, onSnapshot, query, orderBy, where } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyCaV_-eu1N608JclSXuYPntouw91Srlk4A",
@@ -486,7 +486,7 @@
     window.firebaseDB = db;
     window.firebaseHelpers = {
       signInWithEmailAndPassword, signOut, onAuthStateChanged,
-      collection, doc, getDoc, setDoc, updateDoc, deleteDoc, onSnapshot, query, orderBy
+      collection, doc, getDoc, setDoc, updateDoc, deleteDoc, onSnapshot, query, orderBy, where
     };
     window.dispatchEvent(new Event('firebaseReady'));
   </script>
@@ -592,7 +592,7 @@
             </div>
             <button onclick="cleanupOldOrders()" 
               style="width:100%;margin-bottom:12px;background:rgba(239,68,68,0.12);color:#fca5a5;border:1px solid rgba(239,68,68,0.3);border-radius:10px;padding:10px;font-weight:700;font-size:13px;cursor:pointer"
-              title="Löscht abgeschlossene und stornierte Bestellungen die älter als 24h sind">
+              title="Blendet abgeschlossene und stornierte Bestellungen aus, die älter als 24h sind (sie bleiben gespeichert)">
               🗑️ Alte Bestellungen aufräumen
             </button>
             <div class="orders-grid" id="ordersList"></div>
@@ -649,8 +649,8 @@
       <div class="tab-content" id="tab-prices">
         <div class="page-header">
           <div>
-            <h1 class="page-title">🍕 Preise verwalten</h1>
-            <p class="page-subtitle">Änderungen sind sofort online sichtbar</p>
+            <h1 class="page-title">🍕 Preise &amp; Allergene</h1>
+            <p class="page-subtitle">Preise und Allergen-Angaben · Änderungen sind sofort online sichtbar</p>
           </div>
         </div>
 
@@ -1064,7 +1064,78 @@
   let firstLoad = true;
   let audioContext = null;
 
-  function fmt(n) { return ((n || 0).toFixed(2)).replace('.', ',') + ' €'; }
+  function fmt(n) { return ((Number(n) || 0).toFixed(2)).replace('.', ',') + ' €'; }
+
+  // XSS-Schutz: ALLE Daten aus Bestellungen (vom Kunden eingegeben!) escapen,
+  // bevor sie ins Dashboard geschrieben werden.
+  function esc(str) {
+    if (str === null || str === undefined) return '';
+    return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+  }
+  // Telefonnummer für tel:-Links (nur Ziffern und +)
+  function telHref(phone) { return 'tel:' + String(phone || '').replace(/[^0-9+]/g, ''); }
+
+  // Enthält die Bestellung Alkohol? (Kennzeichen im Artikel oder Abgleich mit der Speisekarte)
+  function orderHasAgeRestricted(o) {
+    return (o.items || []).some(i => {
+      if (i.ageRestricted === true) return true;
+      return MENU.some(cat => cat.ageRestricted && cat.items.some(it => i.name === it.name || String(i.name).startsWith(it.name + ' (')));
+    });
+  }
+
+  // ════════════════════════════════════════════════════════════
+  // ZAHLUNGS-GEGENPRÜFUNG: "Bezahlt" wird im Browser des Kunden gesetzt.
+  // Damit niemand eine Bestellung fälschlich als bezahlt markieren kann,
+  // fragt das Dashboard bei jeder online bezahlten Bestellung direkt bei
+  // Stripe nach, ob Zahlung UND Betrag stimmen.
+  // ════════════════════════════════════════════════════════════
+  const paymentChecks = {}; // orderId -> { state: 'checking'|'ok'|'bad'|'error', msg }
+
+  function checkPayment(o) {
+    if (o.paymentStatus !== 'paid' || paymentChecks[o.id]) return;
+    // Nur offene Bestellungen prüfen (spart Aufrufe)
+    if (o.archived || ['completed', 'cancelled'].includes(o.status)) return;
+    if (!o.stripeSessionId) {
+      paymentChecks[o.id] = { state: 'bad', msg: 'Keine Stripe-Zahlung gespeichert' };
+      return;
+    }
+    paymentChecks[o.id] = { state: 'checking' };
+    fetch('/api/verify-payment?session_id=' + encodeURIComponent(o.stripeSessionId) + '&order_id=' + encodeURIComponent(o.id))
+      .then(r => r.json())
+      .then(d => {
+        const amountOk = typeof d.amountTotal === 'number' && Math.abs(d.amountTotal - Math.round((Number(o.total) || 0) * 100)) <= 1;
+        if (d.paid && amountOk) paymentChecks[o.id] = { state: 'ok' };
+        else if (d.paid && !amountOk) paymentChecks[o.id] = { state: 'bad', msg: 'Bei Stripe bezahlt: ' + fmt((d.amountTotal || 0) / 100) + ' – Bestellung: ' + fmt(o.total) };
+        else if (d.error && !('paid' in d)) paymentChecks[o.id] = { state: 'error', msg: d.error };
+        else paymentChecks[o.id] = { state: 'bad', msg: d.error || ('Stripe meldet: ' + (d.paymentStatus || 'nicht bezahlt')) };
+      })
+      .catch(e => { paymentChecks[o.id] = { state: 'error', msg: e.message }; })
+      .finally(() => { renderOrders(); if (selectedOrderId === o.id) renderOrderDetail(); });
+  }
+
+  function paymentCheckBadge(o) {
+    const c = paymentChecks[o.id];
+    if (o.paymentStatus !== 'paid' || !c) return '';
+    if (c.state === 'bad') return ' <span class="pay-icon pending" style="background:rgba(239,68,68,0.2);color:#fca5a5">⚠️ Zahlung prüfen</span>';
+    return '';
+  }
+
+  // Login-Token für die Server-Funktionen (Mails, Rückerstattung)
+  async function authHeaders() {
+    const user = window.firebaseAuth && window.firebaseAuth.currentUser;
+    if (!user) throw new Error('Nicht angemeldet – bitte neu einloggen');
+    const token = await user.getIdToken();
+    return { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token };
+  }
+
+  async function callApi(path, payload) {
+    const res = await fetch(path, { method: 'POST', headers: await authHeaders(), body: JSON.stringify(payload) });
+    const text = await res.text();
+    let data;
+    try { data = JSON.parse(text); } catch (_) { data = { error: 'Server-Fehler (HTTP ' + res.status + ')' }; }
+    if (res.status === 404 && !data.error) data.error = 'API nicht gefunden (404)';
+    return { ok: res.ok, status: res.status, data };
+  }
   function fmtDate(d) {
     if (!d) return '–';
     return d.toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
@@ -1164,10 +1235,13 @@
   }
 
   function startLiveData() {
-    const { collection, onSnapshot, query, orderBy, doc } = window.firebaseHelpers;
+    const { collection, onSnapshot, query, orderBy, where, doc } = window.firebaseHelpers;
     const db = window.firebaseDB;
 
-    const q = query(collection(db, 'orders'), orderBy('createdAt', 'desc'));
+    // Nur die letzten 45 Tage live laden (ältere Bestellungen bleiben gespeichert,
+    // werden aber nicht mehr bei jedem Update aufs iPad geladen).
+    const since = new Date(Date.now() - 45 * 24 * 60 * 60 * 1000);
+    const q = query(collection(db, 'orders'), where('createdAt', '>=', since), orderBy('createdAt', 'desc'));
     onSnapshot(q, (snap) => {
       allOrders = [];
       snap.forEach(d => {
@@ -1178,16 +1252,20 @@
         });
       });
 
+      // Alarm auch für Online-Zahlungen: Diese kommen erst als "wartet auf Zahlung"
+      // und springen nach der Zahlung auf "neu" (früher gab es dafür keinen Sofort-Alarm).
+      const currentNew = allOrders.filter(o => o.status === 'new');
       if (!firstLoad) {
-        const newIds = allOrders.filter(o => !knownOrderIds.has(o.id) && o.status === 'new');
-        if (newIds.length > 0) {
+        const fresh = currentNew.filter(o => !knownOrderIds.has(o.id));
+        if (fresh.length > 0) {
           playNewOrderSound();
-          showToast(`🔔 ${newIds.length} neue Bestellung${newIds.length > 1 ? 'en' : ''}!`);
+          showToast(`🔔 ${fresh.length} neue Bestellung${fresh.length > 1 ? 'en' : ''}!`);
         }
       }
-      knownOrderIds = new Set(allOrders.map(o => o.id));
+      knownOrderIds = new Set(currentNew.map(o => o.id));
       firstLoad = false;
 
+      allOrders.forEach(checkPayment);
       renderOrders();
       renderStats();
       updateNewOrdersBadge();
@@ -1247,7 +1325,7 @@
 
   function renderOrders() {
     const list = document.getElementById('ordersList');
-    let orders = allOrders;
+    let orders = allOrders.filter(o => !o.archived);
     const today = new Date(); today.setHours(0, 0, 0, 0);
 
     if (currentFilter === 'active') {
@@ -1273,19 +1351,20 @@
       const isSelected = selectedOrderId === o.id;
       let payIcon = '';
       if (o.paymentStatus === 'paid') payIcon = '<span class="pay-icon paid">💳 Bezahlt</span>';
+      else if (o.paymentStatus === 'refunded') payIcon = '<span class="pay-icon paid">↩️ Erstattet</span>';
       else if (o.paymentStatus === 'pending') payIcon = '<span class="pay-icon pending">⏳ Unbezahlt</span>';
       else if (o.paymentStatus === 'cash') payIcon = '<span class="pay-icon cash">💵 Bar</span>';
       return `<div class="order-card status-${o.status} ${isSelected ? 'selected' : ''}" onclick="selectOrder('${o.id}')">
         <div class="order-card-top">
           <div>
-            <div class="nr">#${o.orderNumber || o.id.slice(0,6)}</div>
+            <div class="nr">#${esc(o.orderNumber || o.id.slice(0,6))}</div>
             <div class="time">${fmtTime(o.createdAtDate)} · ${isDelivery ? '🚴 Lieferung' : '🏃 Abholung'}</div>
           </div>
           <span class="status-badge badge-${o.status}">${status.icon} ${status.label}</span>
         </div>
-        <div class="customer">👤 ${customer.name || '–'} ${payIcon}</div>
+        <div class="customer">👤 ${esc(customer.name || '–')} ${payIcon}${paymentCheckBadge(o)}${orderHasAgeRestricted(o) ? ' <span class="pay-icon pending">🔞 Ausweis</span>' : ''}</div>
         <div class="meta">
-          <span class="type-icon">${(o.items || []).reduce((s,i) => s + i.qty, 0)} Artikel</span>
+          <span class="type-icon">${(o.items || []).reduce((s,i) => s + (Number(i.qty) || 0), 0)} Artikel</span>
           <span class="price">${fmt(o.total)}</span>
         </div>
       </div>`;
@@ -1365,19 +1444,28 @@
       actions = `<button class="action-btn btn-print" onclick="printOrder('${o.id}')">🖨️ Drucken</button>`;
     }
 
-    const items = (o.items || []).map(i =>
-      `<div class="item">
-        <span class="item-qty">${i.qty}×</span>
-        <span class="item-name">${i.name}</span>
-        <span class="item-price">${fmt(i.price * i.qty)}</span>
-      </div>`
-    ).join('');
+    const items = (o.items || []).map(i => {
+      const unit = Number(i.priceWithExtras || i.price) || 0;
+      const extras = (i.extras && i.extras.length > 0)
+        ? `<div style="font-size:12px;color:var(--text-dim);margin-left:34px">+ ${esc(i.extras.map(e => e.name).join(', '))}</div>` : '';
+      return `<div class="item">
+        <span class="item-qty">${esc(i.qty)}×</span>
+        <span class="item-name">${esc(i.name)}</span>
+        <span class="item-price">${fmt(unit * (Number(i.qty) || 0))}</span>
+      </div>${extras}`;
+    }).join('');
 
     let paymentInfo = '';
     if (o.paymentStatus === 'paid') {
-      paymentInfo = `<div class="payment-info-box paid">✅ Bereits per EC-Karte bezahlt (Stripe)</div>`;
+      const c = paymentChecks[o.id] || { state: 'checking' };
+      if (c.state === 'ok') paymentInfo = `<div class="payment-info-box paid">✅ Online bezahlt – von Stripe bestätigt</div>`;
+      else if (c.state === 'bad') paymentInfo = `<div class="payment-info-box cancelled">⚠️ ACHTUNG: Zahlung bei Stripe NICHT bestätigt (${esc(c.msg)}). Nicht ohne Bezahlung herausgeben – im Stripe-Dashboard prüfen!</div>`;
+      else if (c.state === 'error') paymentInfo = `<div class="payment-info-box pending">⏳ Online bezahlt – Gegenprüfung bei Stripe gerade nicht möglich (${esc(c.msg)})</div>`;
+      else paymentInfo = `<div class="payment-info-box pending">⏳ Online bezahlt – wird bei Stripe gegengeprüft …</div>`;
+    } else if (o.paymentStatus === 'refunded') {
+      paymentInfo = `<div class="payment-info-box paid">↩️ Online-Zahlung wurde erstattet${o.refundStatus === 'pending' ? ' (in Bearbeitung)' : ''}</div>`;
     } else if (o.paymentStatus === 'pending') {
-      paymentInfo = `<div class="payment-info-box pending">⏳ Wartet auf EC-Karten-Zahlung</div>`;
+      paymentInfo = `<div class="payment-info-box pending">⏳ Wartet auf Online-Zahlung</div>`;
     } else if (o.paymentStatus === 'cash') {
       paymentInfo = `<div class="payment-info-box cash">💵 Zahlung in Bar bei ${isDelivery ? 'Lieferung' : 'Abholung'}</div>`;
     } else if (o.paymentStatus === 'cancelled') {
@@ -1387,8 +1475,8 @@
     detail.innerHTML = `
       <div class="detail-header">
         <div>
-          <div class="detail-nr">#${o.orderNumber || o.id.slice(0,6)}</div>
-          <div class="detail-time">${fmtDate(o.createdAtDate)} · ${o.time || 'ASAP'}</div>
+          <div class="detail-nr">#${esc(o.orderNumber || o.id.slice(0,6))}</div>
+          <div class="detail-time">${fmtDate(o.createdAtDate)} · ${esc(o.time || 'ASAP')}</div>
         </div>
         <span class="detail-status badge-${o.status}">${status.icon} ${status.label}</span>
       </div>
@@ -1396,19 +1484,20 @@
       <div class="detail-section">
         <div class="detail-section-title">Kunde · ${isDelivery ? '🚴 Lieferung' : '🏃 Abholung'}</div>
         <div class="customer-card">
-          <div class="name">${customer.name || '–'}</div>
-          <div class="row">📞 <a href="tel:${customer.phone}">${customer.phone || '–'}</a></div>
-          ${isDelivery && customer.street ? `<div class="row">📍 ${customer.street}, ${customer.plz || ''} ${customer.city || ''}</div>` : ''}
-          ${customer.email ? `<div class="row">✉️ <a href="mailto:${customer.email}">${customer.email}</a></div>` : ''}
-          <div class="row">💳 ${o.payment || '–'}</div>
-          <a class="call-btn" href="tel:${customer.phone}">📞 Kunde anrufen</a>
+          <div class="name">${esc(customer.name || '–')}</div>
+          <div class="row">📞 <a href="${telHref(customer.phone)}">${esc(customer.phone || '–')}</a></div>
+          ${isDelivery && customer.street ? `<div class="row">📍 ${esc(customer.street)}, ${esc(customer.plz || '')} ${esc(customer.city || '')}</div>` : ''}
+          ${customer.email ? `<div class="row">✉️ <a href="mailto:${encodeURIComponent(customer.email).replace(/%40/g, '@')}">${esc(customer.email)}</a></div>` : ''}
+          <div class="row">💳 ${esc(o.payment || '–')}</div>
+          <a class="call-btn" href="${telHref(customer.phone)}">📞 Kunde anrufen</a>
         </div>
         ${paymentInfo}
+        ${orderHasAgeRestricted(o) ? `<div class="payment-info-box cancelled">🔞 Enthält Alkohol – bei Übergabe Ausweis prüfen (ab 18)</div>` : ''}
       </div>
 
       ${o.note ? `<div class="detail-section">
         <div class="detail-section-title">📝 Anmerkung</div>
-        <div style="background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.3);border-radius:12px;padding:12px;color:#fbbf24">${o.note}</div>
+        <div style="background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.3);border-radius:12px;padding:12px;color:#fbbf24;white-space:pre-wrap">${esc(o.note)}</div>
       </div>` : ''}
 
       <div class="detail-section">
@@ -1428,12 +1517,12 @@
 
       ${o.cancelReason ? `<div class="detail-section">
         <div class="detail-section-title" style="color:#f87171">❌ Storniert</div>
-        <div style="background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.3);border-radius:12px;padding:12px;color:#fca5a5">${o.cancelReason}</div>
+        <div style="background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.3);border-radius:12px;padding:12px;color:#fca5a5">${esc(o.cancelReason)}</div>
       </div>` : ''}
 
       ${o.stripeSessionId ? `<div class="detail-section">
         <div class="detail-section-title">Stripe</div>
-        <div style="font-size:11px;color:var(--text-dim);font-family:monospace;word-break:break-all">${o.stripeSessionId}</div>
+        <div style="font-size:11px;color:var(--text-dim);font-family:monospace;word-break:break-all">${esc(o.stripeSessionId)}</div>
       </div>` : ''}
 
       <div class="actions-section">${actions}</div>
@@ -1443,56 +1532,27 @@
   // ════════════════════════════════════════════════════════════
   // EMAIL-VERSAND bei Status-Änderungen
   // ════════════════════════════════════════════════════════════
-  async function sendOrderEmail(to, type, data) {
-    if (!to || !to.includes('@')) {
-      console.warn('[Email] Keine gültige Email-Adresse:', to);
-      showToast('⚠️ Kunde hat keine Email angegeben', 'error');
-      return;
-    }
+  // Der Server liest Empfänger und Inhalt selbst aus der Datenbank.
+  // Wir schicken nur Typ + Bestell-ID (+ Zeit bzw. Storno-Grund) und unser Login-Token.
+  async function sendOrderEmail(type, orderId, extra = {}) {
     try {
-      console.log('[Email] Sende', type, 'an', to);
-      const res = await fetch('/api/send-email', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ to, type, data }),
-      });
-      
-      console.log('[Email] HTTP-Status:', res.status);
-      
-      // Antwort als Text holen (robust gegen HTML-Fehlerseiten)
-      const responseText = await res.text();
-      console.log('[Email] Antwort-Text:', responseText.substring(0, 300));
-      
-      // 404 = API-Datei nicht gefunden
-      if (res.status === 404) {
-        showToast('❌ API nicht gefunden (404) - send-email.js fehlt auf Vercel!', 'error');
-        return;
+      const { data } = await callApi('/api/send-email', { type, orderId, ...extra });
+      if (data.success) {
+        showToast(data.duplicate ? '📧 Mail wurde schon gesendet' : '📧 E-Mail an Kunde gesendet!', 'success');
+        return true;
       }
-      
-      // Versuche JSON zu parsen
-      let result;
-      try {
-        result = JSON.parse(responseText);
-      } catch(parseErr) {
-        // Antwort ist kein JSON (z.B. HTML-Fehlerseite)
-        showToast('❌ Server-Fehler (HTTP ' + res.status + ') - keine gültige Antwort', 'error');
-        console.error('[Email] Keine JSON-Antwort:', responseText.substring(0, 200));
-        return;
+      if (data.skipped) {
+        if (data.reason === 'no_email') showToast('ℹ️ Kunde hat keine E-Mail angegeben', 'error');
+        else if (data.reason === 'no_api_key') showToast('⚠️ RESEND_API_KEY fehlt bei Vercel!', 'error');
+        else showToast('ℹ️ Keine Mail gesendet (' + data.reason + ')', 'error');
+        return false;
       }
-      
-      if (result.success) {
-        console.log('[Email] Versendet:', result.id);
-        showToast('📧 Email an Kunde gesendet!', 'success');
-      } else if (result.skipped) {
-        console.warn('[Email] Übersprungen - kein API-Key bei Vercel!');
-        showToast('⚠️ RESEND_API_KEY fehlt bei Vercel!', 'error');
-      } else {
-        console.error('[Email] Fehler:', result.error);
-        showToast('❌ ' + (result.error || 'Email-Fehler'), 'error');
-      }
+      showToast('❌ Mail-Fehler: ' + (data.error || 'unbekannt'), 'error');
+      return false;
     } catch (e) {
       console.error('[Email] Exception:', e);
-      showToast('❌ Verbindungsfehler: ' + e.message, 'error');
+      showToast('❌ Mail-Fehler: ' + e.message, 'error');
+      return false;
     }
   }
 
@@ -1527,24 +1587,14 @@
       await updateDoc(doc(window.firebaseDB, 'orders', orderId), { status });
       showToast(`Status: ${STATUS_LABELS[status].label}`, 'success');
 
-      // EMAIL NUR BEI BESTÄTIGUNG - mit der gesetzten Zeit
+      // E-MAIL BEI BESTÄTIGUNG – mit der gesetzten Zeit
       if (status === 'confirmed') {
         const hasEmail = order.customer && order.customer.email && order.customer.email.includes('@');
         if (!hasEmail) {
-          console.warn('[Email] Kunde hat keine Email angegeben');
-          showToast('ℹ️ Bestätigt - Kunde hat keine Email angegeben', 'error');
+          showToast('ℹ️ Bestätigt – Kunde hat keine E-Mail angegeben', 'error');
           return;
         }
-        sendOrderEmail(order.customer.email, 'order_confirmed', {
-          orderNumber: order.orderNumber,
-          customer: order.customer,
-          items: order.items,
-          total: order.total,
-          discount: order.discount,
-          type: order.type,
-          payment: order.payment,
-          estimatedMinutes: minutes, // Die vom Admin gesetzte Zeit!
-        });
+        sendOrderEmail('order_confirmed', orderId, { estimatedMinutes: minutes });
       }
     } catch (e) { 
       console.error('[Status-Update] Fehler:', e);
@@ -1607,77 +1657,99 @@
 
   // ════════════════════════════════════════════════════════════
   // ALTE BESTELLUNGEN AUFRÄUMEN
-  // Löscht abgeschlossene + stornierte Bestellungen die älter als 24h sind
+  // WICHTIG: Bestellungen werden NICHT mehr gelöscht, sondern nur ausgeblendet
+  // (archiviert). Grund: steuerliche Aufbewahrungspflicht für Geschäftsvorfälle.
+  // Die Umsatz-Statistik zählt archivierte Bestellungen weiterhin mit.
   // ════════════════════════════════════════════════════════════
   async function cleanupOldOrders() {
     const now = Date.now();
     const DAY = 24 * 60 * 60 * 1000;
-    
-    // Kandidaten: abgeschlossen oder storniert UND älter als 24h
-    const toDelete = allOrders.filter(o => {
-      const istErledigt = ['completed', 'cancelled'].includes(o.status);
-      if (!istErledigt) return false;
-      if (!o.createdAtDate) return true; // Kein Datum → alt, löschen
+    const toArchive = allOrders.filter(o => {
+      if (o.archived) return false;
+      if (!['completed', 'cancelled'].includes(o.status)) return false;
+      if (!o.createdAtDate) return true;
       return (now - o.createdAtDate.getTime()) > DAY;
     });
-    
-    if (toDelete.length === 0) {
+
+    if (toArchive.length === 0) {
       showToast('Keine alten Bestellungen zum Aufräumen', 'success');
       return;
     }
-    
-    if (!confirm(`${toDelete.length} alte Bestellung(en) (abgeschlossen/storniert, älter als 24h) endgültig löschen?\n\nDies kann nicht rückgängig gemacht werden.`)) {
+    if (!confirm(`${toArchive.length} alte Bestellung(en) (abgeschlossen/storniert, älter als 24h) aus der Liste ausblenden?\n\nDie Bestellungen bleiben gespeichert (Aufbewahrungspflicht) und zählen weiter in der Statistik.`)) {
       return;
     }
-    
     try {
-      const { doc, deleteDoc } = window.firebaseHelpers;
-      let deleted = 0;
-      for (const o of toDelete) {
-        await deleteDoc(doc(window.firebaseDB, 'orders', o.id));
-        deleted++;
+      const { doc, updateDoc } = window.firebaseHelpers;
+      let n = 0;
+      for (const o of toArchive) {
+        await updateDoc(doc(window.firebaseDB, 'orders', o.id), { archived: true, archivedAt: new Date() });
+        n++;
       }
-      showToast(`✅ ${deleted} Bestellung(en) gelöscht`, 'success');
+      showToast(`✅ ${n} Bestellung(en) ausgeblendet`, 'success');
     } catch (e) {
       console.error('[Cleanup] Fehler:', e);
-      showToast('Fehler beim Löschen', 'error');
+      showToast('Fehler beim Aufräumen', 'error');
     }
   }
 
   async function cancelOrder(orderId) {
     const order = allOrders.find(o => o.id === orderId);
     if (!order) { showToast('Bestellung nicht gefunden', 'error'); return; }
-    
-    // Bestätigung mit Bestellnummer + Name
+
     const orderInfo = order.orderNumber + ' (' + (order.customer && order.customer.name || 'Kunde') + ')';
-    if (!confirm('Bestellung ' + orderInfo + ' wirklich stornieren?\n\nDer Kunde wird per E-Mail informiert (falls E-Mail vorhanden).')) {
+    const isPaid = order.paymentStatus === 'paid';
+    if (!confirm('Bestellung ' + orderInfo + ' wirklich stornieren?\n\n' +
+      (isPaid ? 'Die Bestellung wurde ONLINE BEZAHLT – der Betrag (' + fmt(order.total) + ') wird automatisch über Stripe erstattet.\n\n' : '') +
+      'Der Kunde wird per E-Mail informiert (falls E-Mail vorhanden).')) {
       return;
     }
-    
-    const reason = prompt('Storno-Grund (für Statistik & Kunden-Email):\nz.B. "Kein Kontakt zum Kunden"', 'Kein Grund angegeben');
+
+    const reason = prompt('Storno-Grund (für Statistik & Kunden-E-Mail):\nz.B. "Kein Kontakt zum Kunden"', 'Kein Grund angegeben');
     if (reason === null) return;
-    
+    const cleanReason = (reason || 'Kein Grund angegeben').trim().slice(0, 300);
+
     try {
       const { doc, updateDoc } = window.firebaseHelpers;
       await updateDoc(doc(window.firebaseDB, 'orders', orderId), {
         status: 'cancelled',
-        cancelReason: reason || 'Kein Grund angegeben',
+        cancelReason: cleanReason,
         cancelledAt: new Date()
       });
       showToast('Bestellung storniert', 'success');
-      
-      // Storno-Email an Kunde senden (falls Email vorhanden)
-      const hasEmail = order.customer && order.customer.email && order.customer.email.includes('@');
-      if (hasEmail) {
-        sendOrderEmail(order.customer.email, 'order_cancelled', {
-          orderNumber: order.orderNumber,
-          customer: order.customer,
-          cancelReason: reason || 'Kein Grund angegeben'
-        });
+
+      // Online bezahlt → Geld automatisch zurück
+      if (isPaid) {
+        showToast('↩️ Erstatte Zahlung über Stripe …', 'success');
+        let refundOk = false;
+        try {
+          const { data } = await callApi('/api/refund', { orderId });
+          if (data.success) {
+            refundOk = true;
+            await updateDoc(doc(window.firebaseDB, 'orders', orderId), {
+              paymentStatus: 'refunded',
+              refundStatus: data.status === 'succeeded' ? 'succeeded' : 'pending',
+              refundId: data.refundId || null,
+              refundedAt: new Date()
+            });
+            showToast('✅ Betrag erstattet (' + fmt(order.total) + ')', 'success');
+          } else {
+            alert('⚠️ Die automatische Rückerstattung hat NICHT geklappt:\n\n' + (data.error || 'Unbekannter Fehler') +
+              '\n\nBitte die Zahlung jetzt im Stripe-Dashboard manuell erstatten (Zahlungen → Zahlung suchen → Erstatten).');
+          }
+        } catch (e) {
+          alert('⚠️ Die automatische Rückerstattung hat NICHT geklappt:\n\n' + e.message +
+            '\n\nBitte die Zahlung jetzt im Stripe-Dashboard manuell erstatten.');
+        }
+        if (!refundOk) {
+          try { await updateDoc(doc(window.firebaseDB, 'orders', orderId), { refundStatus: 'manual_needed' }); } catch (_) {}
+        }
       }
-    } catch (e) { 
+
+      const hasEmail = order.customer && order.customer.email && order.customer.email.includes('@');
+      if (hasEmail) sendOrderEmail('order_cancelled', orderId, { cancelReason: cleanReason });
+    } catch (e) {
       console.error('[Cancel] Fehler:', e);
-      showToast('Fehler beim Stornieren', 'error'); 
+      showToast('Fehler beim Stornieren', 'error');
     }
   }
 
@@ -1700,7 +1772,8 @@
       return row;
     }).join('');
 
-    const zahlStatus = o.paymentStatus === 'paid' ? ' [BEZAHLT]' : '';
+    const zahlStatus = o.paymentStatus === 'paid' ? ' [BEZAHLT]' : (o.paymentStatus === 'refunded' ? ' [ERSTATTET]' : '');
+    const ageHint = orderHasAgeRestricted(o) ? `<div>${line}</div><div style="font-weight:bold">*** ALKOHOL: AUSWEIS PRUEFEN (ab 18) ***</div>` : '';
     const lieferzeit = o.estimatedMinutes ? `ca. ${o.estimatedMinutes} Min` : (o.time || '');
 
     const html = `
@@ -1709,7 +1782,7 @@
       <div style="text-align:center;font-size:11px">Rossinistrasse 15<br>85598 Vaterstetten<br>Tel: 08106 9956022</div>
       <div style="text-align:center;font-size:10px;margin-top:4px">USt-IdNr: DE361502628</div>
       <div>${line}</div>
-      <div style="font-weight:bold;font-size:15px">Bestellung #${o.orderNumber}</div>
+      <div style="font-weight:bold;font-size:15px">Bestellung #${escapeHtmlPrint(o.orderNumber)}</div>
       <div style="font-size:11px">${fmtDate(o.createdAtDate)}</div>
       <div style="font-weight:bold;margin-top:4px">${o.type === 'lieferung' ? 'LIEFERUNG' : 'ABHOLUNG'}${lieferzeit ? ' - ' + lieferzeit : ''}</div>
       <div>${line}</div>
@@ -1721,8 +1794,10 @@
       <div>${line}</div>
       ${o.discount > 0 ? `<div style="display:flex;justify-content:space-between"><span>Zwischensumme</span><span>${fmt(o.subtotal)}</span></div><div style="display:flex;justify-content:space-between"><span>Abholrabatt</span><span>-${fmt(o.discount)}</span></div>` : ''}
       <div style="display:flex;justify-content:space-between;font-weight:bold;font-size:16px;margin-top:4px"><span>GESAMT</span><span>${fmt(o.total)}</span></div>
+      <div style="font-size:10px">inkl. MwSt.</div>
       <div style="margin-top:4px">Zahlung: ${escapeHtmlPrint(o.payment || '')}${zahlStatus}</div>
       ${o.note ? `<div>${line}</div><div style="font-size:11px">Notiz: ${escapeHtmlPrint(o.note)}</div>` : ''}
+      ${ageHint}
       <div>${line}</div>
       <div style="text-align:center;font-size:11px;margin-top:6px">Vielen Dank fuer Ihre Bestellung!</div>
       <div style="text-align:center;font-size:11px">Guten Appetit!</div>
@@ -1736,7 +1811,7 @@
   function escapeHtmlPrint(str) {
     if (str === null || str === undefined) return '';
     return String(str)
-      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
 
   function renderStats() {
@@ -1761,9 +1836,11 @@
       ? '<p style="color:var(--text-dim);text-align:center;padding:20px">Noch keine Daten.</p>'
       : top.map(([n, c], i) => {
           const rankClass = i === 0 ? 'gold' : i === 1 ? 'silver' : i === 2 ? 'bronze' : '';
-          return `<div class="row"><div class="rank ${rankClass}">${i+1}</div><div class="name">${n}</div><div class="count">${c}× verkauft</div></div>`;
+          return `<div class="row"><div class="rank ${rankClass}">${i+1}</div><div class="name">${esc(n)}</div><div class="count">${c}× verkauft</div></div>`;
         }).join('');
   }
+
+  let allergenChanges = {};
 
   function renderPrices() {
     const list = document.getElementById('pricesList');
@@ -1771,17 +1848,29 @@
       list.innerHTML = '<div class="panel-card"><p style="color:var(--text-dim);text-align:center;padding:30px">Noch keine Speisekarte in der Datenbank gespeichert.</p></div>';
       return;
     }
-    let html = '';
+    let html = `<div class="panel-card" style="margin-bottom:16px">
+      <h3>ℹ️ Allergene &amp; Zusatzstoffe (Pflichtangabe)</h3>
+      <p style="color:var(--text-dim);font-size:13px;margin:0">Neben jedem Preis gibt es ein Feld für die Kennzeichnung, z.&nbsp;B. <strong>A, C, G, 3</strong>.
+      Allergene: A Gluten · B Krebstiere · C Eier · D Fisch · E Erdnüsse · F Soja · G Milch · H Nüsse · I Sellerie · J Senf · K Sesam · L Sulfite · M Lupinen · N Weichtiere.
+      Zusatzstoffe: 1 Farbstoff · 2 Konservierungsstoff · 3 Antioxidationsmittel · 4 Geschmacksverstärker · 5 geschwefelt · 6 geschwärzt · 7 gewachst · 8 Phosphat · 9 Süßungsmittel · 10 Phenylalaninquelle · 11 koffeinhaltig · 12 chininhaltig.
+      Enthält ein Gericht nichts davon, bitte „–“ eintragen.</p>
+    </div>`;
     MENU.forEach((cat, ci) => {
-      html += `<div class="price-category"><h3>${cat.icon} ${cat.title}</h3>`;
+      html += `<div class="price-category"><h3>${esc(cat.icon)} ${esc(cat.title)}</h3>`;
       cat.items.forEach((item, ii) => {
         const key = `${ci}-${ii}`;
         const currentPrice = priceChanges[key] !== undefined ? priceChanges[key] : item.price;
         const changed = priceChanges[key] !== undefined && priceChanges[key] !== item.price;
+        const currentAllergens = allergenChanges[key] !== undefined ? allergenChanges[key] : (item.allergens || '');
+        const aChanged = allergenChanges[key] !== undefined;
         html += `<div class="price-row">
-          <div class="name">${item.name}${item.sizes ? ' <span class="hint">(Basispreis · 28cm)</span>' : ''}</div>
+          <div class="name">${esc(item.name)}${item.sizes ? ' <span class="hint">(Basispreis · 28cm)</span>' : ''}
+            <input type="text" maxlength="60" placeholder="Allergene, z. B. A, G, 3" value="${esc(currentAllergens)}"
+              class="${aChanged ? 'changed' : ''}" style="display:block;margin-top:6px;width:100%;max-width:260px;box-sizing:border-box;padding:6px 8px;border-radius:8px;border:1px solid var(--border);background:rgba(255,255,255,0.04);color:inherit;font-size:12px${currentAllergens ? '' : ';border-color:rgba(245,158,11,0.6)'}"
+              onchange="onAllergenChange(${ci}, ${ii}, this.value, this)">
+          </div>
           <div class="price-input-wrap">
-            <input type="number" step="0.10" min="0" value="${currentPrice.toFixed(2)}"
+            <input type="number" step="0.10" min="0" max="500" value="${(Number(currentPrice) || 0).toFixed(2)}"
               class="${changed ? 'changed' : ''}"
               onchange="onPriceChange(${ci}, ${ii}, this.value, this)">
           </div>
@@ -1795,8 +1884,14 @@
 
   function onPriceChange(ci, ii, val, inputEl) {
     const key = `${ci}-${ii}`;
-    const newPrice = parseFloat(val);
+    const newPrice = Math.round(parseFloat(String(val).replace(',', '.')) * 100) / 100;
     const originalPrice = MENU[ci].items[ii].price;
+    // Schutz vor Tippfehlern: leere/negative/unrealistische Preise nicht speichern
+    if (!Number.isFinite(newPrice) || newPrice < 0 || newPrice > 500) {
+      showToast('Ungültiger Preis – bitte z. B. 9,90 eingeben', 'error');
+      inputEl.value = (Number(priceChanges[key] ?? originalPrice) || 0).toFixed(2);
+      return;
+    }
     if (Math.abs(newPrice - originalPrice) < 0.001) {
       delete priceChanges[key];
       inputEl.classList.remove('changed');
@@ -1807,9 +1902,23 @@
     updateChangeBar();
   }
 
+  function onAllergenChange(ci, ii, val, inputEl) {
+    const key = `${ci}-${ii}`;
+    const clean = String(val).replace(/[^A-Za-z0-9,\s–\-]/g, '').replace(/\s+/g, ' ').trim().toUpperCase().slice(0, 60);
+    inputEl.value = clean;
+    if (clean === (MENU[ci].items[ii].allergens || '')) {
+      delete allergenChanges[key];
+      inputEl.classList.remove('changed');
+    } else {
+      allergenChanges[key] = clean;
+      inputEl.classList.add('changed');
+    }
+    updateChangeBar();
+  }
+
   function updateChangeBar() {
     const bar = document.getElementById('saveAllBar');
-    const count = Object.keys(priceChanges).length;
+    const count = Object.keys(priceChanges).length + Object.keys(allergenChanges).length;
     document.getElementById('changeCount').textContent = count;
     bar.classList.toggle('visible', count > 0);
   }
@@ -1817,6 +1926,7 @@
   function discardChanges() {
     if (!confirm('Wirklich alle Änderungen verwerfen?')) return;
     priceChanges = {};
+    allergenChanges = {};
     renderPrices();
   }
 
@@ -1824,13 +1934,18 @@
     const newMenu = JSON.parse(JSON.stringify(MENU));
     Object.entries(priceChanges).forEach(([key, price]) => {
       const [ci, ii] = key.split('-').map(Number);
-      if (newMenu[ci] && newMenu[ci].items[ii]) newMenu[ci].items[ii].price = price;
+      if (newMenu[ci] && newMenu[ci].items[ii] && Number.isFinite(price) && price >= 0) newMenu[ci].items[ii].price = price;
+    });
+    Object.entries(allergenChanges).forEach(([key, text]) => {
+      const [ci, ii] = key.split('-').map(Number);
+      if (newMenu[ci] && newMenu[ci].items[ii]) newMenu[ci].items[ii].allergens = text;
     });
     try {
       const { doc, setDoc } = window.firebaseHelpers;
       await setDoc(doc(window.firebaseDB, 'menu', 'main'), { categories: newMenu });
       priceChanges = {};
-      showToast('✅ Preise gespeichert!', 'success');
+      allergenChanges = {};
+      showToast('✅ Gespeichert – sofort online sichtbar', 'success');
     } catch (e) { showToast('Fehler beim Speichern', 'error'); }
   }
 
@@ -2164,21 +2279,18 @@
   // Email-Test-Funktion (Button im Dashboard)
   // Sendet eine Test-Email an die Restaurant-Email um zu prüfen ob alles funktioniert
   async function testEmail() {
-    const testTo = prompt('Test-Email senden an:\n(z.B. deine eigene Email zum Prüfen)', '1974jassi@gmail.com');
+    const testTo = prompt('Test-E-Mail senden an:\n(z.B. deine eigene E-Mail zum Prüfen)', '1974jassi@gmail.com');
     if (!testTo) return;
-    if (!testTo.includes('@')) { showToast('Ungültige Email', 'error'); return; }
-    
-    showToast('📧 Sende Test-Email...', 'success');
-    await sendOrderEmail(testTo, 'order_confirmed', {
-      orderNumber: 'TEST-123',
-      customer: { name: 'Test Kunde', email: testTo },
-      items: [{ name: 'Margherita Pizza', qty: 1, price: 8.50 }],
-      total: 8.50,
-      discount: 0,
-      type: 'abholung',
-      payment: 'Test',
-      time: 'Test',
-    });
+    if (!testTo.includes('@')) { showToast('Ungültige E-Mail', 'error'); return; }
+    showToast('📧 Sende Test-E-Mail...', 'success');
+    try {
+      const { data } = await callApi('/api/send-email', { type: 'test', to: testTo.trim() });
+      if (data.success) showToast('✅ Test-E-Mail gesendet an ' + testTo, 'success');
+      else if (data.skipped) showToast('⚠️ RESEND_API_KEY fehlt bei Vercel!', 'error');
+      else showToast('❌ ' + (data.error || 'Fehler'), 'error');
+    } catch (e) {
+      showToast('❌ ' + e.message, 'error');
+    }
   }
 
   // ════════════════════════════════════════════════════════════
@@ -2232,14 +2344,16 @@
   // AUTO-CLEANUP: Verlassene "awaiting_payment" Bestellungen stornieren
   // ════════════════════════════════════════════════════════════
   // Wenn ein Kunde bei Stripe abbricht ohne Cancel-Button, bleibt die Bestellung
-  // ewig auf "awaiting_payment". Nach 30 Minuten automatisch stornieren.
+  // ewig auf "awaiting_payment". Nach 45 Minuten automatisch stornieren.
   async function cleanupAbandonedOrders() {
     const now = Date.now();
-    const THIRTY_MIN = 30 * 60 * 1000;
+    // 45 Minuten: Die Stripe-Bezahlseite läuft nach 31 Minuten ab, danach ist
+    // keine Zahlung mehr möglich – erst dann wird storniert.
+    const MAX_WAIT = 45 * 60 * 1000;
     const abandoned = allOrders.filter(o => {
       if (o.status !== 'awaiting_payment') return false;
       if (!o.createdAtDate) return false;
-      return (now - o.createdAtDate.getTime()) > THIRTY_MIN;
+      return (now - o.createdAtDate.getTime()) > MAX_WAIT;
     });
     if (abandoned.length === 0) return;
     console.log('[Cleanup] Storniere', abandoned.length, 'verlassene Bestellungen');
@@ -2301,6 +2415,7 @@
   window.setEstimatedTime = setEstimatedTime;
   window.setCustomTime = setCustomTime;
   window.onPriceChange = onPriceChange;
+  window.onAllergenChange = onAllergenChange;
   window.discardChanges = discardChanges;
   window.saveAllPrices = saveAllPrices;
   window.toggleDayClosed = toggleDayClosed;
