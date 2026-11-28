@@ -11,7 +11,7 @@ export const SITE_URL = (process.env.SITE_URL || 'https://bellapizza-baldham.com
 // Wer darf Admin-Aktionen auslösen (Mails an Kunden, Rückerstattungen)?
 // In Vercel als ADMIN_EMAILS setzen, mehrere mit Komma trennen.
 export function getAdminEmails() {
-  const raw = process.env.ADMIN_EMAILS || 'samreensingh500@gmail.com';
+  const raw = process.env.ADMIN_EMAILS || 'singhsamreen500@gmail.com';
   return raw.split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
 }
 

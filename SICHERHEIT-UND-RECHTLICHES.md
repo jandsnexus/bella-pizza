@@ -57,7 +57,7 @@
 - Sonst kann sich jeder ein Konto anlegen.
 
 ### 3. Vercel: Admin-E-Mail(s)
-- Wenn ihr euch **nicht** mit `samreensingh500@gmail.com` anmeldet, oder mit mehreren Konten:
+- Wenn ihr euch **nicht** mit `singhsamreen500@gmail.com` anmeldet, oder mit mehreren Konten:
   - Gehe zu Vercel → Projekt → **Settings → Environment Variables** und lege `ADMIN_EMAILS` an.
   - Mehrere E-Mails trennt ihr mit Komma.
 - Danach **Redeploy**.
