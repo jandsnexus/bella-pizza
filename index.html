@@ -548,11 +548,11 @@
       </label>
 
       <div id="legalInfo" class="legal-info">
-        <div>Alle Preise inkl. MwSt. · Keine Liefergebühr (Mindestbestellwert je nach PLZ)</div>
+        <div>Alle Preise inkl. MwSt. · Keine Liefergebühr (Mindestbestellwert je nach PLZ, ohne Pfand) · Pfand wird separat ausgewiesen</div>
         <div id="legalPayInfo">Zahlung: bar bei Lieferung bzw. Abholung</div>
         <div>Voraussichtliche Wartezeit: ca. 30–45 Min (So. &amp; Feiertage ca. 45–60 Min)</div>
         <div>Für Speisen und Getränke besteht kein Widerrufsrecht (schnell verderblich bzw. Lieferung zu einem bestimmten Zeitpunkt).</div>
-        <div>Deine Daten verwenden wir nur zur Abwicklung der Bestellung – mehr in der <a href="datenschutz.html" target="_blank">Datenschutzerklärung</a>. Anbieter: siehe <a href="impressum.html" target="_blank">Impressum</a>.</div>
+        <div>Wie die Bestellung abläuft, wann der Vertrag zustande kommt und wie du Eingabefehler korrigierst, steht in den <a href="kundeninformationen.html" target="_blank">Kundeninformationen</a>. Deine Daten verwenden wir nur zur Abwicklung der Bestellung – mehr in der <a href="datenschutz.html" target="_blank">Datenschutzerklärung</a>. Anbieter: siehe <a href="impressum.html" target="_blank">Impressum</a>.</div>
       </div>
     </div>
 
@@ -635,6 +635,7 @@
   <br><br>
   <a href="impressum.html">Impressum</a> ·
   <a href="datenschutz.html">Datenschutz</a> ·
+  <a href="kundeninformationen.html">Kundeninformationen</a> ·
   <a href="#allergene">Allergene &amp; Zusatzstoffe</a>
 </footer>
 
@@ -1259,13 +1260,30 @@
   // (Sonst scheiterte die Online-Zahlung immer wieder mit „Preise geändert“.)
   // ════════════════════════════════════════════════════════════
   let menuReady = false;
+
+  // Pfand pro Stück: Feld "pfand" (im Admin einstellbar), sonst aus der Beschreibung ("zzgl. Pfand 0,15 €").
+  // Gleiche Regel wie auf dem Server (api/_lib/pricing.js).
+  function pfandOf(item) {
+    if (item && typeof item.pfand === 'number' && item.pfand >= 0 && item.pfand <= 5) return item.pfand;
+    const m = /Pfand\s*(\d{1,2}),(\d{2})\s*€/.exec(String((item && item.desc) || ''));
+    return m ? Number(m[1] + '.' + m[2]) : 0;
+  }
+  // Pfand-Hinweis aus der Beschreibung entfernen – er wird separat beim Preis angezeigt
+  function descWithoutPfand(desc) {
+    return String(desc || '').replace(/\s*[,(]?\s*zzgl\.\s*Pfand\s*\d{1,2},\d{2}\s*€\s*\)?/g, '');
+  }
+  function pfandForCartName(name) {
+    const e = buildCartPriceIndex().get(name);
+    return e ? e.pfand : 0;
+  }
+
   function buildCartPriceIndex() {
     const index = new Map();
     MENU.forEach(cat => (cat.items || []).forEach(item => {
       if (Array.isArray(item.sizes) && item.sizes.length > 0) {
-        item.sizes.forEach(s => { if (typeof s.price === 'number' && s.price >= 0) index.set(`${item.name} (${s.label})`, { price: s.price, mainDish: !!cat.mainDish }); });
+        item.sizes.forEach(s => { if (typeof s.price === 'number' && s.price >= 0) index.set(`${item.name} (${s.label})`, { price: s.price, mainDish: !!cat.mainDish, pfand: pfandOf(item) }); });
       } else if (typeof item.price === 'number' && item.price >= 0) {
-        index.set(item.name, { price: item.price, mainDish: !!cat.mainDish });
+        index.set(item.name, { price: item.price, mainDish: !!cat.mainDish, pfand: pfandOf(item) });
       }
     }));
     return index;
@@ -1283,6 +1301,7 @@
       if (!e) { removed.push(it.name); return false; }
       it.price = e.price;
       it.mainDish = e.mainDish;
+      if (e.pfand > 0) it.pfand = e.pfand; else delete it.pfand;
       if (Array.isArray(it.extras)) {
         const fixed = isPizzaItem(it.name)
           ? it.extras.filter(x => x && extraPrice[x.name] !== undefined).map(x => ({ name: x.name, price: extraPrice[x.name] }))
@@ -1572,9 +1591,9 @@
           <div class="product-row">
             <div class="product-info">
               <h3>${item.name}${itemNewBadge}</h3>
-              <p>${item.desc || ''}</p>
+              <p>${descWithoutPfand(item.desc)}</p>
               ${allergenText ? `<div class="allergen-line">Allergene/Zusatzstoffe: ${escapeHtml(allergenText)}</div>` : ''}
-              <div class="price">${priceLabel}</div>
+              <div class="price">${priceLabel}${pfandOf(item) > 0 ? ` <span style="font-size:12px;color:#888;font-weight:normal">zzgl. ${fmt(pfandOf(item))} Pfand</span>` : ''}</div>
             </div>
             <button class="add" onclick="onAddClick('${productId}', ${item.price}, '${escapeAttr(item.name)}', ${cat.mainDish}, ${hasSizes})">+</button>
           </div>`;
@@ -1636,7 +1655,10 @@
     if (existing) {
       if (existing.qty < 99) existing.qty++; // Max 99 pro Item
     } else {
-      cart.push({ name, price, qty: 1, mainDish });
+      const item = { name, price, qty: 1, mainDish };
+      const pf = pfandForCartName(name);
+      if (pf > 0) item.pfand = pf;
+      cart.push(item);
     }
     saveCartToStorage();
     renderCart();
@@ -1654,15 +1676,17 @@
   }
 
   function calcTotals() {
-    let subtotal = 0, discountable = 0;
+    let subtotal = 0, discountable = 0, pfand = 0;
     cart.forEach(i => {
       const itemPriceWithExtras = getItemTotal(i);
       const line = itemPriceWithExtras * i.qty;
       subtotal += line;
       if (i.mainDish) discountable += line;
+      pfand += (Number(i.pfand) || 0) * i.qty;
     });
     const discount = isDelivery ? 0 : discountable * 0.10;
-    return { subtotal, discount, total: subtotal - discount, discountable };
+    const goods = subtotal - discount;  // Warenwert – zählt für den Mindestbestellwert
+    return { subtotal, discount, pfand, goods, total: goods + pfand, discountable };
   }
 
   function renderCart() {
@@ -1693,9 +1717,14 @@
         ${extrasHtml}
       </div>`;
     }).join('');
+    if (totals.discount > 0 || totals.pfand > 0) {
+      html += `<div style="display:flex;justify-content:space-between;margin-top:10px;padding-top:8px;border-top:1px solid #eee;font-size:13px;color:#666"><span>Zwischensumme</span><span>${fmt(totals.subtotal)}</span></div>`;
+    }
     if (totals.discount > 0) {
-      html += `<div style="display:flex;justify-content:space-between;margin-top:10px;padding-top:8px;border-top:1px solid #eee;font-size:13px;color:#666"><span>Zwischensumme</span><span>${fmt(totals.subtotal)}</span></div>
-      <div style="display:flex;justify-content:space-between;font-size:13px;color:#22c55e;font-weight:bold"><span>🎉 Abholrabatt 10%</span><span>−${fmt(totals.discount)}</span></div>`;
+      html += `<div style="display:flex;justify-content:space-between;font-size:13px;color:#22c55e;font-weight:bold"><span>🎉 Abholrabatt 10%</span><span>−${fmt(totals.discount)}</span></div>`;
+    }
+    if (totals.pfand > 0) {
+      html += `<div style="display:flex;justify-content:space-between;font-size:13px;color:#666"><span>Pfand</span><span>${fmt(totals.pfand)}</span></div>`;
     }
     html += `<div style="border-top:2px solid #eee;margin-top:8px;padding-top:8px;font-weight:bold;font-size:16px;display:flex;justify-content:space-between"><span>Gesamt</span><span style="color:#c62828">${fmt(totals.total)}</span></div>`;
     box.innerHTML = html;
@@ -1766,8 +1795,8 @@
     const totals = calcTotals();
     if (cart.length === 0) { btn.textContent='Artikel hinzufügen'; btn.style.background='#aaa'; return; }
     if (isDelivery && !plzValid) { btn.textContent='PLZ eingeben ↑'; btn.style.background='#aaa'; return; }
-    if (isDelivery && totals.total < currentMin) {
-      btn.textContent = `Noch ${fmt(currentMin - totals.total)} bis Mindestbestellung`;
+    if (isDelivery && totals.goods < currentMin) {
+      btn.textContent = `Noch ${fmt(currentMin - totals.goods)} bis Mindestbestellung`;
       btn.style.background = '#f59e0b';
       return;
     }
@@ -1837,7 +1866,7 @@
     }
     const totals = calcTotals();
     if (isDelivery && !plzValid) { alert('Bitte PLZ eingeben.'); return; }
-    if (isDelivery && totals.total < currentMin) { alert(`Mindestbestellwert: ${currentMin},00 €`); return; }
+    if (isDelivery && totals.goods < currentMin) { alert(`Mindestbestellwert (ohne Pfand): ${currentMin},00 €`); return; }
     
     // Maximum-Check (Sicherheit)
     if (totals.total > 1000) {
@@ -2060,6 +2089,7 @@
         items: cart.map(i => {
           const item = { name: i.name, price: i.price, qty: i.qty, mainDish: i.mainDish || false };
           if (isAgeRestrictedName(i.name)) item.ageRestricted = true;
+          if (Number(i.pfand) > 0) item.pfand = Number(i.pfand);
           if (i.extras && i.extras.length > 0) {
             item.extras = i.extras;
             item.priceWithExtras = getItemTotal(i);

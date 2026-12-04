@@ -13,6 +13,16 @@ export function isPizzaItem(name) {
   return lower.includes('pizza');
 }
 
+/**
+ * Pfand pro Stück: Feld "pfand" am Gericht (im Admin einstellbar), sonst aus
+ * der Beschreibung gelesen ("zzgl. Pfand 0,15 €"). Identisch in Shop & Admin.
+ */
+export function pfandOf(item) {
+  if (item && typeof item.pfand === 'number' && item.pfand >= 0 && item.pfand <= 5) return item.pfand;
+  const m = /Pfand\s*(\d{1,2}),(\d{2})\s*€/.exec(String(item && item.desc || ''));
+  return m ? Number(m[1] + '.' + m[2]) : 0;
+}
+
 /** Speisekarte wie im Shop: aus Firebase, sonst Standard-Karte */
 export async function loadMenu() {
   const doc = await getDocument('menu/main');
@@ -25,7 +35,7 @@ export function buildPriceIndex(menu) {
   const index = new Map();
   for (const cat of menu || []) {
     for (const item of cat.items || []) {
-      const info = { mainDish: !!cat.mainDish, ageRestricted: !!cat.ageRestricted };
+      const info = { mainDish: !!cat.mainDish, ageRestricted: !!cat.ageRestricted, pfand: pfandOf(item) };
       if (Array.isArray(item.sizes) && item.sizes.length > 0) {
         for (const s of item.sizes) {
           if (typeof s.price === 'number' && s.price >= 0) {
@@ -51,7 +61,7 @@ function extrasPriceMap() {
 /**
  * @param {object} order  Bestell-Dokument (items, type, customer.plz)
  * @param {Array}  menu   Speisekarte
- * @returns {{subtotal:number, discount:number, total:number, lines:Array, hasAgeRestricted:boolean}}
+ * @returns {{subtotal:number, discount:number, pfand:number, total:number, lines:Array, hasAgeRestricted:boolean}}
  */
 export function computeOrderTotal(order, menu) {
   const items = order && order.items;
@@ -63,7 +73,7 @@ export function computeOrderTotal(order, menu) {
   const isDelivery = order.type === 'lieferung';
   if (!isDelivery && order.type !== 'abholung') throw new HttpError(400, 'Ungültige Bestellart.');
 
-  let subtotal = 0, discountable = 0, hasAgeRestricted = false;
+  let subtotal = 0, discountable = 0, pfandTotal = 0, hasAgeRestricted = false;
   const lines = [];
 
   for (const it of items) {
@@ -92,12 +102,14 @@ export function computeOrderTotal(order, menu) {
     const line = unit * qty;
     subtotal += line;
     if (entry.mainDish) discountable += line;
+    pfandTotal += entry.pfand * qty;
     if (entry.ageRestricted) hasAgeRestricted = true;
-    lines.push({ name, qty, unit, extras: extras.map(e => e.name) });
+    lines.push({ name, qty, unit, pfand: entry.pfand, extras: extras.map(e => e.name) });
   }
 
   const discount = isDelivery ? 0 : discountable * 0.10;
-  const total = subtotal - discount;
+  const goods = subtotal - discount;          // Warenwert (zählt für den Mindestbestellwert)
+  const total = goods + pfandTotal;           // Pfand wird separat ausgewiesen und kommt dazu
 
   if (total > MAX_ORDER_TOTAL) throw new HttpError(400, 'Bestellsumme zu hoch (max. 1.000 €). Bitte ruf uns an: 08106 9956022');
 
@@ -105,8 +117,8 @@ export function computeOrderTotal(order, menu) {
     const plz = String(order.customer?.plz || '');
     const zone = PLZ_ZONES[plz];
     if (!zone) throw new HttpError(400, 'Diese PLZ liegt nicht in unserem Liefergebiet.');
-    if (total < zone[1] - 0.005) throw new HttpError(400, `Mindestbestellwert für ${zone[0]}: ${zone[1]},00 €`);
+    if (goods < zone[1] - 0.005) throw new HttpError(400, `Mindestbestellwert für ${zone[0]}: ${zone[1]},00 €`);
   }
 
-  return { subtotal, discount, total, lines, hasAgeRestricted };
+  return { subtotal, discount, pfand: pfandTotal, total, lines, hasAgeRestricted };
 }

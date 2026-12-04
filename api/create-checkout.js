@@ -64,6 +64,7 @@ export default async function handler(req, res) {
     // 3) Stripe-Session anlegen
     let description = calc.lines.slice(0, 5).map(l => l.qty + 'x ' + l.name + (l.extras.length ? ' [+ ' + l.extras.join(', ') + ']' : '')).join(', ');
     if (calc.lines.length > 5) description += ', …';
+    if (calc.pfand > 0) description += ' (inkl. ' + calc.pfand.toFixed(2).replace('.', ',') + ' € Pfand)';
     if (description.length > 500) description = description.substring(0, 497) + '...';
     const orderNumber = String(order.orderNumber || orderId).slice(0, 40);
 

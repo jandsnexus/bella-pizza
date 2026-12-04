@@ -1,3 +1,13 @@
+# Update Dezember 2026 (2) – Rechtliches
+
+- **Kundeninformationen** (`kundeninformationen.html`, Art. 246a/246c EGBGB): Schritte bis zum Vertragsschluss, Korrektur von Eingabefehlern, Speicherung des Vertragstextes, Vertragssprache, Zahlung, Lieferung, Pfand, kein Widerrufsrecht, Mängelhaftung. Verlinkt über dem Bestellknopf, im Footer und in jeder Mail. ⚠️ Liefergebiet/Mindestbestellwert dort von Hand pflegen, wenn sich die PLZ-Liste ändert.
+- **Mails:** Eingangsmail stellt klar, dass sie noch keine Annahme ist; Bestätigungsmail ist die Vertragsbestätigung.
+- **Pfand wird jetzt wirklich berechnet** und separat ausgewiesen (Warenkorb, Mail, Status, Dashboard, Bon). Betrag pro Getränk im Admin unter „Preise & Allergene“ → „Pfand je Stück“. Mindestbestellwert zählt ohne Pfand. ⚠️ Beträge prüfen: Einweg-Flaschen/Dosen = 0,25 € (gesetzlich), Mehrweg = laut Lieferant.
+- **Datenschutz:** Hinweis auf Pflichtangaben (Art. 13 Abs. 2 lit. e DSGVO), Stripe-Abgleich ergänzt, Speicherort neutral formuliert (bis der Firestore-Standort geprüft ist).
+- **Admin heißt „Bestellsystem“ statt „Kassensystem“, der Bon „Bestellbeleg“.** Ob das Dashboard steuerlich als Kasse gilt (TSE), muss der Steuerberater klären.
+
+---
+
 # Update Dezember 2026 – Fehlerbehebungen
 
 - **Bezahlt, aber unsichtbar – behoben.** Kommt ein Kunde nach der Online-Zahlung nicht auf die Seite zurück, fragt das Dashboard jetzt jede Minute selbst bei Stripe nach (`api/find-payment.js`). Bezahlte Bestellungen springen auf „Neu“ (mit Alarm), der Kunde bekommt seine Eingangsmail. Storniert wird nur noch, wenn Stripe eindeutig „nicht bezahlt“ meldet. Auch der Storno-Knopf prüft vorher bei Stripe.

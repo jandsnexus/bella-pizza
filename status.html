@@ -236,7 +236,8 @@
   <br><br>
   <a href="index.html">Startseite</a> ·
   <a href="impressum.html">Impressum</a> ·
-  <a href="datenschutz.html">Datenschutz</a>
+  <a href="datenschutz.html">Datenschutz</a> ·
+  <a href="kundeninformationen.html">Kundeninformationen</a>
 </footer>
 
 <script>
@@ -397,6 +398,8 @@
         <h3>📋 Deine Bestellung</h3>
         ${itemsHtml}
         ${order.discount > 0 ? `<div class="item-row" style="color:#22c55e"><span>🎉 Abholrabatt</span><span>−${fmt(order.discount)}</span></div>` : ''}
+        ${(() => { const pf = (order.items || []).reduce((t, i) => t + (Number(i.pfand) || 0) * (Number(i.qty) || 0), 0);
+          return pf > 0 ? `<div class="item-row" style="color:#666"><span>Pfand</span><span>${fmt(pf)}</span></div>` : ''; })()}
         <div class="total-row"><span>Gesamt <span style="font-weight:normal;font-size:12px;color:#888">(inkl. MwSt.)</span></span><span class="price">${fmt(order.total)}</span></div>
       </div>
       <div class="help-box">

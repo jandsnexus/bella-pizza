@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Bella Pizza · Kasse</title>
+  <title>Bella Pizza · Bestellungen</title>
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     :root {
@@ -499,7 +499,7 @@
   <div class="login-box">
     <div class="login-logo">🍕</div>
     <h1>Bella Pizza</h1>
-    <p class="subtitle">Kassensystem · Admin-Login</p>
+    <p class="subtitle">Bestellsystem · Admin-Login</p>
     <input type="email" id="loginEmail" placeholder="E-Mail" autocomplete="email">
     <input type="password" id="loginPassword" placeholder="Passwort" autocomplete="current-password">
     <button onclick="doLogin()" id="loginBtn">🔓 Anmelden</button>
@@ -514,7 +514,7 @@
       <div class="brand-logo">🍕</div>
       <div class="brand-text">
         <span class="brand-name">Bella Pizza</span>
-        <span class="brand-sub">Kassensystem</span>
+        <span class="brand-sub">Bestellsystem</span>
       </div>
     </div>
 
@@ -1141,10 +1141,20 @@
   })();
   let MENU_UPDATED_AT = null; // wann die Speisekarte zuletzt gespeichert wurde
 
+  // Pfand pro Stück – gleiche Regel wie Shop und Server
+  function pfandOf(item) {
+    if (item && typeof item.pfand === 'number' && item.pfand >= 0 && item.pfand <= 5) return item.pfand;
+    const m = /Pfand\s*(\d{1,2}),(\d{2})\s*€/.exec(String((item && item.desc) || ''));
+    return m ? Number(m[1] + '.' + m[2]) : 0;
+  }
+  function orderPfand(o) {
+    return (o.items || []).reduce((s, i) => s + (Number(i && i.pfand) || 0) * (Number(i && i.qty) || 0), 0);
+  }
+
   function buildPriceIndex(menu) {
     const index = new Map();
     (menu || []).forEach(cat => (cat.items || []).forEach(item => {
-      const info = { mainDish: !!cat.mainDish, catId: cat.id, vat: vatRateForCategory(cat) };
+      const info = { mainDish: !!cat.mainDish, catId: cat.id, vat: vatRateForCategory(cat), pfand: pfandOf(item) };
       if (Array.isArray(item.sizes) && item.sizes.length > 0) {
         item.sizes.forEach(s => { if (typeof s.price === 'number' && s.price >= 0) index.set(`${item.name} (${s.label})`, { ...info, price: s.price }); });
       } else if (typeof item.price === 'number' && item.price >= 0) {
@@ -1157,10 +1167,11 @@
   /** { total } – oder { unknown: Name }, wenn ein Artikel nicht (mehr) auf der Karte ist */
   function expectedOrderTotal(o) {
     const index = buildPriceIndex(MENU);
-    let subtotal = 0, discountable = 0;
+    let subtotal = 0, discountable = 0, pfand = 0;
     for (const it of (o.items || [])) {
       const e = index.get(it.name);
       if (!e) return { unknown: it.name };
+      pfand += e.pfand * (Number(it.qty) || 0);
       let extras = 0;
       for (const x of (it.extras || [])) {
         const p = EXTRA_PRICES[x && x.name];
@@ -1172,7 +1183,7 @@
       if (e.mainDish) discountable += line;
     }
     const discount = o.type === 'abholung' ? discountable * 0.10 : 0;
-    return { total: subtotal - discount };
+    return { total: subtotal - discount + pfand };
   }
 
   /** null = alles ok; sonst { level: 'bad'|'info', msg, expected } */
@@ -1216,6 +1227,7 @@
       const unit = Number(it.priceWithExtras || it.price) || 0;
       let line = unit * (Number(it.qty) || 0);
       if (o.discount > 0 && it.mainDish) line *= 0.9; // Abholrabatt nur auf Hauptgerichte
+      line += (Number(it.pfand) || 0) * (Number(it.qty) || 0); // Pfand teilt den Steuersatz des Getränks
       gross[rate] += line;
     });
     // Rundungsdifferenz auf den größten Anteil legen, damit die Summe stimmt
@@ -1714,10 +1726,9 @@
 
       <div class="detail-section">
         <div class="totals-section">
-          ${o.discount > 0 ? `
-            <div class="row"><span>Zwischensumme</span><span>${fmt(o.subtotal)}</span></div>
-            <div class="row discount"><span>🎉 Abholrabatt 10%</span><span>−${fmt(o.discount)}</span></div>
-          ` : ''}
+          ${o.discount > 0 || orderPfand(o) > 0 ? `<div class="row"><span>Zwischensumme</span><span>${fmt(o.subtotal)}</span></div>` : ''}
+          ${o.discount > 0 ? `<div class="row discount"><span>🎉 Abholrabatt 10%</span><span>−${fmt(o.discount)}</span></div>` : ''}
+          ${orderPfand(o) > 0 ? `<div class="row"><span>Pfand</span><span>${fmt(orderPfand(o))}</span></div>` : ''}
           <div class="row total"><span>Gesamt</span><span class="price">${fmt(o.total)}</span></div>
         </div>
       </div>
@@ -2008,6 +2019,7 @@
       <div style="text-align:center;font-weight:bold;font-size:18px;letter-spacing:1px">BELLA PIZZA</div>
       <div style="text-align:center;font-size:11px">Rossinistrasse 15<br>85598 Vaterstetten<br>Tel: 08106 9956022</div>
       <div style="text-align:center;font-size:10px;margin-top:4px">USt-IdNr: DE361502628</div>
+      <div style="text-align:center;font-size:12px;font-weight:bold;margin-top:4px">BESTELLBELEG</div>
       <div>${line}</div>
       <div style="font-weight:bold;font-size:15px">Bestellung #${escapeHtmlPrint(o.orderNumber)}</div>
       <div style="font-size:11px">${fmtDate(o.createdAtDate)}</div>
@@ -2019,7 +2031,9 @@
       <div>${line}</div>
       ${itemsHtml}
       <div>${line}</div>
-      ${o.discount > 0 ? `<div style="display:flex;justify-content:space-between"><span>Zwischensumme</span><span>${fmt(o.subtotal)}</span></div><div style="display:flex;justify-content:space-between"><span>Abholrabatt</span><span>-${fmt(o.discount)}</span></div>` : ''}
+      ${o.discount > 0 || orderPfand(o) > 0 ? `<div style="display:flex;justify-content:space-between"><span>Zwischensumme</span><span>${fmt(o.subtotal)}</span></div>` : ''}
+      ${o.discount > 0 ? `<div style="display:flex;justify-content:space-between"><span>Abholrabatt</span><span>-${fmt(o.discount)}</span></div>` : ''}
+      ${orderPfand(o) > 0 ? `<div style="display:flex;justify-content:space-between"><span>Pfand</span><span>${fmt(orderPfand(o))}</span></div>` : ''}
       <div style="display:flex;justify-content:space-between;font-weight:bold;font-size:16px;margin-top:4px"><span>GESAMT</span><span>${fmt(o.total)}</span></div>
       <div style="font-size:10px">inkl. MwSt.</div>
       ${vatRows}
@@ -2070,6 +2084,8 @@
   }
 
   let allergenChanges = {};
+  let pfandChanges = {};
+  const PFAND_CATS = ['getraenke', 'alkoholisch'];
 
   function renderPrices() {
     const list = document.getElementById('pricesList');
@@ -2121,6 +2137,13 @@
             <input type="text" maxlength="60" placeholder="Allergene, z. B. A, G, 3" value="${esc(currentAllergens)}"
               class="${aChanged ? 'changed' : ''}" style="display:block;margin-top:6px;width:100%;max-width:260px;box-sizing:border-box;padding:6px 8px;border-radius:8px;border:1px solid var(--border);background:rgba(255,255,255,0.04);color:inherit;font-size:12px${currentAllergens ? '' : ';border-color:rgba(245,158,11,0.6)'}"
               onchange="onAllergenChange(${ci}, ${ii}, this.value, this)">
+            ${(PFAND_CATS.includes(cat.id) || pfandOf(item) > 0) ? (() => {
+              const pHas = pfandChanges[key] !== undefined;
+              const pCur = pHas ? pfandChanges[key] : pfandOf(item);
+              return `<label style="display:flex;align-items:center;gap:6px;margin-top:6px;font-size:12px;color:var(--text-dim)">Pfand je Stück
+                <input type="number" step="0.01" min="0" max="5" value="${(Number(pCur) || 0).toFixed(2)}" class="${pHas ? 'changed' : ''}"
+                  style="width:80px;padding:5px 8px;border-radius:8px;border:1px solid var(--border);background:rgba(255,255,255,0.04);color:inherit;font-size:12px"
+                  onchange="onPfandChange(${ci}, ${ii}, this.value, this)"> €</label>`; })() : ''}
           </div>
           ${priceHtml}
         </div>`;
@@ -2178,9 +2201,22 @@
     updateChangeBar();
   }
 
+  function onPfandChange(ci, ii, val, inputEl) {
+    const key = `${ci}-${ii}`;
+    const v = Math.round(parseFloat(String(val).replace(',', '.')) * 100) / 100;
+    if (!Number.isFinite(v) || v < 0 || v > 5) {
+      showToast('Ungültiges Pfand – z. B. 0,25 eingeben', 'error');
+      inputEl.value = (Number(pfandChanges[key] ?? pfandOf(MENU[ci].items[ii])) || 0).toFixed(2);
+      return;
+    }
+    if (Math.abs(v - pfandOf(MENU[ci].items[ii])) < 0.001) { delete pfandChanges[key]; inputEl.classList.remove('changed'); }
+    else { pfandChanges[key] = v; inputEl.classList.add('changed'); }
+    updateChangeBar();
+  }
+
   function updateChangeBar() {
     const bar = document.getElementById('saveAllBar');
-    const count = Object.keys(priceChanges).length + Object.keys(allergenChanges).length;
+    const count = Object.keys(priceChanges).length + Object.keys(allergenChanges).length + Object.keys(pfandChanges).length;
     document.getElementById('changeCount').textContent = count;
     bar.classList.toggle('visible', count > 0);
   }
@@ -2189,6 +2225,7 @@
     if (!confirm('Wirklich alle Änderungen verwerfen?')) return;
     priceChanges = {};
     allergenChanges = {};
+    pfandChanges = {};
     renderPrices();
   }
 
@@ -2214,11 +2251,20 @@
       const [ci, ii] = key.split('-').map(Number);
       if (newMenu[ci] && newMenu[ci].items[ii]) newMenu[ci].items[ii].allergens = text;
     });
+    Object.entries(pfandChanges).forEach(([key, v]) => {
+      const [ci, ii] = key.split('-').map(Number);
+      const it = newMenu[ci] && newMenu[ci].items[ii];
+      if (!it) return;
+      it.pfand = v;
+      // Alten Pfand-Text aus der Beschreibung entfernen – der Shop zeigt das Pfand jetzt separat an
+      if (it.desc) it.desc = String(it.desc).replace(/\s*[,(]?\s*zzgl\.\s*Pfand\s*\d{1,2},\d{2}\s*€\s*\)?/g, '');
+    });
     try {
       const { doc, setDoc } = window.firebaseHelpers;
       await setDoc(doc(window.firebaseDB, 'menu', 'main'), { categories: newMenu, updatedAt: new Date() });
       priceChanges = {};
       allergenChanges = {};
+      pfandChanges = {};
       showToast('✅ Gespeichert – sofort online sichtbar', 'success');
     } catch (e) { showToast('Fehler beim Speichern', 'error'); }
   }

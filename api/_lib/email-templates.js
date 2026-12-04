@@ -50,6 +50,7 @@ function footer() {
         besteht kein Widerrufsrecht. Alle Preise inkl. MwSt.
       </p>
       <p style="margin:12px 0 0;font-size:11px;color:#aaa">
+        <a href="${SITE_URL}/kundeninformationen.html" style="color:#aaa;text-decoration:none">Kundeninformationen</a> ·
         <a href="${SITE_URL}/impressum.html" style="color:#aaa;text-decoration:none">Impressum</a> ·
         <a href="${SITE_URL}/datenschutz.html" style="color:#aaa;text-decoration:none">Datenschutz</a>
       </p>
@@ -68,6 +69,9 @@ function itemsTable(order) {
   }).join('');
   const discount = Number(order.discount) > 0
     ? `<tr><td style="padding:10px 0;color:#22c55e;font-size:14px">🎉 Abholrabatt</td><td style="padding:10px 0;text-align:right;color:#22c55e;font-size:14px">−${euro(order.discount)}</td></tr>` : '';
+  const pfandSum = orderPfand(order);
+  const pfand = pfandSum > 0
+    ? `<tr><td style="padding:10px 0;font-size:14px;color:#666">Pfand</td><td style="padding:10px 0;text-align:right;font-size:14px;color:#666">${euro(pfandSum)}</td></tr>` : '';
   return `<table style="width:100%;border-collapse:collapse;margin-bottom:20px">
       <thead><tr>
         <th style="text-align:left;padding:8px 0;border-bottom:2px solid #c62828;font-size:13px;color:#888;text-transform:uppercase">Artikel</th>
@@ -76,12 +80,18 @@ function itemsTable(order) {
       <tbody>
         ${rows}
         ${discount}
+        ${pfand}
         <tr>
           <td style="padding:14px 0;border-top:2px solid #eee;font-weight:bold;font-size:16px">Gesamt <span style="font-weight:normal;font-size:12px;color:#888">(inkl. MwSt.)</span></td>
           <td style="padding:14px 0;border-top:2px solid #eee;font-weight:bold;font-size:18px;text-align:right;color:#c62828">${euro(order.total)}</td>
         </tr>
       </tbody>
     </table>`;
+}
+
+/** Pfand der Bestellung (pro Artikel gespeichert) */
+export function orderPfand(order) {
+  return (order.items || []).reduce((s, i) => s + (Number(i && i.pfand) || 0) * (Number(i && i.qty) || 0), 0);
 }
 
 function orderNumberBox(order) {
@@ -136,6 +146,8 @@ export function orderReceived(order) {
         <h2 style="margin:0 0 8px;color:#c62828;font-size:24px">Vielen Dank für deine Bestellung!</h2>
         <p style="margin:0 0 24px;color:#666;font-size:15px">${hello(order)} wir haben deine Bestellung erhalten.
           Sobald wir sie angenommen haben, bekommst du eine Bestätigung mit der genauen Zeit.</p>
+        <p style="margin:-12px 0 24px;color:#999;font-size:12px">Dies ist eine automatische Eingangsbestätigung. Der Vertrag kommt zustande, wenn wir deine Bestellung annehmen
+          (Bestätigung per E-Mail bzw. auf der Status-Seite). Können wir sie nicht annehmen, erstatten wir eine bereits geleistete Online-Zahlung vollständig.</p>
         <div style="background:linear-gradient(135deg,#c62828,#a81f1f);padding:24px;border-radius:12px;margin-bottom:20px;text-align:center;color:white">
           <p style="margin:0;font-size:13px;opacity:0.9;text-transform:uppercase;letter-spacing:1px">⏱️ Voraussichtliche Wartezeit</p>
           <p style="margin:8px 0 4px;font-size:32px;font-weight:bold">${lz.min}–${lz.max} Min</p>
@@ -160,7 +172,8 @@ export function orderConfirmed(order, estimatedMinutes) {
     subject: subjectSafe(`✅ Bestellung ${order.orderNumber} bestätigt – ${RESTAURANT.name}`),
     html: wrap(`<div style="padding:30px">
         <h2 style="margin:0 0 8px;color:#22c55e;font-size:22px">✅ Bestellung bestätigt!</h2>
-        <p style="margin:0 0 24px;color:#666;font-size:15px">${hello(order)} wir haben deine Bestellung angenommen und bereiten sie jetzt zu.</p>
+        <p style="margin:0 0 24px;color:#666;font-size:15px">${hello(order)} wir haben deine Bestellung angenommen und bereiten sie jetzt zu.
+          Diese E-Mail ist deine Vertragsbestätigung – bitte aufbewahren.</p>
         <div style="background:linear-gradient(135deg,#c62828,#a81f1f);padding:24px;border-radius:12px;margin-bottom:20px;text-align:center;color:white">
           <p style="margin:0;font-size:13px;opacity:0.9;text-transform:uppercase;letter-spacing:1px">⏱️ ${isDelivery ? 'Lieferung in' : 'Fertig in'}</p>
           <p style="margin:8px 0 4px;font-size:32px;font-weight:bold">${esc(zeitText)}</p>
