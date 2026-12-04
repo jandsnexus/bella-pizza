@@ -1583,7 +1583,9 @@
       cat.items.forEach((item, i) => {
         const productId = `${cat.id}-${i}`;
         const hasSizes = !!item.sizes;
-        const priceLabel = hasSizes ? 'ab ' + fmt(item.price) : fmt(item.price);
+        // „ab“-Preis immer aus den echten Größenpreisen (das wird auch berechnet)
+        const sizePrices = hasSizes ? item.sizes.map(z => z.price).filter(p => typeof p === 'number' && p >= 0) : [];
+        const priceLabel = hasSizes ? 'ab ' + fmt(sizePrices.length ? Math.min(...sizePrices) : item.price) : fmt(item.price);
         const itemNewBadge = item.isNew ? '<span class="new-badge">NEU</span>' : '';
         const allergenText = (typeof item.allergens === 'string' && item.allergens.trim()) ? item.allergens.trim() : '';
         if (!allergenText) missingAllergens++;
