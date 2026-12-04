@@ -1,3 +1,15 @@
+# Update Dezember 2026 – Fehlerbehebungen
+
+- **Bezahlt, aber unsichtbar – behoben.** Kommt ein Kunde nach der Online-Zahlung nicht auf die Seite zurück, fragt das Dashboard jetzt jede Minute selbst bei Stripe nach (`api/find-payment.js`). Bezahlte Bestellungen springen auf „Neu“ (mit Alarm), der Kunde bekommt seine Eingangsmail. Storniert wird nur noch, wenn Stripe eindeutig „nicht bezahlt“ meldet. Auch der Storno-Knopf prüft vorher bei Stripe.
+- **Preis-Editor für Pizzen/Pizzabrot:** Jede Größe (28 cm, 32 cm, Familie) hat jetzt ein eigenes Preisfeld. Vorher wurde nur der „ab“-Preis geändert, berechnet wurde aber der alte. Familie leer lassen = nur telefonisch.
+- **Alter Warenkorb:** Wird automatisch an die aktuelle Speisekarte angepasst (Preise, entfernte Gerichte). Vorher hing die Online-Zahlung in einer Schleife „Preise geändert“.
+- **Öffnungszeiten werden eingehalten:** Bestellen geht nur, wenn geöffnet ist, oder als Vorbestellung für später am selben Tag. Die Zeitauswahl passt sich an die Öffnungszeiten an (auch über Mitternacht, z. B. 17:00–01:00). Gerechnet wird immer in deutscher Zeit.
+- **Preisprüfung im Dashboard:** Jede Bestellung wird mit der Speisekarte nachgerechnet. Bei Abweichung erscheint „⚠️ Preis prüfen“ und auf dem Bon „PREIS LAUT KARTE“.
+- **Bon:** MwSt. wird jetzt ausgewiesen (Speisen 7 %, Getränke 19 %). ⚠️ Vom Steuerberater bestätigen lassen, v. a. Lassi (Milchgetränk – evtl. 7 %).
+- Kleinere Fehler: Bestellknopf hing nach „Zurück“ von Stripe, Zahlungsprüfung wurde nach Netzfehler nicht wiederholt, „Ort“ war nicht wirklich Pflicht, Lieferzeit-Angaben widersprüchlich, interne Storno-Gründe waren für Kunden sichtbar.
+
+---
+
 # Bella Pizza – Update Sicherheit & Rechtliches (November 2026)
 
 ## Was geändert wurde

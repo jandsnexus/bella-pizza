@@ -302,6 +302,16 @@
     return `<div class="progress-bar" style="margin-bottom:0">${bars}</div><div class="progress-labels" style="margin-bottom:20px">${labels}</div>`;
   }
 
+  // Interne Gründe (Stripe-Fehler, Auto-Cleanup) nicht wörtlich zeigen
+  function customerCancelText(order) {
+    const r = String(order.cancelReason || '');
+    if (['cancelled', 'failed', 'abandoned'].includes(order.paymentStatus) || /^(Stripe-Fehler|Auto-Cleanup|Zahlung vom Kunden)/.test(r)) {
+      return 'Die Online-Zahlung wurde nicht abgeschlossen. Es wurde nichts abgebucht.';
+    }
+    if (order.paymentStatus === 'refunded') return (r ? r + ' – ' : '') + 'Der bezahlte Betrag wird erstattet.';
+    return r || 'Diese Bestellung wurde storniert.';
+  }
+
   let searchedOrderId = '';
 
   function renderOrder(order) {
@@ -324,7 +334,7 @@
         <div class="status-card status-cancelled">
           <div class="status-icon">❌</div>
           <div class="status-label">Bestellung storniert</div>
-          <div class="status-detail">${order.cancelReason ? escapeHtml(order.cancelReason) : 'Diese Bestellung wurde storniert.'}</div>
+          <div class="status-detail">${escapeHtml(customerCancelText(order))}</div>
         </div>
         <div class="help-box">
           Bei Fragen ruf uns gerne an: <br>

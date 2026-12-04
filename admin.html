@@ -338,6 +338,7 @@
     .price-category h3 { margin: 0 0 14px; font-size: 16px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
     .price-row { display: grid; grid-template-columns: 1fr 140px; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.04); }
     .price-row:last-child { border: none; }
+    .price-row.has-sizes { grid-template-columns: 1fr 220px; }
     .price-row .name { font-size: 14px; }
     .price-row .name .hint { color: var(--text-dim); font-size: 12px; }
     .price-input-wrap { position: relative; }
@@ -459,6 +460,7 @@
       .user-pill .email { display: none; }
       .page-title { font-size: 20px; }
       .price-row { grid-template-columns: 1fr; gap: 6px; }
+      .price-row.has-sizes { grid-template-columns: 1fr; }
       .hours-slot { grid-template-columns: 1fr 1fr 40px; }
       .stat-value { font-size: 24px; }
     }
@@ -693,7 +695,7 @@
 
         <div class="panel-card">
           <h3>🕐 Reguläre Öffnungszeiten</h3>
-          <p style="color:var(--text-dim);font-size:13px;margin:0 0 16px">Mo–Fr: Mittagspause möglich (zwei Zeiträume).</p>
+          <p style="color:var(--text-dim);font-size:13px;margin:0 0 16px">Mo–Fr: Mittagspause möglich (zwei Zeiträume). Online-Bestellungen sind nur innerhalb dieser Zeiten möglich. Bis nach Mitternacht offen? Einfach z.&nbsp;B. 17:00 – 01:00 eintragen.</p>
           <div id="hoursList"></div>
           <button class="action-btn btn-primary" style="width:100%;margin-top:14px" onclick="saveHours()">💾 Öffnungszeiten speichern</button>
         </div>
@@ -1092,24 +1094,27 @@
   const paymentChecks = {}; // orderId -> { state: 'checking'|'ok'|'bad'|'error', msg }
 
   function checkPayment(o) {
-    if (o.paymentStatus !== 'paid' || paymentChecks[o.id]) return;
+    if (o.paymentStatus !== 'paid') return;
+    const prev = paymentChecks[o.id];
+    // Schon geprüft? Nur bei Verbindungsfehlern nach 60 s erneut versuchen.
+    if (prev && !(prev.state === 'error' && Date.now() - (prev.at || 0) > 60000)) return;
     // Nur offene Bestellungen prüfen (spart Aufrufe)
     if (o.archived || ['completed', 'cancelled'].includes(o.status)) return;
     if (!o.stripeSessionId) {
       paymentChecks[o.id] = { state: 'bad', msg: 'Keine Stripe-Zahlung gespeichert' };
       return;
     }
-    paymentChecks[o.id] = { state: 'checking' };
+    paymentChecks[o.id] = { state: 'checking', at: Date.now() };
     fetch('/api/verify-payment?session_id=' + encodeURIComponent(o.stripeSessionId) + '&order_id=' + encodeURIComponent(o.id))
       .then(r => r.json())
       .then(d => {
         const amountOk = typeof d.amountTotal === 'number' && Math.abs(d.amountTotal - Math.round((Number(o.total) || 0) * 100)) <= 1;
         if (d.paid && amountOk) paymentChecks[o.id] = { state: 'ok' };
         else if (d.paid && !amountOk) paymentChecks[o.id] = { state: 'bad', msg: 'Bei Stripe bezahlt: ' + fmt((d.amountTotal || 0) / 100) + ' – Bestellung: ' + fmt(o.total) };
-        else if (d.error && !('paid' in d)) paymentChecks[o.id] = { state: 'error', msg: d.error };
+        else if (d.error && !('paid' in d)) paymentChecks[o.id] = { state: 'error', msg: d.error, at: Date.now() };
         else paymentChecks[o.id] = { state: 'bad', msg: d.error || ('Stripe meldet: ' + (d.paymentStatus || 'nicht bezahlt')) };
       })
-      .catch(e => { paymentChecks[o.id] = { state: 'error', msg: e.message }; })
+      .catch(e => { paymentChecks[o.id] = { state: 'error', msg: e.message, at: Date.now() }; })
       .finally(() => { renderOrders(); if (selectedOrderId === o.id) renderOrderDetail(); });
   }
 
@@ -1118,6 +1123,197 @@
     if (o.paymentStatus !== 'paid' || !c) return '';
     if (c.state === 'bad') return ' <span class="pay-icon pending" style="background:rgba(239,68,68,0.2);color:#fca5a5">⚠️ Zahlung prüfen</span>';
     return '';
+  }
+
+  // ════════════════════════════════════════════════════════════
+  // PREIS-GEGENPRÜFUNG: Der Gesamtbetrag einer Bestellung kommt aus dem
+  // Browser des Kunden. Online-Zahlungen prüft der Server, Barbestellungen
+  // nicht. Darum rechnet das Dashboard jede Bestellung mit der Speisekarte
+  // nach (gleiche Rechnung wie Shop und Server) und warnt bei Abweichung.
+  // ════════════════════════════════════════════════════════════
+  const EXTRA_PRICES = (() => {
+    const m = {};
+    [[1.00, ['Paprika', 'Ananas', 'Artischocken', 'Broccoli', 'Champignons', 'Gorgonzola', 'Oliven', 'Mais', 'Rucola',
+             'Knoblauch', 'Salami', 'Spinat', 'Tomaten', 'Zucchini', 'Zwiebeln', 'Chili']],
+     [1.20, ['Speck', 'Mozzarella', 'Thunfisch', 'Vorderschinken']],
+     [2.00, ['Meeresfrüchte']]].forEach(([p, names]) => names.forEach(n => { m[n] = p; }));
+    return m;
+  })();
+  let MENU_UPDATED_AT = null; // wann die Speisekarte zuletzt gespeichert wurde
+
+  function buildPriceIndex(menu) {
+    const index = new Map();
+    (menu || []).forEach(cat => (cat.items || []).forEach(item => {
+      const info = { mainDish: !!cat.mainDish, catId: cat.id, vat: vatRateForCategory(cat) };
+      if (Array.isArray(item.sizes) && item.sizes.length > 0) {
+        item.sizes.forEach(s => { if (typeof s.price === 'number' && s.price >= 0) index.set(`${item.name} (${s.label})`, { ...info, price: s.price }); });
+      } else if (typeof item.price === 'number' && item.price >= 0) {
+        index.set(item.name, { ...info, price: item.price });
+      }
+    }));
+    return index;
+  }
+
+  /** { total } – oder { unknown: Name }, wenn ein Artikel nicht (mehr) auf der Karte ist */
+  function expectedOrderTotal(o) {
+    const index = buildPriceIndex(MENU);
+    let subtotal = 0, discountable = 0;
+    for (const it of (o.items || [])) {
+      const e = index.get(it.name);
+      if (!e) return { unknown: it.name };
+      let extras = 0;
+      for (const x of (it.extras || [])) {
+        const p = EXTRA_PRICES[x && x.name];
+        if (p === undefined) return { unknown: (x && x.name) || 'Extra' };
+        extras += p;
+      }
+      const line = (e.price + extras) * (Number(it.qty) || 0);
+      subtotal += line;
+      if (e.mainDish) discountable += line;
+    }
+    const discount = o.type === 'abholung' ? discountable * 0.10 : 0;
+    return { total: subtotal - discount };
+  }
+
+  /** null = alles ok; sonst { level: 'bad'|'info', msg, expected } */
+  function priceCheck(o) {
+    if (!o || !Array.isArray(o.items) || o.items.length === 0) return null;
+    const menuChangedSince = MENU_UPDATED_AT && o.createdAtDate && MENU_UPDATED_AT > o.createdAtDate;
+    const r = expectedOrderTotal(o);
+    if (r.unknown) {
+      return menuChangedSince ? null : { level: 'info', msg: `„${r.unknown}“ steht nicht (mehr) auf der Speisekarte – Preis bitte selbst prüfen.` };
+    }
+    if (Math.abs(r.total - (Number(o.total) || 0)) <= 0.01) return null;
+    if (menuChangedSince) {
+      return { level: 'info', expected: r.total, msg: `Laut aktueller Karte ${fmt(r.total)} – die Preise wurden nach dieser Bestellung geändert.` };
+    }
+    return { level: 'bad', expected: r.total, msg: `Kunde hat ${fmt(o.total)} übermittelt, laut Speisekarte sind es ${fmt(r.total)}.` };
+  }
+
+  function priceCheckBadge(o) {
+    const c = priceCheck(o);
+    if (!c || c.level !== 'bad') return '';
+    return ' <span class="pay-icon pending" style="background:rgba(239,68,68,0.2);color:#fca5a5">⚠️ Preis prüfen</span>';
+  }
+
+  // ════════════════════════════════════════════════════════════
+  // MWST FÜR DEN BON: Speisen 7 %, Getränke 19 % (seit 01.01.2026).
+  // Eine Kategorie kann mit "vat: 7" bzw. "vat: 19" abweichend markiert werden.
+  // ════════════════════════════════════════════════════════════
+  function vatRateForCategory(cat) {
+    if (cat && (cat.vat === 7 || cat.vat === 19)) return cat.vat;
+    return (cat && ['getraenke', 'alkoholisch'].includes(cat.id)) ? 19 : 7;
+  }
+
+  function vatBreakdown(o) {
+    const index = buildPriceIndex(MENU);
+    const gross = { 7: 0, 19: 0 };
+    let unknown = false;
+    (o.items || []).forEach(it => {
+      const e = index.get(it.name);
+      const rate = e ? e.vat : 19;
+      if (!e) unknown = true;
+      const unit = Number(it.priceWithExtras || it.price) || 0;
+      let line = unit * (Number(it.qty) || 0);
+      if (o.discount > 0 && it.mainDish) line *= 0.9; // Abholrabatt nur auf Hauptgerichte
+      gross[rate] += line;
+    });
+    // Rundungsdifferenz auf den größten Anteil legen, damit die Summe stimmt
+    const total = Number(o.total) || 0;
+    const diff = total - (gross[7] + gross[19]);
+    if (Math.abs(diff) > 0.001) { if (gross[7] >= gross[19]) gross[7] += diff; else gross[19] += diff; }
+    return [7, 19].filter(r => gross[r] > 0.004).map(r => ({
+      rate: r, gross: gross[r], tax: gross[r] * r / (100 + r), net: gross[r] * 100 / (100 + r),
+    })).concat(unknown ? [{ unknownHint: true }] : []);
+  }
+
+  // ════════════════════════════════════════════════════════════
+  // OFFENE ONLINE-ZAHLUNGEN ABGLEICHEN
+  // Früher: Kam der Kunde nach der Zahlung nicht auf die Seite zurück
+  // (Tab zu, Netz weg), blieb die Bestellung unsichtbar auf "Wartet auf
+  // Zahlung" und wurde nach 45 Min storniert – obwohl bezahlt.
+  // Jetzt: Das Dashboard fragt jede Minute bei Stripe nach. Bezahlte
+  // Bestellungen springen auf "Neu" (mit Alarm). Storniert wird nur, wenn
+  // Stripe eindeutig "nicht bezahlt" meldet.
+  // ════════════════════════════════════════════════════════════
+  const paymentSearch = {};   // orderId -> Zeitpunkt der letzten Nachfrage
+  let reconcileRunning = false;
+  let reconcileWarned = false;
+
+  async function findPayment(orderId) {
+    const r = await callApi('/api/find-payment', { orderId });
+    if (!r.ok) throw new Error(r.data.error || ('HTTP ' + r.status));
+    return r.data;
+  }
+
+  async function markRecoveredPaid(o, data) {
+    const { doc, updateDoc } = window.firebaseHelpers;
+    await updateDoc(doc(window.firebaseDB, 'orders', o.id), {
+      status: 'new',
+      paymentStatus: 'paid',
+      stripeSessionId: data.sessionId,
+      paidAt: new Date(),
+      paymentRecovered: true,
+    });
+    showToast('💳 Bezahlte Online-Bestellung ' + (o.orderNumber || '') + ' gefunden!', 'success');
+    // Kunde kam nicht zurück → Eingangsbestätigung hat er noch nicht bekommen
+    fetch('/api/send-email', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ type: 'order_received', orderId: o.id }),
+    }).catch(() => {});
+  }
+
+  async function reconcilePendingPayments() {
+    if (reconcileRunning || !currentUser) return;
+    reconcileRunning = true;
+    try {
+      const now = Date.now();
+      const pending = allOrders.filter(o => o.status === 'awaiting_payment' && o.createdAtDate);
+      for (const o of pending) {
+        const age = now - o.createdAtDate.getTime();
+        if (age < 2 * 60 * 1000) continue;                 // Kunde zahlt gerade noch
+        const overdue = age > 45 * 60 * 1000;              // Bezahlseite seit 31 Min abgelaufen
+        if (paymentSearch[o.id] && now - paymentSearch[o.id] < 60 * 1000) continue;
+        paymentSearch[o.id] = now;
+        let data;
+        try {
+          data = await findPayment(o.id);
+        } catch (e) {
+          // Bei Fehlern NIE stornieren – lieber später nochmal fragen
+          console.warn('[Zahlungsabgleich]', o.id, e.message);
+          if (!reconcileWarned) { reconcileWarned = true; showToast('⚠️ Zahlungsabgleich mit Stripe gerade nicht möglich: ' + e.message, 'error'); }
+          continue;
+        }
+        if (data.paid) {
+          await markRecoveredPaid(o, data);
+        } else if (overdue && !data.sessionOpen && data.reason !== 'not_card') {
+          const { doc, updateDoc } = window.firebaseHelpers;
+          await updateDoc(doc(window.firebaseDB, 'orders', o.id), {
+            status: 'cancelled',
+            paymentStatus: 'abandoned',
+            cancelReason: 'Auto-Cleanup: Zahlung nicht abgeschlossen',
+          });
+        }
+      }
+    } catch (e) {
+      console.error('[Zahlungsabgleich] Fehler:', e);
+    } finally {
+      reconcileRunning = false;
+    }
+  }
+
+  // Manuell aus der Detailansicht: "Bei Stripe prüfen"
+  async function manualPaymentCheck(orderId) {
+    const o = allOrders.find(x => x.id === orderId);
+    if (!o) return;
+    showToast('🔍 Frage bei Stripe nach …', 'success');
+    try {
+      const data = await findPayment(orderId);
+      if (data.paid) await markRecoveredPaid(o, data);
+      else showToast(data.sessionOpen ? '⏳ Kunde ist noch auf der Bezahlseite' : '❌ Bei Stripe keine Zahlung gefunden', 'error');
+    } catch (e) {
+      showToast('❌ Prüfung nicht möglich: ' + e.message, 'error');
+    }
   }
 
   // Login-Token für die Server-Funktionen (Mails, Rückerstattung)
@@ -1263,6 +1459,7 @@
         }
       }
       knownOrderIds = new Set(currentNew.map(o => o.id));
+      if (firstLoad) setTimeout(reconcilePendingPayments, 3000);
       firstLoad = false;
 
       allOrders.forEach(checkPayment);
@@ -1286,8 +1483,12 @@
     onSnapshot(doc(db, 'menu', 'main'), (snap) => {
       if (snap.exists() && snap.data().categories) {
         MENU = snap.data().categories;
+        const u = snap.data().updatedAt;
+        MENU_UPDATED_AT = u && u.toDate ? u.toDate() : (u ? new Date(u) : null);
       }
       renderPrices();
+      renderOrders();
+      if (selectedOrderId) renderOrderDetail();
     });
   }
 
@@ -1362,7 +1563,7 @@
           </div>
           <span class="status-badge badge-${o.status}">${status.icon} ${status.label}</span>
         </div>
-        <div class="customer">👤 ${esc(customer.name || '–')} ${payIcon}${paymentCheckBadge(o)}${orderHasAgeRestricted(o) ? ' <span class="pay-icon pending">🔞 Ausweis</span>' : ''}</div>
+        <div class="customer">👤 ${esc(customer.name || '–')} ${payIcon}${paymentCheckBadge(o)}${priceCheckBadge(o)}${orderHasAgeRestricted(o) ? ' <span class="pay-icon pending">🔞 Ausweis</span>' : ''}</div>
         <div class="meta">
           <span class="type-icon">${(o.items || []).reduce((s,i) => s + (Number(i.qty) || 0), 0)} Artikel</span>
           <span class="price">${fmt(o.total)}</span>
@@ -1406,8 +1607,9 @@
     if (o.status === 'awaiting_payment') {
       actions = `
         <div style="background:rgba(99,91,255,0.1);border:1px solid rgba(99,91,255,0.3);border-radius:12px;padding:14px;color:#a8a3ff;text-align:center">
-          ⏳ Kunde ist gerade bei Stripe und zahlt noch.<br><span style="font-size:12px;opacity:0.7">Sobald die Zahlung erfolgt, springt die Bestellung auf "Neu".</span>
+          ⏳ Kunde ist gerade bei Stripe und zahlt noch.<br><span style="font-size:12px;opacity:0.7">Sobald die Zahlung erfolgt, springt die Bestellung auf "Neu". Das Dashboard prüft das jede Minute selbst bei Stripe nach.</span>
         </div>
+        <button class="action-btn btn-print" onclick="manualPaymentCheck('${o.id}')">🔍 Jetzt bei Stripe prüfen</button>
         <button class="action-btn btn-cancel" onclick="cancelOrder('${o.id}')">❌ Bestellung stornieren</button>`;
     } else if (o.status === 'new') {
       actions = `
@@ -1492,6 +1694,11 @@
           <a class="call-btn" href="${telHref(customer.phone)}">📞 Kunde anrufen</a>
         </div>
         ${paymentInfo}
+        ${o.paymentRecovered && o.paymentStatus === 'paid' ? `<div class="payment-info-box pending">ℹ️ Kunde ist nach der Zahlung nicht zur Seite zurückgekehrt – Zahlung wurde automatisch bei Stripe gefunden.</div>` : ''}
+        ${(() => { const pc = priceCheck(o); if (!pc) return '';
+          return pc.level === 'bad'
+            ? `<div class="payment-info-box cancelled">⚠️ ACHTUNG PREIS: ${esc(pc.msg)}${o.paymentStatus === 'cash' ? ' Bitte den Betrag laut Speisekarte kassieren.' : ''}</div>`
+            : `<div class="payment-info-box pending">ℹ️ ${esc(pc.msg)}</div>`; })()}
         ${orderHasAgeRestricted(o) ? `<div class="payment-info-box cancelled">🔞 Enthält Alkohol – bei Übergabe Ausweis prüfen (ab 18)</div>` : ''}
       </div>
 
@@ -1696,6 +1903,20 @@
     const order = allOrders.find(o => o.id === orderId);
     if (!order) { showToast('Bestellung nicht gefunden', 'error'); return; }
 
+    // Wartet noch auf Zahlung? Erst bei Stripe nachfragen – vielleicht ist sie doch bezahlt.
+    if (order.status === 'awaiting_payment') {
+      try {
+        const data = await findPayment(orderId);
+        if (data.paid) {
+          await markRecoveredPaid(order, data);
+          alert('💳 Diese Bestellung wurde bei Stripe BEZAHLT.\n\nSie steht jetzt als neue, bezahlte Bestellung in der Liste.\nWenn du sie trotzdem stornieren willst, tippe danach nochmal auf „Stornieren“ – das Geld wird dann automatisch erstattet.');
+          return;
+        }
+      } catch (e) {
+        if (!confirm('Bei Stripe konnte nicht geprüft werden, ob schon bezahlt wurde (' + e.message + ').\n\nTrotzdem stornieren?')) return;
+      }
+    }
+
     const orderInfo = order.orderNumber + ' (' + (order.customer && order.customer.name || 'Kunde') + ')';
     const isPaid = order.paymentStatus === 'paid';
     if (!confirm('Bestellung ' + orderInfo + ' wirklich stornieren?\n\n' +
@@ -1775,6 +1996,12 @@
     const zahlStatus = o.paymentStatus === 'paid' ? ' [BEZAHLT]' : (o.paymentStatus === 'refunded' ? ' [ERSTATTET]' : '');
     const ageHint = orderHasAgeRestricted(o) ? `<div>${line}</div><div style="font-weight:bold">*** ALKOHOL: AUSWEIS PRUEFEN (ab 18) ***</div>` : '';
     const lieferzeit = o.estimatedMinutes ? `ca. ${o.estimatedMinutes} Min` : (o.time || '');
+    const fmtPlain = n => (Number(n) || 0).toFixed(2).replace('.', ',');
+    const vatRows = vatBreakdown(o).filter(v => !v.unknownHint).map(v =>
+      `<div style="display:flex;justify-content:space-between;font-size:10px"><span>MwSt ${v.rate}% auf ${fmtPlain(v.gross)}</span><span>${fmtPlain(v.tax)}</span></div>`).join('');
+    const pc = priceCheck(o);
+    const priceWarn = pc && pc.level === 'bad'
+      ? `<div>${line}</div><div style="font-weight:bold">*** PREIS LAUT KARTE: ${fmt(pc.expected)} ***</div>` : '';
 
     const html = `
     <div style="font-family:'Courier New',monospace;color:#000;background:#fff;padding:8px;max-width:300px;font-size:13px;line-height:1.5">
@@ -1795,6 +2022,8 @@
       ${o.discount > 0 ? `<div style="display:flex;justify-content:space-between"><span>Zwischensumme</span><span>${fmt(o.subtotal)}</span></div><div style="display:flex;justify-content:space-between"><span>Abholrabatt</span><span>-${fmt(o.discount)}</span></div>` : ''}
       <div style="display:flex;justify-content:space-between;font-weight:bold;font-size:16px;margin-top:4px"><span>GESAMT</span><span>${fmt(o.total)}</span></div>
       <div style="font-size:10px">inkl. MwSt.</div>
+      ${vatRows}
+      ${priceWarn}
       <div style="margin-top:4px">Zahlung: ${escapeHtmlPrint(o.payment || '')}${zahlStatus}</div>
       ${o.note ? `<div>${line}</div><div style="font-size:11px">Notiz: ${escapeHtmlPrint(o.note)}</div>` : ''}
       ${ageHint}
@@ -1859,21 +2088,41 @@
       html += `<div class="price-category"><h3>${esc(cat.icon)} ${esc(cat.title)}</h3>`;
       cat.items.forEach((item, ii) => {
         const key = `${ci}-${ii}`;
-        const currentPrice = priceChanges[key] !== undefined ? priceChanges[key] : item.price;
-        const changed = priceChanges[key] !== undefined && priceChanges[key] !== item.price;
         const currentAllergens = allergenChanges[key] !== undefined ? allergenChanges[key] : (item.allergens || '');
         const aChanged = allergenChanges[key] !== undefined;
-        html += `<div class="price-row">
-          <div class="name">${esc(item.name)}${item.sizes ? ' <span class="hint">(Basispreis · 28cm)</span>' : ''}
+        let priceHtml;
+        if (Array.isArray(item.sizes) && item.sizes.length > 0) {
+          // Gerichte mit Größen: JEDE Größe hat ihren eigenen Preis (das ist der Preis, der berechnet wird)
+          priceHtml = `<div style="display:flex;flex-direction:column;gap:6px">` + item.sizes.map((sz, si) => {
+            const sKey = `${ci}-${ii}-${si}`;
+            const has = Object.prototype.hasOwnProperty.call(priceChanges, sKey);
+            const cur = has ? priceChanges[sKey] : sz.price;
+            const isCall = cur === null || cur === undefined;
+            return `<div style="display:grid;grid-template-columns:52px 1fr;gap:6px;align-items:center">
+              <span style="font-size:11px;color:var(--text-dim)">${esc(sz.label)}</span>
+              <div class="price-input-wrap">
+                <input type="number" step="0.10" min="0" max="500" value="${isCall ? '' : (Number(cur) || 0).toFixed(2)}"
+                  placeholder="${si === 0 ? '' : '📞 Anruf'}" class="${has ? 'changed' : ''}"
+                  onchange="onPriceChange(${ci}, ${ii}, ${si}, this.value, this)">
+              </div>
+            </div>`;
+          }).join('') + `</div>`;
+        } else {
+          const has = priceChanges[key] !== undefined;
+          const currentPrice = has ? priceChanges[key] : item.price;
+          priceHtml = `<div class="price-input-wrap">
+            <input type="number" step="0.10" min="0" max="500" value="${(Number(currentPrice) || 0).toFixed(2)}"
+              class="${has ? 'changed' : ''}"
+              onchange="onPriceChange(${ci}, ${ii}, -1, this.value, this)">
+          </div>`;
+        }
+        html += `<div class="price-row${item.sizes ? ' has-sizes' : ''}">
+          <div class="name">${esc(item.name)}${item.sizes ? ' <span class="hint">(Preis je Größe · leer = nur telefonisch)</span>' : ''}
             <input type="text" maxlength="60" placeholder="Allergene, z. B. A, G, 3" value="${esc(currentAllergens)}"
               class="${aChanged ? 'changed' : ''}" style="display:block;margin-top:6px;width:100%;max-width:260px;box-sizing:border-box;padding:6px 8px;border-radius:8px;border:1px solid var(--border);background:rgba(255,255,255,0.04);color:inherit;font-size:12px${currentAllergens ? '' : ';border-color:rgba(245,158,11,0.6)'}"
               onchange="onAllergenChange(${ci}, ${ii}, this.value, this)">
           </div>
-          <div class="price-input-wrap">
-            <input type="number" step="0.10" min="0" max="500" value="${(Number(currentPrice) || 0).toFixed(2)}"
-              class="${changed ? 'changed' : ''}"
-              onchange="onPriceChange(${ci}, ${ii}, this.value, this)">
-          </div>
+          ${priceHtml}
         </div>`;
       });
       html += `</div>`;
@@ -1882,17 +2131,30 @@
     updateChangeBar();
   }
 
-  function onPriceChange(ci, ii, val, inputEl) {
-    const key = `${ci}-${ii}`;
-    const newPrice = Math.round(parseFloat(String(val).replace(',', '.')) * 100) / 100;
-    const originalPrice = MENU[ci].items[ii].price;
-    // Schutz vor Tippfehlern: leere/negative/unrealistische Preise nicht speichern
-    if (!Number.isFinite(newPrice) || newPrice < 0 || newPrice > 500) {
-      showToast('Ungültiger Preis – bitte z. B. 9,90 eingeben', 'error');
-      inputEl.value = (Number(priceChanges[key] ?? originalPrice) || 0).toFixed(2);
-      return;
+  // si = -1: normales Gericht; si >= 0: Größe Nr. si (28 cm / 32 cm / Familie)
+  function onPriceChange(ci, ii, si, val, inputEl) {
+    const item = MENU[ci].items[ii];
+    const isSize = si >= 0;
+    const key = isSize ? `${ci}-${ii}-${si}` : `${ci}-${ii}`;
+    const originalPrice = isSize ? item.sizes[si].price : item.price;
+    const raw = String(val).trim();
+    let newPrice;
+    if (raw === '' && isSize && si > 0) {
+      newPrice = null; // Größe nur telefonisch bestellbar
+    } else {
+      newPrice = Math.round(parseFloat(raw.replace(',', '.')) * 100) / 100;
+      // Schutz vor Tippfehlern: leere/negative/unrealistische Preise nicht speichern
+      if (!Number.isFinite(newPrice) || newPrice < 0 || newPrice > 500) {
+        showToast('Ungültiger Preis – bitte z. B. 9,90 eingeben', 'error');
+        const back = Object.prototype.hasOwnProperty.call(priceChanges, key) ? priceChanges[key] : originalPrice;
+        inputEl.value = (back === null || back === undefined) ? '' : (Number(back) || 0).toFixed(2);
+        return;
+      }
     }
-    if (Math.abs(newPrice - originalPrice) < 0.001) {
+    const same = (newPrice === null || originalPrice === null || originalPrice === undefined)
+      ? newPrice === (originalPrice ?? null)
+      : Math.abs(newPrice - originalPrice) < 0.001;
+    if (same) {
       delete priceChanges[key];
       inputEl.classList.remove('changed');
     } else {
@@ -1933,16 +2195,28 @@
   async function saveAllPrices() {
     const newMenu = JSON.parse(JSON.stringify(MENU));
     Object.entries(priceChanges).forEach(([key, price]) => {
-      const [ci, ii] = key.split('-').map(Number);
-      if (newMenu[ci] && newMenu[ci].items[ii] && Number.isFinite(price) && price >= 0) newMenu[ci].items[ii].price = price;
+      const [ci, ii, si] = key.split('-').map(Number);
+      const item = newMenu[ci] && newMenu[ci].items[ii];
+      if (!item) return;
+      if (Number.isInteger(si)) {
+        if (item.sizes && item.sizes[si] && (price === null || (Number.isFinite(price) && price >= 0))) item.sizes[si].price = price;
+      } else if (Number.isFinite(price) && price >= 0) {
+        item.price = price;
+      }
     });
+    // "ab …"-Preis im Shop = günstigste bestellbare Größe
+    newMenu.forEach(cat => (cat.items || []).forEach(item => {
+      if (!Array.isArray(item.sizes) || item.sizes.length === 0) return;
+      const prices = item.sizes.map(z => z.price).filter(p => typeof p === 'number' && p >= 0);
+      if (prices.length) item.price = Math.min(...prices);
+    }));
     Object.entries(allergenChanges).forEach(([key, text]) => {
       const [ci, ii] = key.split('-').map(Number);
       if (newMenu[ci] && newMenu[ci].items[ii]) newMenu[ci].items[ii].allergens = text;
     });
     try {
       const { doc, setDoc } = window.firebaseHelpers;
-      await setDoc(doc(window.firebaseDB, 'menu', 'main'), { categories: newMenu });
+      await setDoc(doc(window.firebaseDB, 'menu', 'main'), { categories: newMenu, updatedAt: new Date() });
       priceChanges = {};
       allergenChanges = {};
       showToast('✅ Gespeichert – sofort online sichtbar', 'success');
@@ -2014,6 +2288,17 @@
         if (openEl && closeEl) newHours[k].slots.push({ open: openEl.value, close: closeEl.value });
       });
     });
+    // Prüfen: gültige Uhrzeiten, Öffnen ≠ Schließen.
+    // Schließen VOR Öffnen (z. B. 17:00–01:00) bedeutet: bis nach Mitternacht.
+    const labels = { mo: 'Montag', di: 'Dienstag', mi: 'Mittwoch', do: 'Donnerstag', fr: 'Freitag', sa: 'Samstag', so: 'Sonntag' };
+    for (const k of days) {
+      if (newHours[k].closed) continue;
+      if (newHours[k].slots.length === 0) { showToast(labels[k] + ': bitte einen Zeitraum eintragen oder den Tag schließen', 'error'); return; }
+      for (const sl of newHours[k].slots) {
+        if (!/^\d{2}:\d{2}$/.test(sl.open) || !/^\d{2}:\d{2}$/.test(sl.close)) { showToast(labels[k] + ': Uhrzeit unvollständig', 'error'); return; }
+        if (sl.open === sl.close) { showToast(labels[k] + ': Öffnen und Schließen sind gleich', 'error'); return; }
+      }
+    }
     try {
       const { doc, setDoc } = window.firebaseHelpers;
       await setDoc(doc(window.firebaseDB, 'settings', 'main'), { hours: newHours, shop: SHOP_STATUS }, { merge: true });
@@ -2340,36 +2625,9 @@
     }
   }
 
-  // ════════════════════════════════════════════════════════════
-  // AUTO-CLEANUP: Verlassene "awaiting_payment" Bestellungen stornieren
-  // ════════════════════════════════════════════════════════════
-  // Wenn ein Kunde bei Stripe abbricht ohne Cancel-Button, bleibt die Bestellung
-  // ewig auf "awaiting_payment". Nach 45 Minuten automatisch stornieren.
-  async function cleanupAbandonedOrders() {
-    const now = Date.now();
-    // 45 Minuten: Die Stripe-Bezahlseite läuft nach 31 Minuten ab, danach ist
-    // keine Zahlung mehr möglich – erst dann wird storniert.
-    const MAX_WAIT = 45 * 60 * 1000;
-    const abandoned = allOrders.filter(o => {
-      if (o.status !== 'awaiting_payment') return false;
-      if (!o.createdAtDate) return false;
-      return (now - o.createdAtDate.getTime()) > MAX_WAIT;
-    });
-    if (abandoned.length === 0) return;
-    console.log('[Cleanup] Storniere', abandoned.length, 'verlassene Bestellungen');
-    try {
-      const { doc, updateDoc } = window.firebaseHelpers;
-      for (const o of abandoned) {
-        await updateDoc(doc(window.firebaseDB, 'orders', o.id), {
-          status: 'cancelled',
-          paymentStatus: 'abandoned',
-          cancelReason: 'Auto-Cleanup: Zahlung nicht abgeschlossen'
-        });
-      }
-    } catch (e) { console.error('[Cleanup] Fehler:', e); }
-  }
-  // Alle 5 Min prüfen
-  setInterval(cleanupAbandonedOrders, 5 * 60 * 1000);
+  // Verlassene "awaiting_payment"-Bestellungen: siehe reconcilePendingPayments()
+  // (fragt vorher bei Stripe nach, statt blind nach 45 Min zu stornieren).
+  setInterval(() => { reconcilePendingPayments(); allOrders.forEach(checkPayment); }, 60 * 1000);
 
   function toggleReminder() {
     reminderEnabled = !reminderEnabled;

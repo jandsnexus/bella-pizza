@@ -462,7 +462,7 @@
   <p>Rossinistraße 15, 85598 Vaterstetten</p>
   <div class="hero-info">
     <span id="heroOpenInfo">🕔 Lade Öffnungszeiten...</span>
-    <span>🚴 Lieferzeit 40 min</span>
+    <span id="heroLieferzeit">🚴 Lieferzeit ca. 30–45 Min</span>
     <span>🎉 10% Rabatt bei Abholung</span>
   </div>
 </section>
@@ -511,10 +511,6 @@
     <label>Wähle eine Zeit</label>
     <select id="timeSelect">
       <option value="">So schnell wie möglich</option>
-      <option>11:00</option><option>11:30</option><option>12:00</option><option>12:30</option>
-      <option>13:00</option><option>13:30</option><option>17:00</option><option>17:30</option>
-      <option>18:00</option><option>18:30</option><option>19:00</option><option>19:30</option>
-      <option>20:00</option><option>20:30</option><option>21:00</option><option>21:30</option>
     </select>
 
     <h3 style="margin:14px 0 6px">Deine Bestellung</h3>
@@ -1149,6 +1145,170 @@
   }
 
   // ════════════════════════════════════════════════════════════
+  // ÖFFNUNGSZEITEN – immer in deutscher Zeit (egal, wo das Handy des Kunden steht).
+  // Zeiträume über Mitternacht (z. B. 17:00–01:00) werden unterstützt.
+  // Bestellt werden kann nur, wenn jetzt geöffnet ist („So schnell wie möglich“)
+  // oder für eine spätere Uhrzeit heute innerhalb der Öffnungszeiten.
+  // ════════════════════════════════════════════════════════════
+  const DAY_KEYS = ['so', 'mo', 'di', 'mi', 'do', 'fr', 'sa'];
+  const ORDER_LEAD_MIN = 30;        // Vorbestellung frühestens in 30 Min
+  const LAST_SLOT_BEFORE_CLOSE = 15; // letzte wählbare Uhrzeit: 15 Min vor Schluss
+
+  function berlinNow() {
+    const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Europe/Berlin', year: 'numeric', month: 'numeric', day: 'numeric',
+      weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+    }).formatToParts(new Date()).map(x => [x.type, x.value]));
+    return {
+      dayIdx: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(p.weekday),
+      minutes: (Number(p.hour) % 24) * 60 + Number(p.minute),
+      y: Number(p.year), m: Number(p.month), d: Number(p.day),
+    };
+  }
+  function toMin(t) { const [h, m] = String(t).split(':').map(Number); return h * 60 + m; }
+  function minToTime(t) { t = ((t % 1440) + 1440) % 1440; return String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'); }
+  function validSlot(s) { return s && /^\d{1,2}:\d{2}$/.test(s.open || '') && /^\d{1,2}:\d{2}$/.test(s.close || '') && s.open !== s.close; }
+
+  /** Geöffnete Zeiträume von heute in Minuten ab 0:00 (inkl. Überhang von gestern Nacht) */
+  function todaysIntervals(now) {
+    if (SHOP_STATUS.closed) return [];
+    const res = [];
+    const today = HOURS[DAY_KEYS[now.dayIdx]];
+    const yesterday = HOURS[DAY_KEYS[(now.dayIdx + 6) % 7]];
+    if (yesterday && !yesterday.closed) (yesterday.slots || []).forEach(s => {
+      if (validSlot(s) && toMin(s.close) < toMin(s.open)) res.push([0, toMin(s.close)]);
+    });
+    if (today && !today.closed) (today.slots || []).forEach(s => {
+      if (!validSlot(s)) return;
+      const o = toMin(s.open), c = toMin(s.close);
+      res.push([o, c <= o ? c + 1440 : c]);
+    });
+    return res.sort((a, b) => a[0] - b[0]);
+  }
+
+  /** { asap: jetzt geöffnet?, slots: wählbare Uhrzeiten (Minuten), closeAt } */
+  function orderTimeOptions() {
+    const now = berlinNow();
+    const iv = todaysIntervals(now);
+    const current = iv.find(([o, c]) => now.minutes >= o && now.minutes < c);
+    const slots = [];
+    iv.forEach(([o, c]) => {
+      for (let t = Math.ceil(o / 30) * 30; t <= c - LAST_SLOT_BEFORE_CLOSE; t += 30) {
+        if (t >= now.minutes + ORDER_LEAD_MIN && !slots.includes(t)) slots.push(t);
+      }
+    });
+    slots.sort((a, b) => a - b);
+    return { asap: !!current, slots, closeAt: current ? current[1] : null, now, intervals: iv };
+  }
+
+  function nextOpeningText() {
+    const now = berlinNow();
+    const names = ['So.', 'Mo.', 'Di.', 'Mi.', 'Do.', 'Fr.', 'Sa.'];
+    for (let d = 1; d <= 7; d++) {
+      const idx = (now.dayIdx + d) % 7;
+      const h = HOURS[DAY_KEYS[idx]];
+      const slots = h && !h.closed ? (h.slots || []).filter(validSlot) : [];
+      if (slots.length) {
+        const first = slots.map(s => s.open).sort((a, b) => toMin(a) - toMin(b))[0];
+        return (d === 1 ? 'morgen' : names[idx]) + ' ab ' + first + ' Uhr';
+      }
+    }
+    return '';
+  }
+
+  // Zeit-Auswahl im Warenkorb passend zu den Öffnungszeiten aufbauen
+  function renderTimeSelect() {
+    const sel = document.getElementById('timeSelect');
+    if (!sel) return;
+    const ts = orderTimeOptions();
+    const prev = sel.value;
+    let html = ts.asap ? '<option value="">So schnell wie möglich</option>' : '';
+    html += ts.slots.map(t => `<option value="${minToTime(t)}">${ts.asap ? '' : 'Vorbestellung '}${minToTime(t)} Uhr</option>`).join('');
+    if (!html) html = '<option value="" disabled>Heute keine Bestellung mehr möglich</option>';
+    if (sel.dataset.html !== html) {
+      sel.innerHTML = html;
+      sel.dataset.html = html;
+      if ([...sel.options].some(o => o.value === prev && !o.disabled)) sel.value = prev;
+    }
+  }
+
+  // Bayerische Feiertage (für die angezeigte Wartezeit)
+  function easterSundayUTC(y) {
+    const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25);
+    const g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4;
+    const l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+    return Date.UTC(y, Math.floor((h + l - 7 * m + 114) / 31) - 1, ((h + l - 7 * m + 114) % 31) + 1);
+  }
+  function isBavarianHoliday(y, mo, d) {
+    if ([101, 106, 501, 815, 1003, 1101, 1225, 1226].includes(mo * 100 + d)) return true;
+    const e = easterSundayUTC(y), t = Date.UTC(y, mo - 1, d);
+    return [-2, 1, 39, 50, 60].some(off => e + off * 86400000 === t);
+  }
+  function renderLieferzeit() {
+    const n = berlinNow();
+    const long = n.dayIdx === 0 || isBavarianHoliday(n.y, n.m, n.d);
+    const el = document.getElementById('heroLieferzeit');
+    if (el) el.textContent = long ? '🚴 Wartezeit heute ca. 45–60 Min' : '🚴 Wartezeit ca. 30–45 Min';
+  }
+
+  // ════════════════════════════════════════════════════════════
+  // WARENKORB AN DIE AKTUELLE SPEISEKARTE ANGLEICHEN
+  // Der Warenkorb wird bis zu 4 Std. im Browser gespeichert – mit den
+  // Preisen von damals. Ändert das Restaurant inzwischen Preise oder nimmt
+  // ein Gericht raus, werden Preise hier aktualisiert bzw. das Gericht entfernt.
+  // (Sonst scheiterte die Online-Zahlung immer wieder mit „Preise geändert“.)
+  // ════════════════════════════════════════════════════════════
+  let menuReady = false;
+  function buildCartPriceIndex() {
+    const index = new Map();
+    MENU.forEach(cat => (cat.items || []).forEach(item => {
+      if (Array.isArray(item.sizes) && item.sizes.length > 0) {
+        item.sizes.forEach(s => { if (typeof s.price === 'number' && s.price >= 0) index.set(`${item.name} (${s.label})`, { price: s.price, mainDish: !!cat.mainDish }); });
+      } else if (typeof item.price === 'number' && item.price >= 0) {
+        index.set(item.name, { price: item.price, mainDish: !!cat.mainDish });
+      }
+    }));
+    return index;
+  }
+  /** Gibt true zurück, wenn sich am Warenkorb etwas geändert hat */
+  function syncCartWithMenu(showNotice = true) {
+    if (!menuReady || cart.length === 0) return false;
+    const before = JSON.stringify(cart);
+    const index = buildCartPriceIndex();
+    const extraPrice = {};
+    Object.values(PIZZA_EXTRAS).forEach(g => g.items.forEach(n => { extraPrice[n] = g.price; }));
+    const removed = [];
+    cart = cart.filter(it => {
+      const e = index.get(it.name);
+      if (!e) { removed.push(it.name); return false; }
+      it.price = e.price;
+      it.mainDish = e.mainDish;
+      if (Array.isArray(it.extras)) {
+        const fixed = isPizzaItem(it.name)
+          ? it.extras.filter(x => x && extraPrice[x.name] !== undefined).map(x => ({ name: x.name, price: extraPrice[x.name] }))
+          : [];
+        if (fixed.length) it.extras = fixed; else delete it.extras;
+      }
+      return true;
+    });
+    if (JSON.stringify(cart) === before) return false;
+    saveCartToStorage();
+    renderCart();
+    if (showNotice) {
+      const msg = document.getElementById('orderMsg');
+      if (msg) {
+        msg.style.cssText = 'display:block;margin-top:10px;padding:12px;border-radius:8px;font-size:13px;text-align:center;background:#fffbeb;color:#92400e;border:1px solid #fde68a';
+        msg.textContent = removed.length
+          ? `ℹ️ Nicht mehr verfügbar und aus dem Warenkorb entfernt: ${removed.join(', ')}. Bitte prüfe deinen Warenkorb.`
+          : 'ℹ️ Die Preise in deinem Warenkorb wurden auf die aktuelle Speisekarte angepasst. Bitte prüfe den Gesamtbetrag.';
+        clearTimeout(window._cartNoticeTimer);
+        window._cartNoticeTimer = setTimeout(() => { msg.style.display = 'none'; }, 12000);
+      }
+    }
+    return true;
+  }
+
+  // ════════════════════════════════════════════════════════════
   // ZAHLUNGS-RÜCKKEHR (STRIPE)
   // ════════════════════════════════════════════════════════════
   // ════════════════════════════════════════════════════════════
@@ -1205,13 +1365,20 @@
         if (data.paid) {
           const { doc, updateDoc, getDoc } = window.firebaseHelpers;
           // Status auf 'new' setzen damit es im Dashboard auftaucht!
-          await updateDoc(doc(window.firebaseDB, 'orders', paidOrderId), {
-            status: 'new',
-            paymentStatus: 'paid',
-            stripeSessionId: sessionId,
-            paidAt: new Date(),
-          });
-          console.log('[Stripe] Status auf "new" gesetzt für:', paidOrderId);
+          try {
+            await updateDoc(doc(window.firebaseDB, 'orders', paidOrderId), {
+              status: 'new',
+              paymentStatus: 'paid',
+              stripeSessionId: sessionId,
+              paidAt: new Date(),
+            });
+            console.log('[Stripe] Status auf "new" gesetzt für:', paidOrderId);
+          } catch (updErr) {
+            // Darf nur fehlschlagen, wenn die Zahlung schon eingetragen ist
+            // (z. B. Seite doppelt geladen oder das Restaurant hat sie bei Stripe gefunden).
+            const snap0 = await getDoc(doc(window.firebaseDB, 'orders', paidOrderId));
+            if (!(snap0.exists() && snap0.data().paymentStatus === 'paid')) throw updErr;
+          }
           
           // Bestellnummer für die Anzeige
           let orderNumber = '';
@@ -1272,8 +1439,10 @@
 
       onSnapshot(doc(db, 'menu', 'main'), (snap) => {
         if (snap.exists() && snap.data().categories) MENU = snap.data().categories;
+        menuReady = true;
         renderEverything();
-      }, () => renderEverything());
+        syncCartWithMenu();
+      }, () => { menuReady = true; renderEverything(); syncCartWithMenu(); });
 
       onSnapshot(doc(db, 'settings', 'main'), (snap) => {
         if (snap.exists()) {
@@ -1304,6 +1473,18 @@
       overlay.style.display = 'none';
     }
   }, 5000);
+
+  // Zurück-Taste von der Stripe-Bezahlseite: Browser zeigt die alte Seite aus dem
+  // Speicher – mit „⏳ Wird verarbeitet…“. Knopf wieder freigeben.
+  window.addEventListener('pageshow', (e) => {
+    if (!e.persisted) return;
+    isSubmitting = false;
+    window.extrasAlreadyAsked = false;
+    updateBtn();
+  });
+
+  // Jede Minute: Öffnungsstatus und Zeit-Auswahl aktualisieren
+  setInterval(() => { renderHours(); updateBtn(); }, 60 * 1000);
 
   function renderEverything() {
     renderMenu();
@@ -1347,23 +1528,16 @@
       return `<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #eee;align-items:center;flex-wrap:wrap;gap:6px"><span style="color:#555">${labels[k]}</span><span>${right}</span></div>`;
     }).join('');
 
-    const now = new Date();
-    const dayKeys = ['so','mo','di','mi','do','fr','sa'];
-    const todayKey = dayKeys[now.getDay()];
-    const today = HOURS[todayKey];
+    const ts = orderTimeOptions();
+    const isOpen = ts.asap;
+    let nextOpenTime = '';
+    if (isOpen) nextOpenTime = minToTime(ts.closeAt);
+    else {
+      const later = ts.intervals.find(([o]) => o > ts.now.minutes);
+      if (later) nextOpenTime = minToTime(later[0]);
+    }
     const el = document.getElementById('openStatus');
     const heroInfo = document.getElementById('heroOpenInfo');
-    let isOpen = false; let nextOpenTime = '';
-    if (today && !today.closed && today.slots && !SHOP_STATUS.closed) {
-      const nowMin = now.getHours() * 60 + now.getMinutes();
-      for (const slot of today.slots) {
-        const [oh, om] = slot.open.split(':').map(Number);
-        const [ch, cm] = slot.close.split(':').map(Number);
-        const openMin = oh * 60 + om, closeMin = ch * 60 + cm;
-        if (nowMin >= openMin && nowMin < closeMin) { isOpen = true; nextOpenTime = slot.close; break; }
-        if (nowMin < openMin && !nextOpenTime) nextOpenTime = slot.open;
-      }
-    }
     if (el) {
       el.textContent = isOpen ? '🟢 Jetzt geöffnet' : '🔴 Aktuell geschlossen';
       el.style.background = isOpen ? '#dcfce7' : '#fee2e2';
@@ -1372,8 +1546,10 @@
     if (heroInfo) {
       if (isOpen) heroInfo.textContent = `🕔 Geöffnet bis ${nextOpenTime}`;
       else if (nextOpenTime) heroInfo.textContent = `🕔 Öffnet um ${nextOpenTime}`;
-      else heroInfo.textContent = '🕔 Heute geschlossen';
+      else if (SHOP_STATUS.closed) heroInfo.textContent = '🕔 Aktuell geschlossen';
+      else heroInfo.textContent = '🕔 Heute geschlossen' + (nextOpeningText() ? ' · wieder ' + nextOpeningText() : '');
     }
+    renderLieferzeit();
   }
 
   function renderMenu() {
@@ -1579,6 +1755,13 @@
     const btn = document.getElementById('checkoutBtn');
     if (!btn) return;
     if (SHOP_STATUS.closed) { btn.textContent = '🚫 Aktuell geschlossen'; btn.style.background = '#aaa'; btn.disabled = true; return; }
+    renderTimeSelect();
+    const ts = orderTimeOptions();
+    if (!ts.asap && ts.slots.length === 0) {
+      const next = nextOpeningText();
+      btn.textContent = '🔴 Geschlossen' + (next ? ' – Bestellung wieder ' + next : '');
+      btn.style.background = '#aaa'; btn.disabled = true; return;
+    }
     btn.disabled = false;
     const totals = calcTotals();
     if (cart.length === 0) { btn.textContent='Artikel hinzufügen'; btn.style.background='#aaa'; return; }
@@ -1633,6 +1816,25 @@
     
     if (cart.length === 0) return;
     if (SHOP_STATUS.closed) { alert('Wir haben aktuell geschlossen.'); return; }
+
+    // Warenkorb auf aktuelle Preise bringen – bei Änderung erst zeigen, dann bestellen
+    if (syncCartWithMenu()) {
+      alert('Die Speisekarte wurde inzwischen geändert. Dein Warenkorb wurde angepasst – bitte prüfe ihn und tippe dann nochmal auf „Zahlungspflichtig bestellen“.');
+      return;
+    }
+    if (cart.length === 0) return;
+
+    // Öffnungszeiten & gewählte Uhrzeit prüfen (Seite kann lange offen gewesen sein)
+    const ts = orderTimeOptions();
+    const chosen = document.getElementById('timeSelect').value;
+    const chosenOk = chosen === '' ? ts.asap : ts.slots.map(minToTime).includes(chosen);
+    if (!chosenOk) {
+      renderTimeSelect(); updateBtn();
+      alert(ts.asap || ts.slots.length
+        ? 'Die gewählte Uhrzeit ist nicht mehr möglich. Bitte wähle eine neue Zeit.'
+        : 'Wir haben gerade geschlossen – eine Bestellung ist heute leider nicht mehr möglich.');
+      return;
+    }
     const totals = calcTotals();
     if (isDelivery && !plzValid) { alert('Bitte PLZ eingeben.'); return; }
     if (isDelivery && totals.total < currentMin) { alert(`Mindestbestellwert: ${currentMin},00 €`); return; }
@@ -1647,6 +1849,7 @@
     const phone = document.getElementById('custPhone').value.trim();
     const email = document.getElementById('custEmail').value.trim();
     const street = isDelivery ? document.getElementById('custStreet').value.trim() : '';
+    const city = isDelivery ? document.getElementById('custCity').value.trim() : '';
 
     // VERBESSERTE VALIDIERUNG
     if (!name || name.length < 2) { alert('Bitte einen gültigen Namen eingeben (min. 2 Zeichen).'); return; }
@@ -1672,6 +1875,7 @@
     }
     
     if (isDelivery && !street) { alert('Bitte Straße und Nr. eingeben.'); return; }
+    if (isDelivery && city.length < 2) { alert('Bitte den Ort eingeben.'); return; }
 
     // Altersbestätigung bei Alkohol
     if (cartHasAgeRestricted()) {
